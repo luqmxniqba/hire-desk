@@ -68,7 +68,15 @@
     "removeBody": "It will be deleted from Escarla. This can’t be undone.",
     "added": "Photograph added.",
     "addedPending": "Photograph added. We’ll review it before anyone else sees it.",
-    "removed": "Photograph removed."
+    "removed": "Photograph removed.",
+    "rejectedWhy": {
+      "unclear": "It’s too dark, small or blurred to recognise you.",
+      "someone_else": "It doesn’t show you, or it isn’t clear which person you are.",
+      "revealing": "It’s more revealing than we allow.",
+      "details": "It shows contact details or a private address.",
+      "children": "It shows a child. Please leave children out of your photographs.",
+      "copied": "It seems to have been taken from somewhere else."
+    }
   },
   "assist": {
     "open": "Suggest improvements",

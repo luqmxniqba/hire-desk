@@ -59,7 +59,8 @@
     "banner": "Demonstration. Everyone here is fictional, and identity checks, payments and email are simulated.",
     "tools": "Demonstration tools",
     "simulated": "Simulated",
-    "password": "In the demonstration, the password is “{password}”."
+    "password": "In the demonstration, the password is “{password}”.",
+    "profileShort": "Demo profile"
   },
   "error": {
     "title": "Something went wrong on our side",

@@ -67,6 +67,21 @@ begin
 end
 $$;
 
+-- For somebody who has written in from an address: finds the account without revealing anything the
+-- person asking didn't already have. Looked up means recorded.
+create function app.find_account(p_email text) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare found_id uuid;
+begin
+  perform app.require_permission('members.read');
+  select a.id into found_id from auth.users u join app.accounts a on a.id = u.id where lower(u.email) = lower(btrim(p_email));
+  perform app.write_audit('member.looked_up', 'member', found_id::text);
+  return found_id;
+end
+$$;
+
 -- Verification -----------------------------------------------------------------------------------
 
 create function app.decide_verification(p_verification uuid, p_approve boolean, p_note text) returns void
@@ -107,6 +122,21 @@ begin
   if not p_approve then
     perform app.notify(target, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
   end if;
+end
+$$;
+
+-- Where the files behind some photographs are kept, for somebody who has said why they need to look.
+create function app.open_photographs(p_photos uuid[], p_reason text) returns table (id uuid, storage_key text)
+language plpgsql security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare why text := app.require_reason(p_reason);
+begin
+  perform app.require_permission('cases.manage');
+  perform app.write_audit('photo.opened', 'photo', case when cardinality(p_photos) = 1 then p_photos[1]::text end, why,
+    jsonb_build_object('photos', p_photos));
+  return query select p.id, p.storage_key from app.photos p where p.id = any (p_photos);
 end
 $$;
 
@@ -270,7 +300,8 @@ begin
 end
 $$;
 
-create function app.release_message(p_message uuid, p_deliver boolean, p_reason text) returns void
+-- Returns who the message was for, when it was delivered to them after all.
+create function app.release_message(p_message uuid, p_deliver boolean, p_reason text) returns uuid
 language plpgsql security definer
 set search_path = ''
 as $$
@@ -291,6 +322,7 @@ begin
     perform app.broadcast('conversation:' || item.conversation_id::text, 'message', jsonb_build_object('id', item.id));
   end if;
   perform app.write_audit(case when p_deliver then 'message.released' else 'message.withheld' end, 'message', p_message::text, why);
+  return other;
 end
 $$;
 
@@ -412,7 +444,8 @@ end
 $$;
 
 grant execute on function
-  app.reveal_contact(uuid, text), app.staff_member_overview(uuid), app.decide_verification(uuid, boolean, text),
+  app.reveal_contact(uuid, text), app.find_account(text), app.staff_member_overview(uuid), app.open_photographs(uuid[], text),
+  app.decide_verification(uuid, boolean, text),
   app.review_photo(uuid, boolean, text), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
   app.enforce(uuid, app.enforcement_kind, app.report_category, text, text, uuid, integer),
   app.decide_appeal(uuid, boolean, text), app.review_signal(uuid, app.signal_status, text),
@@ -581,6 +614,7 @@ begin
     delete from app.rate_limits where window_start < now() - interval '2 days';
     delete from app.passes where created_at < now() - interval '180 days';
     delete from app.denied_identifiers where expires_at < now();
+    delete from app.job_runs where started_at < now() - interval '90 days';
   end if;
 
   insert into app.retention_runs (dry_run, results) values (p_dry_run, results);
@@ -669,9 +703,20 @@ as $$
     ) as returned
     from app.accounts a
     where a.onboarded_at >= p_month - interval '1 month' and a.onboarded_at < p_month
+  ),
+  answered as (
+    select extract(epoch from first_response_at - opened_at) / 60 as minutes, first_response_at <= due_at as on_time
+    from app.moderation_cases
+    where first_response_at >= p_month and first_response_at < p_month + interval '1 month'
+  ),
+  finished as (
+    select extract(epoch from closed_at - opened_at) / 60 as minutes
+    from app.moderation_cases
+    where status = 'closed' and closed_at >= p_month and closed_at < p_month + interval '1 month'
   )
   insert into app.metrics_monthly (month, recurring_revenue_minor, paying_members, new_paying_members, churned_members,
-    onboarded_members, marketing_spend_minor, retained_after_30_days, is_demo)
+    onboarded_members, marketing_spend_minor, retained_after_30_days, cases_opened, cases_closed, first_response_minutes,
+    resolution_minutes, first_response_on_time, is_demo)
   select p_month, app.current_mrr_minor(),
     (select count(*) from app.subscriptions where status in ('active', 'past_due', 'cancelling')),
     (select count(*) from first_paid where at >= p_month and at < p_month + interval '1 month'),
@@ -679,10 +724,18 @@ as $$
     (select count(*) from app.accounts where onboarded_at >= p_month and onboarded_at < p_month + interval '1 month'),
     (select coalesce(sum(amount_minor), 0) from app.marketing_spend where month = p_month),
     (select round(avg(returned::integer), 4) from joined),
+    (select count(*) from app.moderation_cases where opened_at >= p_month and opened_at < p_month + interval '1 month'),
+    (select count(*) from finished),
+    (select round(percentile_cont(0.5) within group (order by minutes)) from answered),
+    (select round(percentile_cont(0.5) within group (order by minutes)) from finished),
+    (select round(avg(on_time::integer), 4) from answered),
     coalesce((app.setting('demonstration_mode'))::boolean, false)
   on conflict (month) do update set recurring_revenue_minor = excluded.recurring_revenue_minor,
     paying_members = excluded.paying_members, new_paying_members = excluded.new_paying_members,
     churned_members = excluded.churned_members, onboarded_members = excluded.onboarded_members,
-    marketing_spend_minor = excluded.marketing_spend_minor, retained_after_30_days = excluded.retained_after_30_days
+    marketing_spend_minor = excluded.marketing_spend_minor, retained_after_30_days = excluded.retained_after_30_days,
+    cases_opened = excluded.cases_opened, cases_closed = excluded.cases_closed,
+    first_response_minutes = excluded.first_response_minutes, resolution_minutes = excluded.resolution_minutes,
+    first_response_on_time = excluded.first_response_on_time
 $$;
 grant execute on function app.current_mrr_minor() to escarla_staff;

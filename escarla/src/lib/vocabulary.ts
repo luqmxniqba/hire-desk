@@ -78,6 +78,11 @@ export const prompts = [
 ] as const;
 export type Prompt = (typeof prompts)[number];
 
+/** Why a photograph wasn't approved. Reviewers choose one; the member reads it in their own language. */
+export const photoRefusals = ["unclear", "someone_else", "revealing", "details", "children", "copied"] as const;
+export type PhotoRefusal = (typeof photoRefusals)[number];
+export const asPhotoRefusal = (value: string | null): PhotoRefusal | null => photoRefusals.find((reason) => reason === value) ?? null;
+
 export const audiences = ["everyone", "connections", "hidden"] as const;
 export type Audience = (typeof audiences)[number];
 export const audienceFields = ["occupation", "intentions", "interests", "languages", "lifestyle", "prompts"] as const;

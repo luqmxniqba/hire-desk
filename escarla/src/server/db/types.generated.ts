@@ -262,6 +262,15 @@ export interface InterestsTable {
   position: Generated<number>;
 }
 
+export interface JobRunsTable {
+  id: GeneratedAlways<Int8>;
+  job: string;
+  started_at: Generated<Timestamp>;
+  finished_at: Timestamp | null;
+  ok: boolean | null;
+  detail: Generated<string>;
+}
+
 export interface LikesTable {
   from_user: string;
   to_user: string;
@@ -346,6 +355,11 @@ export interface MetricsMonthlyTable {
   onboarded_members: Generated<number>;
   marketing_spend_minor: Generated<Int8>;
   retained_after_30_days: Numeric | null;
+  cases_opened: Generated<number>;
+  cases_closed: Generated<number>;
+  first_response_minutes: number | null;
+  resolution_minutes: number | null;
+  first_response_on_time: Numeric | null;
   is_demo: Generated<boolean>;
 }
 
@@ -747,6 +761,7 @@ export interface Database {
   enforcement_actions: EnforcementActionsTable;
   favourites: FavouritesTable;
   interests: InterestsTable;
+  job_runs: JobRunsTable;
   likes: LikesTable;
   marketing_spend: MarketingSpendTable;
   matches: MatchesTable;

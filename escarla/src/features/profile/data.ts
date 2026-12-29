@@ -1,11 +1,15 @@
 import "server-only";
 import type { PhotoView } from "@/components/ui/member-photo";
-import type { Audience, AudienceField, Interest, Intention, Lifestyle, Pace, Prompt, SpokenLanguage, Tone, Gender, LocationPrecision } from "@/lib/vocabulary";
+import {
+  asPhotoRefusal, type Audience, type AudienceField, type Gender, type Intention, type Interest, type Lifestyle, type LocationPrecision,
+  type Pace, type PhotoRefusal, type Prompt, type SpokenLanguage, type Tone,
+} from "@/lib/vocabulary";
 import { asMember } from "@/server/db";
 
 export type OwnPhoto = PhotoView & {
   audience: Audience;
   status: "pending" | "approved" | "rejected";
+  why: PhotoRefusal | null;
   width: number;
   height: number;
 };
@@ -61,7 +65,7 @@ export async function readDraft(userId: string): Promise<Draft> {
       .execute();
     const photos = await tx
       .selectFrom("photos")
-      .select(["id", "veil_data", "alt_text", "audience", "status", "width", "height"])
+      .select(["id", "veil_data", "alt_text", "audience", "status", "rejection_reason", "width", "height"])
       .where("user_id", "=", userId)
       .orderBy("position")
       .orderBy("created_at")
@@ -112,6 +116,7 @@ export async function readDraft(userId: string): Promise<Draft> {
         access: "clear",
         audience: photo.audience,
         status: photo.status,
+        why: asPhotoRefusal(photo.rejection_reason),
         width: photo.width,
         height: photo.height,
       })),

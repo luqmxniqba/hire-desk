@@ -67,6 +67,8 @@
     "commercial": "Escarla isn’t for paid arrangements or services of any kind. Please take that part out.",
     "possible_minor": "Something here suggests an age under 18. Escarla is only for adults.",
     "name": "Use a name you’re really known by, 2 to 32 characters long.",
-    "same_email": "That’s already your email address."
+    "same_email": "That’s already your email address.",
+    "reason": "Give a reason of at least eight characters. It goes in the audit log.",
+    "no_account": "There’s no account with that address. They need to register first."
   }
 }

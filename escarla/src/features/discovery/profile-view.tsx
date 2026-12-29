@@ -97,10 +97,10 @@ export function ProfileView({ profile, report }: { profile: Profile; report: boo
         {/* On a desk the controls follow the reader down the page; on a phone they sit under the thumb. */}
         <div className="sticky top-20 z-20 hidden border-y border-line bg-canvas lg:block">
           <div className="page-width page-gutter flex h-18 items-center justify-between gap-8">
-            <p className="flex items-center gap-4 font-display text-[1.375rem]">
+            <div className="flex items-center gap-4 font-display text-[1.375rem]">
               <Avatar photo={profile.photo} name={name} size="sm" />
-              {name}
-            </p>
+              <span aria-hidden>{name}</span>
+            </div>
             <div className="shrink-0">
               <ProfileActions person={person} standing={standing} compact />
             </div>

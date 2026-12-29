@@ -18,7 +18,8 @@
     "cancel": "Cancelar suscripción",
     "keep": "Conservar mi suscripción",
     "stay": "Seguir con {plan}",
-    "refund": "Cancelar y pedir reembolso"
+    "refund": "Cancelar y pedir reembolso",
+    "interval": "{interval, select, year {Pagar al año} other {Pagar al mes}}"
   },
   "kept": "Tu suscripción continúa.",
   "choices": "Suscripciones de pago",

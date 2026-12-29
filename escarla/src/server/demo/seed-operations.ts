@@ -121,7 +121,7 @@ async function seedCases(tx: Tx) {
   await tx
     .insertInto("enforcement_actions")
     .values([
-      action("vivienne", "vivienne", "suspension", "soliciting_payment", "staff-moderator", 113,
+      action("vivienne", "vivienne", "suspension", "soliciting_payment", "staff-safety", 113,
         "A message sent from your account asked for payment in return for meeting. Escarla does not allow that in any form.", 30),
       action("grant-warning", "grant", "warning", "harassment", "staff-moderator", 1100,
         "Someone asked you to stop writing to them and you continued. Please respect a no the first time.", null),
@@ -137,7 +137,7 @@ async function seedCases(tx: Tx) {
         user_id: demoId("vivienne"),
         action_id: demoId("action:vivienne"),
         statement:
-          "I was joking about dinner being expensive and it has been taken out of context. I'd like somebody to read the whole conversation, not one line of it.",
+          "I was joking about dinner being expensive and it has been taken out of context. I’d like somebody to read the whole conversation, not one line of it.",
         created_at: hoursAgo(46),
       },
       {
@@ -166,7 +166,7 @@ async function seedCases(tx: Tx) {
         kind: s.kind,
         score: s.score,
         detail: JSON.stringify(
-          Object.fromEntries(Object.entries(s.detail).map(([key, value]) => [key, key === "matches" ? demoId(String(value)) : value])),
+          Object.fromEntries(Object.entries(s.detail).map(([key, value]) => [key, ["matches", "message"].includes(key) ? demoId(String(value)) : value])),
         ),
         created_at: hoursAgo(s.hours),
       })),
@@ -189,6 +189,7 @@ async function seedSupport(tx: Tx) {
           priority: t.topic === "safety" ? ("urgent" as const) : ("routine" as const),
           assigned_to: answer ? demoId(answer.from) : null,
           created_at: hoursAgo(t.hours),
+          updated_at: hoursAgo(t.thread.at(-1)!.hours),
           first_response_at: answer ? hoursAgo(answer.hours) : null,
           resolved_at: t.status === "resolved" ? hoursAgo(t.thread.at(-1)!.hours - 1) : null,
         };
@@ -230,7 +231,7 @@ async function seedBillingQueue(tx: Tx) {
         payment_id: yearly.id,
         kind: "goodwill" as const,
         amount_minor: yearly.amount_minor,
-        reason: "I meant to choose the monthly membership and didn't notice until the invoice arrived.",
+        reason: "I meant to choose the monthly membership and didn’t notice until the invoice arrived.",
         created_at: hoursAgo(20),
         due_at: hoursAgo(20 - 14 * 24),
       },
@@ -315,6 +316,11 @@ async function seedFigures(tx: Tx) {
       onboarded_members: Math.round(joined * 13.4 * wobble(0.1)),
       marketing_spend_minor: spend,
       retained_after_30_days: (0.51 + index * 0.0085) * wobble(0.03),
+      cases_opened: Math.round((72 + index * 9) * wobble(0.2)),
+      cases_closed: Math.round((68 + index * 9) * wobble(0.2)),
+      first_response_minutes: Math.round((412 - index * 21) * wobble(0.16)),
+      resolution_minutes: Math.round((2960 - index * 118) * wobble(0.14)),
+      first_response_on_time: Math.min(0.99, (0.87 + index * 0.0085) * wobble(0.02)),
       is_demo: true,
     });
     for (const [channel, share] of channels) spending.push({ month, channel, amount_minor: Math.round(spend * share) });
@@ -338,12 +344,14 @@ async function seedAudit(tx: Tx) {
     entry(1100, "staff-moderator", "member.warning", "member", demoId("grant"), "Continued writing after being asked to stop", { category: "harassment" }),
     entry(691, "staff-safety", "member.ban", "member", demoId("grant"), "Abusive messages following an earlier warning", { category: "harassment" }),
     entry(600, "staff-owner", "appeal.upheld", "member", demoId("grant"), "Second reviewer agrees with the decision"),
-    entry(290, "staff-finance", "pricing.promotion_saved", "promotion", "WELCOME25", null, { percent: 25, periods: 3 }),
-    entry(240, "staff-owner", "staff.updated", "member", demoId("staff-moderator"), "Joined the safety team", { role: "moderator" }),
-    entry(121, "staff-moderator", "evidence.read", "report", demoId("report:vivienne:0"), "Reviewing the reported message"),
-    entry(113, "staff-moderator", "member.suspension", "member", demoId("vivienne"), "Offer of paid time confirmed in the reported message", { category: "soliciting_payment", days: 30 }),
+    entry(290, "staff-finance", "promotion.saved", "promotion", "WELCOME25", null, { percent: 25, periods: 3 }),
+    entry(240, "staff-owner", "staff.changed", "staff", demoId("staff-moderator"), "Joined the safety team", { role: "moderator" }),
+    entry(121, "staff-moderator", "evidence.opened", "report", demoId("report:vivienne:0"), "Reviewing the reported message"),
+    entry(120, "staff-moderator", "case.note", "case", demoId("case:vivienne"), null),
+    entry(114, "staff-safety", "evidence.opened", "report", demoId("report:vivienne:0"), "Second reading before a suspension"),
+    entry(113, "staff-safety", "member.suspension", "member", demoId("vivienne"), "Offer of paid time confirmed in the reported message", { category: "soliciting_payment", days: 30 }),
     entry(28, "staff-moderator", "case.assign", "case", demoId("case:victor"), null),
-    entry(19.2, "staff-moderator", "evidence.read", "report", demoId("report:victor:0"), "Comparing the two reported scripts"),
+    entry(19.2, "staff-moderator", "evidence.opened", "report", demoId("report:victor:0"), "Comparing the two reported scripts"),
     entry(4, "staff-support", "support.replied", "ticket", demoId("ticket:2"), null),
   ];
   // One at a time and in order: each entry's hash covers the one before it.

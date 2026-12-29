@@ -1,0 +1,88 @@
+import "server-only";
+import { asStaff, sql } from "@/server/db";
+import { canStaff } from "@/server/staff";
+import type { Viewer } from "@/server/viewer";
+import { plural } from "./words";
+
+export type Queue = { href: string; name: string; waiting: number; note: string; due: string | null; emergencies?: number };
+
+/** Working days, for the promise that an appeal is answered within five of them. */
+export function afterWorkingDays(from: Date, days: number): Date {
+  const date = new Date(from);
+  for (let left = days; left > 0; ) {
+    date.setUTCDate(date.getUTCDate() + 1);
+    if (![0, 6].includes(date.getUTCDay())) left -= 1;
+  }
+  return date;
+}
+
+const iso = (date: Date | string | null | undefined) => (date ? new Date(date).toISOString() : null);
+
+/** Everything a person has to do, for the areas this member of staff looks after. */
+export async function readQueues(viewer: Viewer): Promise<Queue[]> {
+  const may = (permission: string) => canStaff(viewer, permission);
+  return asStaff(viewer.userId, async (tx) => {
+    const queues: Queue[] = [];
+    if (may("reports.read")) {
+      const row = await tx
+        .selectFrom("moderation_cases")
+        .select(({ fn }) => [
+          fn.countAll<number>().as("open"),
+          fn.countAll<number>().filterWhere("first_response_at", "is", null).as("unanswered"),
+          fn.countAll<number>().filterWhere("priority", "=", "emergency").filterWhere("first_response_at", "is", null).as("emergencies"),
+          fn.min("due_at").filterWhere("first_response_at", "is", null).as("due"),
+        ])
+        .where("status", "<>", "closed")
+        .executeTakeFirstOrThrow();
+      queues.push({
+        href: "/admin/cases", name: "Cases", waiting: Number(row.open), emergencies: Number(row.emergencies), due: iso(row.due),
+        note: Number(row.unanswered) > 0 ? `${plural(Number(row.unanswered), "hasn’t", "haven’t")} had a first response` : "All have had a first response",
+      });
+    }
+    if (may("cases.manage")) {
+      const held = await tx.selectFrom("messages").select(({ fn }) => [fn.countAll<number>().as("n"), fn.min("created_at").as("first")]).where("state", "=", "held").executeTakeFirstOrThrow();
+      queues.push({ href: "/admin/messages", name: "Held messages", waiting: Number(held.n), note: "Stopped before they were delivered", due: null });
+      const photos = await tx.selectFrom("photos").select(({ fn }) => fn.countAll<number>().as("n")).where("status", "=", "pending").where("removed_at", "is", null).executeTakeFirstOrThrow();
+      queues.push({ href: "/admin/photographs", name: "Photographs", waiting: Number(photos.n), note: "Not shown to anyone until somebody has looked", due: null });
+    }
+    if (may("verification.decide")) {
+      const checks = await tx.selectFrom("verifications").select(({ fn }) => [fn.countAll<number>().as("n"), fn.min("started_at").as("first")]).where("status", "=", "needs_review").executeTakeFirstOrThrow();
+      queues.push({
+        href: "/admin/identity", name: "Identity checks", waiting: Number(checks.n), note: "The specialist couldn’t decide",
+        // Members are told "usually within a day".
+        due: checks.first ? new Date(new Date(checks.first).getTime() + 864e5).toISOString() : null,
+      });
+    }
+    if (may("risk.read")) {
+      const alerts = await tx.selectFrom("risk_signals").select(({ fn }) => [fn.countAll<number>().as("n"), fn.max("score").as("top")]).where("status", "=", "open").executeTakeFirstOrThrow();
+      queues.push({ href: "/admin/alerts", name: "Alerts", waiting: Number(alerts.n), note: `The strongest scores ${alerts.top ?? 0} of 100`, due: null });
+    }
+    if (may("appeals.decide")) {
+      const appeals = await tx.selectFrom("appeals").select(({ fn }) => [fn.countAll<number>().as("n"), fn.min("created_at").as("first")]).where("status", "in", ["submitted", "in_review"]).executeTakeFirstOrThrow();
+      queues.push({
+        href: "/admin/appeals", name: "Appeals", waiting: Number(appeals.n), note: "Promised within five working days",
+        due: appeals.first ? afterWorkingDays(new Date(appeals.first), 5).toISOString() : null,
+      });
+    }
+    if (may("support.read")) {
+      const tickets = await tx
+        .selectFrom("support_tickets")
+        .select(({ fn }) => [fn.countAll<number>().as("n"), fn.countAll<number>().filterWhere("priority", "<>", "routine").as("first")])
+        .where("status", "=", "open")
+        .executeTakeFirstOrThrow();
+      queues.push({
+        href: "/admin/support", name: "Support requests", waiting: Number(tickets.n), due: null,
+        note: Number(tickets.first) > 0 ? `${plural(Number(tickets.first), "needs", "need")} an answer first` : "In the order they arrived",
+      });
+    }
+    if (may("billing.refund")) {
+      const refunds = await tx.selectFrom("refund_requests").select(({ fn }) => [fn.countAll<number>().as("n"), fn.min("due_at").as("due")]).where("status", "=", "submitted").executeTakeFirstOrThrow();
+      queues.push({ href: "/admin/refunds", name: "Refund requests", waiting: Number(refunds.n), note: "Answered within 14 days", due: iso(refunds.due) });
+    }
+    if (may("system.read")) {
+      const stuck = await tx.selectFrom("email_outbox").select(({ fn }) => fn.countAll<number>().as("n")).where("status", "=", "failed").where("created_at", ">", sql<Date>`now() - interval '7 days'`).executeTakeFirstOrThrow();
+      if (Number(stuck.n) > 0) queues.push({ href: "/admin/system", name: "Undelivered email", waiting: Number(stuck.n), note: "Gave up after five attempts", due: null });
+    }
+    return queues;
+  });
+}

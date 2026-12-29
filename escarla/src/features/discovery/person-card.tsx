@@ -53,7 +53,7 @@ export function PersonCard({ person, size = "medium", priority = false, sizes }:
 
   return (
     <article className={cn("group relative", lead && "sm:grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-12 lg:gap-x-14")}>
-      <div className={cn("relative", lead && "lg:col-span-7")}>
+      <div className={cn("@container relative", lead && "lg:col-span-7")}>
         <MemberPhoto
           photo={person.photo}
           sizes={sizes}
@@ -65,7 +65,7 @@ export function PersonCard({ person, size = "medium", priority = false, sizes }:
           {person.likesMe ? <span className={cn(label, "bg-burgundy")}>{t("likesYou")}</span> : null}
           {person.isNew ? <span className={label}>{t("newHere")}</span> : null}
         </div>
-        {person.isDemo ? <DemoTag className="absolute bottom-3 start-3 max-w-[60%] bg-obsidian/55 text-ivory" /> : null}
+        {person.isDemo ? <DemoTag className="absolute start-3 bottom-3 bg-obsidian/55 text-ivory @max-[13.5rem]:start-2 @max-[13.5rem]:bottom-2" /> : null}
         {mark?.liked ? (
           <Decided action={view("undoLike")} onAction={() => decide.unlike(person)}>{view("liked")}</Decided>
         ) : mark?.passed ? (

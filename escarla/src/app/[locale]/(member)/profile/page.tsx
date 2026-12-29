@@ -81,15 +81,15 @@ export default async function ProfilePage() {
             <MemberPhoto photo={first ?? null} sizes="(min-width: 64rem) 28vw, 8rem" className="aspect-[4/5] w-32 shrink-0 sm:w-44 lg:w-full" priority />
             <div className="min-w-0 lg:mt-6">
               <h1 className="type-heading lg:type-display">{viewer.displayName}</h1>
-              {viewer.verified ? <VerifiedMark className="type-small mt-1.5 text-ink-soft" /> : null}
-              <ButtonLink href={`/members/${viewer.publicId}`} variant="outline" size="sm" className="mt-5 whitespace-normal">
+              {viewer.verified ? <VerifiedMark className="type-small mt-1.5 flex text-ink-soft" /> : null}
+              <ButtonLink href={`/members/${viewer.publicId}`} variant="outline" size="sm" className="mt-4 whitespace-normal lg:mt-5">
                 {t("preview")}
               </ButtonLink>
             </div>
           </div>
         </div>
 
-        <div className="lg:col-span-7 lg:col-start-6">
+        <div className="min-w-0 lg:col-span-7 lg:col-start-6">
           <section className="mb-9">
             <p className="flex items-baseline justify-between gap-6">
               <span className="font-medium">{next ? t("completeness", { done, total }) : t("complete")}</span>

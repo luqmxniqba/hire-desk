@@ -67,6 +67,8 @@
     "commercial": "Escarla no es para acuerdos ni servicios de pago de ningún tipo. Quita esa parte.",
     "possible_minor": "Algo aquí sugiere una edad inferior a 18 años. Escarla es solo para adultos.",
     "name": "Usa un nombre por el que te conozcan de verdad, de 2 a 32 caracteres.",
-    "same_email": "Ese ya es tu correo."
+    "same_email": "Ese ya es tu correo.",
+    "reason": "Escribe un motivo de al menos ocho caracteres. Queda en el registro de auditoría.",
+    "no_account": "No hay ninguna cuenta con esa dirección. Primero tiene que registrarse."
   }
 }

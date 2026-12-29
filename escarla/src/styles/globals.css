@@ -19,6 +19,9 @@
     --muted: #625a52; /* taupe, darkened until it clears 4.5:1 on ivory */
     --line: rgb(16 16 16 / 0.13);
     --line-strong: #887e74; /* 3:1 against ivory, for control boundaries */
+    /* Two series at most. Checked for colour-blind separation and 3:1 against both paper surfaces. */
+    --chart-1: #8a2a40;
+    --chart-2: #ab7a2b;
     --accent: #591c2b; /* deep burgundy */
     --accent-hover: #451420;
     --on-accent: #f7f3ed;
@@ -188,6 +191,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-on-accent: var(--on-accent);

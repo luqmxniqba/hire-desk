@@ -1,13 +1,19 @@
 import "server-only";
 import type { PhotoView } from "@/components/ui/member-photo";
-import type { Audience } from "@/lib/vocabulary";
+import type { Audience, PhotoRefusal } from "@/lib/vocabulary";
 import { afterCommit, asMember, asSystem, call, sql } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { processImage, removeImage } from "@/server/media/process";
 import { raiseSignal } from "@/server/safety/signals";
 import type { Viewer } from "@/server/viewer";
 
-export type StoredPhoto = PhotoView & { audience: Audience; status: "pending" | "approved" | "rejected"; width: number; height: number };
+export type StoredPhoto = PhotoView & {
+  audience: Audience;
+  status: "pending" | "approved" | "rejected";
+  why: PhotoRefusal | null;
+  width: number;
+  height: number;
+};
 
 /** How many of 64 bits may differ before two photographs stop counting as the same one. */
 const nearlyIdentical = 6;
@@ -79,6 +85,7 @@ export async function addPhoto(viewer: Viewer, bytes: Buffer): Promise<StoredPho
         access: "clear" as const,
         audience: "everyone" as const,
         status,
+        why: null,
         width: image.width,
         height: image.height,
       };

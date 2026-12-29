@@ -174,7 +174,12 @@ export function PhotoManager({ photos: initial, limit, onChange }: {
       />
       <p className="type-caption mt-4 text-muted">{t("hint")}</p>
       {photos.some((photo) => photo.status === "rejected") ? (
-        <p className="type-caption mt-2 text-danger">{t("rejectedBody")}</p>
+        <div className="type-caption mt-2 text-danger">
+          {[...new Set(photos.flatMap((photo) => (photo.status === "rejected" && photo.why ? [photo.why] : [])))].map((why) => (
+            <p key={why}>{t(`rejectedWhy.${why}`)}</p>
+          ))}
+          <p>{t("rejectedBody")}</p>
+        </div>
       ) : null}
 
       {editing?.kind === "describe" ? (

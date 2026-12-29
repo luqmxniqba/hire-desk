@@ -287,7 +287,7 @@ function Opening({ data, quiet, blocked, onIdeas }: { data: Thread; quiet: boole
   const format = useFormat();
   const { person } = data;
   return (
-    <div className={cn("mb-8 grid justify-items-center gap-1 text-center", quiet && "my-auto")}>
+    <div className={cn("mb-8 grid justify-items-center gap-1 text-center", quiet && "my-auto pb-8")}>
       <MemberPhoto photo={person.photo} sizes="128px" quiet className="aspect-[4/5] w-24 lg:w-28" />
       <p className="mt-4 font-display text-[1.5rem] leading-tight">
         {person.name}, <span className="figures-tabular">{person.age}</span>

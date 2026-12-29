@@ -90,8 +90,8 @@ async function Connected({ viewer, locale }: Props) {
             line={archived ? t("archived") : t("since", { date: format.dateTime(matchedAt, "short") })}
             menu={<CardMenu person={person} list="connected" />}
           >
-            <ButtonLink href={`/messages/${id}`} size="sm" variant={last ? "outline" : "primary"}>
-              <MessageCircle aria-hidden strokeWidth={1.5} />
+            <ButtonLink href={`/messages/${id}`} size="sm" variant={last ? "outline" : "primary"} className="max-w-full max-sm:w-full max-sm:px-2">
+              <MessageCircle aria-hidden strokeWidth={1.5} className="max-sm:hidden" />
               {last ? t("open") : t("hello")}
               <span className="sr-only">: {person.name}</span>
             </ButtonLink>

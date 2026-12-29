@@ -131,7 +131,7 @@ export default async function MembershipPage() {
                     variant="outline"
                     size="sm"
                   >
-                    {membership?.plan === slug ? m(`interval.${membership.interval === "month" ? "year" : "month"}`) : m("choose", { plan: n(slug) })}
+                    {membership?.plan === slug ? t("action.interval", { interval: membership.interval === "month" ? "year" : "month" }) : m("choose", { plan: n(slug) })}
                   </ButtonLink>
                 ) : null}
               </li>
@@ -158,10 +158,7 @@ export default async function MembershipPage() {
                       {t("payments.item", { plan: n(payment.plan_slug as Plan), interval: payment.billing_interval })}
                     </p>
                     <p className="type-small figures-tabular text-muted">
-                      {t("payments.period", {
-                        from: format.dateTime(new Date(payment.period_start), "short"),
-                        to: format.dateTime(new Date(payment.period_end), "short"),
-                      })}
+                      {t("payments.period", { from: date(payment.period_start), to: date(payment.period_end) })}
                       {" · "}
                       {t("payments.invoice", { number: payment.invoice_number })}
                     </p>

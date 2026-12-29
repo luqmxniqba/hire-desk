@@ -65,7 +65,7 @@ export default async function HomePage() {
     <div className="page-width page-gutter w-full pt-8 pb-16 lg:pt-14 lg:pb-28">
       <StatusNotice viewer={viewer} className="mb-10" />
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-        <h1 className="type-display max-w-[16ch]">{t(`greeting.${partOfDay(locale, viewer.country)}`, { name })}</h1>
+        <h1 className="type-display">{t(`greeting.${partOfDay(locale, viewer.country)}`, { name })}</h1>
         {liking.count > 0 ? (
           <Link href="/connections?list=likes" className="group flex min-h-11 items-center gap-3 lg:pb-2">
             <span aria-hidden className="size-2 rounded-full bg-accent" />
@@ -115,7 +115,7 @@ export default async function HomePage() {
       </section>
 
       <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-12 lg:gap-14">
-        <section className="lg:col-span-7">
+        <section className="min-w-0 lg:col-span-7">
           <Heading href="/messages" action={t("messagesAll")}>{t("messages")}</Heading>
           {recent.length > 0 ? (
             <ul className="divide-y divide-line border-y border-line">

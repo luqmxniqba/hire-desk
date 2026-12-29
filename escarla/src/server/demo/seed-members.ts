@@ -187,7 +187,7 @@ export async function seedMembers(tx: Tx): Promise<void> {
     .values(
       everyone.map((p) => {
         const waiting = "verification" in p && p.verification === "needs_review";
-        const started = "verification" in p ? Math.min(p.joinedDaysAgo, 0.3 + p.joinedDaysAgo * 0.6) : p.joinedDaysAgo - 0.02;
+        const started = waiting ? Math.min(p.joinedDaysAgo, 0.4 + p.joinedDaysAgo * 0.03) : p.joinedDaysAgo - 0.02;
         return {
           id: demoId(`verification:${p.key}`),
           user_id: demoId(p.key),
@@ -195,7 +195,7 @@ export async function seedMembers(tx: Tx): Promise<void> {
           provider: "simulated",
           provider_reference_hash: keyedHash(`demo:${p.key}`, "verification-reference"),
           over_18: true,
-          photo_matched: waiting ? false : true,
+          photo_matched: waiting ? null : true,
           failure_code: waiting ? "photo_unclear" : null,
           started_at: daysAgo(started),
           decided_at: waiting ? null : daysAgo(started - 0.005),

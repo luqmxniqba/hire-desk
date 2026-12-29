@@ -156,8 +156,25 @@ create table app.metrics_monthly (
   onboarded_members integer not null default 0,
   marketing_spend_minor bigint not null default 0,
   retained_after_30_days numeric(5, 4),
+  cases_opened integer not null default 0,
+  cases_closed integer not null default 0,
+  -- Middle values, so one case left over a holiday doesn't hide how the rest went.
+  first_response_minutes integer,
+  resolution_minutes integer,
+  first_response_on_time numeric(5, 4),
   is_demo boolean not null default false
 );
+
+-- When each piece of scheduled work last ran, and how it went.
+create table app.job_runs (
+  id bigint generated always as identity primary key,
+  job text not null,
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  ok boolean,
+  detail text not null default ''
+);
+create index job_runs_job_idx on app.job_runs (job, started_at desc);
 
 create table app.marketing_spend (
   month date not null check (extract(day from month) = 1),

@@ -18,11 +18,13 @@ export function VerifiedMark({ className, compact = false }: { className?: strin
   );
 }
 
+/** Every fictional member carries this, everywhere they appear. Beside other controls on a narrow picture it says it shorter. */
 export function DemoTag({ className }: { className?: string }) {
   const t = useTranslations("common.demo");
   return (
-    <span className={cn("inline-flex items-center rounded-xs border border-current/40 px-1.5 py-0.5 text-[0.75rem] leading-none", className)}>
-      {t("profile")}
+    <span className={cn("inline-flex items-center rounded-xs border border-current/40 px-1.5 py-0.5 text-[0.75rem] leading-none whitespace-nowrap", className)}>
+      <span className="@max-[13.5rem]:hidden">{t("profile")}</span>
+      <span className="hidden @max-[13.5rem]:inline">{t("profileShort")}</span>
     </span>
   );
 }

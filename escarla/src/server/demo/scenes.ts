@@ -259,8 +259,9 @@ export const cases: Case[] = [
     category: "soliciting_payment",
     priority: "urgent",
     status: "closed",
-    assignedTo: "staff-moderator",
+    assignedTo: "staff-safety",
     openedHours: 122,
+    notes: [{ by: "staff-moderator", hours: 120, text: "The reported message names a price for meeting. A suspension needs a safety lead, so I’ve passed it to Nadia." }],
     outcome: "Offer of paid time confirmed in the reported message. Suspended for 30 days.",
     reports: [
       {
@@ -312,6 +313,7 @@ export const cases: Case[] = [
 ];
 
 export const signals: { user: string; kind: SignalKind; score: number; hours: number; detail: Record<string, string | number> }[] = [
+  { user: "victor", kind: "payment_solicitation", score: 88, hours: 5, detail: { source: "message", message: "message:held" } },
   { user: "marcus", kind: "duplicate_photo", score: 92, hours: 20, detail: { matches: "daniel", distance: 2 } },
   { user: "victor", kind: "copied_messages", score: 78, hours: 29, detail: { conversations: 6, hours: 24 } },
   { user: "victor", kind: "suspicious_link", score: 70, hours: 30, detail: { rule: "investment" } },

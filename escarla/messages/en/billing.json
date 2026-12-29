@@ -18,7 +18,8 @@
     "cancel": "Cancel membership",
     "keep": "Keep my membership",
     "stay": "Stay on {plan}",
-    "refund": "Cancel and refund"
+    "refund": "Cancel and refund",
+    "interval": "{interval, select, year {Pay yearly} other {Pay monthly}}"
   },
   "kept": "Your membership carries on.",
   "choices": "Paid memberships",

@@ -68,7 +68,15 @@
     "removeBody": "Se eliminará de Escarla. No se puede deshacer.",
     "added": "Fotografía añadida.",
     "addedPending": "Fotografía añadida. La revisaremos antes de que la vea nadie más.",
-    "removed": "Fotografía eliminada."
+    "removed": "Fotografía eliminada.",
+    "rejectedWhy": {
+      "unclear": "Está demasiado oscura, pequeña o borrosa para reconocerte.",
+      "someone_else": "No apareces tú, o no queda claro cuál de las personas eres.",
+      "revealing": "Enseña más de lo que permitimos.",
+      "details": "Muestra datos de contacto o una dirección privada.",
+      "children": "Aparece un menor. No incluyas a menores en tus fotografías.",
+      "copied": "Parece sacada de otro sitio."
+    }
   },
   "assist": {
     "open": "Sugerir mejoras",

@@ -137,7 +137,7 @@ function Page({ person, current, onDecided }: { person: Person; current: boolean
         photo={person.photo}
         priority={current}
         sizes="(min-width: 64rem) 60vh, 100vw"
-        className="absolute inset-0 lg:static lg:h-full lg:w-auto lg:max-w-[56vw] lg:aspect-[4/5]"
+        className="absolute inset-0 lg:relative lg:inset-auto lg:aspect-[4/5] lg:h-full lg:w-auto lg:max-w-[56vw]"
       />
       <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-obsidian from-15% via-obsidian/75 to-transparent px-5 pt-40 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 lg:static lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto lg:bg-none lg:px-16 lg:py-10 xl:px-24">
         <div className="mx-auto w-full max-w-xl lg:mx-0">

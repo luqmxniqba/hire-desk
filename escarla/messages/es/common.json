@@ -59,7 +59,8 @@
     "banner": "Demostración. Aquí todas las personas son ficticias, y las verificaciones, los pagos y el correo están simulados.",
     "tools": "Herramientas de demostración",
     "simulated": "Simulado",
-    "password": "En la demostración, la contraseña es «{password}»."
+    "password": "En la demostración, la contraseña es «{password}».",
+    "profileShort": "Perfil de demo"
   },
   "error": {
     "title": "Algo ha fallado por nuestra parte",

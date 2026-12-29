@@ -253,6 +253,9 @@ create policy "staff read retention runs" on app.retention_runs for select to es
   using (app.staff_can('retention.manage') or app.staff_can('system.read'));
 create policy "staff read settings" on app.settings for select to escarla_staff using (app.staff_can('system.read'));
 
+grant select on app.job_runs to escarla_staff;
+create policy "staff read scheduled work" on app.job_runs for select to escarla_staff using (app.staff_can('system.read'));
+
 grant select (id, template, locale, status, attempts, created_at, sent_at) on app.email_outbox to escarla_staff;
 create policy "staff read email queue" on app.email_outbox for select to escarla_staff using (app.staff_can('system.read'));
 
