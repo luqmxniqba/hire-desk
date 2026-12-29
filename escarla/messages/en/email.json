@@ -103,6 +103,12 @@
     "body": "Sign in to read what we decided and why. If you think we’re wrong you can appeal, and somebody else will look at it.",
     "action": "Read the decision"
   },
+  "account_reopened": {
+    "subject": "Your account is open again",
+    "title": "Nothing on your account is limited any more",
+    "body": "We’ve finished looking into what we needed to. Thank you for waiting.",
+    "action": "Open Escarla"
+  },
   "appeal_decision": {
     "subject": "The outcome of your appeal",
     "title": "We’ve finished looking at your appeal",

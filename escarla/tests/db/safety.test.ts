@@ -83,11 +83,30 @@ describe("reporting", () => {
 });
 
 describe("the precaution after an emergency report", () => {
-  it("takes somebody out of discovery until a person has looked", async () => {
+  const introducedTo = (viewer: string) => asMember(viewer, (tx) => rowsOf<{ user_id: string }>(tx, sql`app.discovery_candidates(500)`));
+  const noticesOf = (id: string) => asMember(id, (tx) => tx.selectFrom("notifications").select(["kind", "subject_id", "data"]).execute());
+
+  it("takes somebody out of discovery, both ways, until a person has looked", async () => {
+    expect((await introducedTo(ada)).map((row) => row.user_id)).toContain(ben);
+    expect((await introducedTo(ben)).length).toBeGreaterThan(0);
     const caseId = await report(ada, ben, { category: "underage" });
     expect(await standingOf(ben)).toBe("restricted");
-    await step(colleague.moderator, caseId, "close", "Identity check confirms their age.");
+    expect((await introducedTo(ada)).map((row) => row.user_id)).not.toContain(ben);
+    expect(await introducedTo(ben)).toEqual([]);
+    // Nothing tells them why, or that anybody reported them.
+    expect(await noticesOf(ben)).toEqual([]);
+    expect(await step(colleague.moderator, caseId, "note", "Asked the specialist for a second reading.")).toBeNull();
+    // Whoever closes the case is told whose account opened again, so that the member hears about it.
+    expect(await step(colleague.moderator, caseId, "close", "Identity check confirms their age.")).toBe(ben);
     expect(await standingOf(ben)).toBe("active");
+    expect((await introducedTo(ben)).length).toBeGreaterThan(0);
+    expect(await noticesOf(ben)).toEqual([{ kind: "safety", subject_id: null, data: { hold: "ended" } }]);
+  });
+
+  it("says nothing about reopening when a case closes and nothing had been held", async () => {
+    const caseId = await report(ada, ben);
+    expect(await step(colleague.moderator, caseId, "close", "Spoke to both. Nothing further.")).toBeNull();
+    expect(await noticesOf(ben)).toEqual([]);
   });
 
   it("cannot be set off by somebody unknown to them who has not been checked either", async () => {

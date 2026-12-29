@@ -65,6 +65,9 @@ export default async function StatusPage() {
     title = t("banned.title");
     body = t("banned.body");
     action = null;
+  } else if (viewer.status === "restricted") {
+    title = t("limited.title");
+    body = decisions.some((decision) => decision.kind === "restriction" && !decision.revoked_at) ? t("limited.decided") : t("limited.held");
   } else if (viewer.status === "deletion_scheduled") {
     title = t("deletion.title", { date: date(viewer.deletionDueAt ?? new Date()) });
     body = withdrawn ? `${t("deletion.body")} ${t("consent")}` : t("deletion.body");
@@ -82,7 +85,7 @@ export default async function StatusPage() {
         <ButtonLink href={open ? "/support" : "/account/support"} variant={open ? "quiet" : "outline"}>{t("support")}</ButtonLink>
       </div>
       <div className="mt-14">
-        {open && decisions.length === 0 ? <p className="border-t border-line pt-7 text-muted">{t("none")}</p> : null}
+        {viewer.status === "active" && decisions.length === 0 ? <p className="border-t border-line pt-7 text-muted">{t("none")}</p> : null}
         {decisions.map((decision) => {
           const answer = appeals.find((row) => row.action_id === decision.id);
           return (

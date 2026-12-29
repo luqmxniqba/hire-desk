@@ -51,6 +51,7 @@ export default async function HomePage() {
   const locale = await getLocale();
   const t = await getTranslations("app.home");
   const name = viewer.displayName ?? "";
+  const limited = viewer.status === "restricted";
   const [{ people }, everyone, liking] = await Promise.all([
     introductions(viewer, locale),
     conversations(viewer, locale),
@@ -80,27 +81,27 @@ export default async function HomePage() {
       </header>
 
       <section aria-label={t("introductions")} className="mt-10 lg:mt-16">
-        <Heading href="/discover" action={t("introductionsAll")}>{t("introductions")}</Heading>
-        {shown.length > 0 ? (
+        {limited ? <Heading>{t("introductions")}</Heading> : <Heading href="/discover" action={t("introductionsAll")}>{t("introductions")}</Heading>}
+        {limited ? (
+          <p className="max-w-xl border-t border-line pt-6 text-muted">{t("introductionsPaused")}</p>
+        ) : shown.length > 0 ? (
           // A row to push along on a phone, a spread on anything wider.
           <ul
             className={cn(
               "scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-1",
-              "sm:mx-0 sm:grid sm:grid-cols-12 sm:gap-x-8 sm:overflow-visible sm:px-0 lg:gap-x-12",
+              "sm:mx-0 sm:grid sm:grid-cols-3 sm:grid-rows-[auto_auto] sm:gap-x-6 sm:gap-y-0 sm:overflow-visible sm:px-0 lg:grid-cols-[4fr_3fr_3fr] lg:gap-x-12",
             )}
           >
             {shown.map((person, index) => (
               <li
                 key={person.id}
-                className={cn(
-                  "w-[78vw] shrink-0 snap-start sm:w-auto",
-                  index === 0 ? "sm:col-span-6" : "sm:col-span-3 sm:self-end",
-                )}
+                className="w-[78vw] shrink-0 snap-start sm:row-span-2 sm:grid sm:w-auto sm:grid-rows-subgrid"
               >
                 <PersonCard
                   person={person}
                   priority={index === 0}
-                  sizes={index === 0 ? "(min-width: 40rem) 46vw, 78vw" : "(min-width: 40rem) 22vw, 78vw"}
+                  sizes={index === 0 ? "(min-width: 64rem) 34vw, (min-width: 40rem) 30vw, 78vw" : "(min-width: 64rem) 25vw, (min-width: 40rem) 30vw, 78vw"}
+                  className="sm:row-span-2 sm:grid sm:grid-rows-subgrid [&>:first-child]:self-end"
                 />
               </li>
             ))}

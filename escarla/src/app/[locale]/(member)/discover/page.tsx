@@ -47,7 +47,10 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/[locale
   const panel = <FilterPanel {...{ filters, regions, ages, detailed, view }} mine={interests} />;
   const gallery = address(params, { view: null });
 
-  const nobody = filtered ? (
+  const limited = viewer.status === "restricted";
+  const nobody = limited ? (
+    <Empty title={t("empty.limited.title")}>{t("empty.limited.body")}</Empty>
+  ) : filtered ? (
     <Empty title={t("empty.filtered.title")} action={<ButtonLink href={view === "one" ? "/discover?view=one" : "/discover"}>{t("empty.filtered.action")}</ButtonLink>}>
       {t("empty.filtered.body")}
     </Empty>
@@ -88,12 +91,14 @@ export default async function DiscoverPage({ searchParams }: PageProps<"/[locale
       <header className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-5 lg:mb-14">
         <div>
           <h1 className="type-display">{t("title")}</h1>
-          <p className="figures-tabular mt-1.5 text-muted">{t("people", { count: chosen.length })}</p>
+          {limited ? null : <p className="figures-tabular mt-1.5 text-muted">{t("people", { count: chosen.length })}</p>}
         </div>
-        <div className="flex items-center gap-3">
-          <ViewSwitch current="gallery" hrefs={{ gallery, one: address(params, { view: "one", show: null }) }} />
-          {panel}
-        </div>
+        {limited ? null : (
+          <div className="flex items-center gap-3">
+            <ViewSwitch current="gallery" hrefs={{ gallery, one: address(params, { view: "one", show: null }) }} />
+            {panel}
+          </div>
+        )}
       </header>
       {chosen.length > 0 ? (
         <>

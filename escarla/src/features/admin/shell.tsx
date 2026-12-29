@@ -62,7 +62,7 @@ export function Shell({ areas, name, role, signOut, children }: { areas: Area[];
   );
   const home = (
     <Link href="/admin" className="inline-flex h-11 items-center gap-3">
-      <Wordmark className="h-4 w-auto" title="Escarla" />
+      <Wordmark small className="h-4 w-auto" title="Escarla" />
       <span className="type-small text-muted">Administration</span>
     </Link>
   );

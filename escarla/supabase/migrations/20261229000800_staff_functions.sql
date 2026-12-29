@@ -142,13 +142,15 @@ $$;
 
 -- Cases ------------------------------------------------------------------------------------------
 
-create function app.update_case(p_case uuid, p_action text, p_note text default '', p_assignee uuid default null) returns void
+-- Returns the member whose account opened again because this case closed, so that they can be told.
+create function app.update_case(p_case uuid, p_action text, p_note text default '', p_assignee uuid default null) returns uuid
 language plpgsql security definer
 set search_path = ''
 as $$
 declare
   me uuid := app.require_permission('cases.manage');
   current_case app.moderation_cases;
+  reopened uuid;
 begin
   select * into current_case from app.moderation_cases where id = p_case for update;
   if not found then perform app.refuse('not_found'); end if;
@@ -175,11 +177,15 @@ begin
     update app.reports set status = 'resolved', resolved_at = now() where case_id = p_case and status in ('open', 'in_review');
     insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'closed', p_note);
     -- The automatic precaution ends with the last emergency. Anything a person decided stays.
-    update app.accounts a set held_since = null where a.id = current_case.subject_id and not exists (
+    update app.accounts a set held_since = null where a.id = current_case.subject_id and a.held_since is not null and not exists (
       select 1 from app.moderation_cases c
       where c.subject_id = a.id and c.id <> p_case and c.status <> 'closed' and c.priority = 'emergency'
     );
-    perform app.settle_account(current_case.subject_id);
+    if found then
+      perform app.settle_account(current_case.subject_id);
+      select id into reopened from app.accounts where id = current_case.subject_id and status = 'active';
+      if reopened is not null then perform app.notify(reopened, 'safety', null, null, '{"hold":"ended"}'::jsonb); end if;
+    end if;
     perform app.notify(r.reporter_id, 'safety', null, p_case, '{"outcome":"reviewed"}'::jsonb)
       from (select distinct reporter_id from app.reports where case_id = p_case and reporter_id is not null) r;
   elsif p_action = 'reopen' then
@@ -189,6 +195,7 @@ begin
     perform app.refuse('not_found');
   end if;
   perform app.write_audit('case.' || p_action, 'case', p_case::text, nullif(p_note, ''));
+  return reopened;
 end
 $$;
 

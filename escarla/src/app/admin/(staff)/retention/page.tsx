@@ -15,7 +15,15 @@ const names: Record<string, string> = {
   closed_reports: "Closed reports and their evidence", support_requests: "Resolved support requests", active_days: "Days each member was active", email_outbox: "Records of email sent",
   audit_log: "The audit log", payment_records: "Payment records", deleted_accounts: "Accounts whose deletion is due", accounts: "Accounts whose deletion is due",
 };
-const span = (days: number) => (days % 365 === 0 ? plural(days / 365, "year") : days >= 60 && days % 30 === 0 ? plural(days / 30, "month") : plural(days, "day"));
+/** What the name alone doesn't say. */
+const notes: Record<string, string> = {
+  abandoned_registrations: "", notifications: "", email_outbox: "",
+  ended_conversations: "So that either person can still report them", account_activity: "Sign-ins and security changes, as the member sees them",
+  unsuccessful_verifications: "The outcome only. No documents are held", closed_reports: "Counted from the day the case closed", support_requests: "Counted from the day they were resolved",
+  active_days: "For counting active members", audit_log: "What staff did, and why", payment_records: "Kept for tax, even after an account closes",
+};
+// Written the way the privacy policy writes it.
+const span = (days: number) => (days % 365 === 0 ? plural(days / 365, "year") : plural(days, "day"));
 
 export default async function RetentionPage() {
   const viewer = await requireStaff("retention.manage");
@@ -34,7 +42,7 @@ export default async function RetentionPage() {
         rows={policies.map((policy) => ({
           key: policy.key,
           cells: [
-            <span key="n"><span className="font-medium">{names[policy.key] ?? policy.key}</span><span className="type-small block text-muted">{policy.description}</span></span>,
+            <span key="n"><span className="font-medium">{names[policy.key] ?? policy.key}</span><span className="type-small block text-muted empty:hidden">{notes[policy.key] ?? policy.description}</span></span>,
             <span key="d" className="whitespace-nowrap">{span(policy.retain_days)}</span>,
             <span key="b" className="text-muted">{policy.basis}</span>,
             <StaffDialog key="e" label="Edit" variant="quiet" className="h-8" title={names[policy.key] ?? policy.key} description="A shorter period deletes what is already older on the next run, and it can’t be brought back." action={setRetention} values={{ key: policy.key }} confirm="Save" done="Saved.">

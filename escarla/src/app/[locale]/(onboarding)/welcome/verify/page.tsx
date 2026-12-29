@@ -25,7 +25,7 @@ export default async function VerifyPage() {
     <main id="content" tabIndex={-1} data-tone="ink" className="grid min-h-svh bg-canvas outline-none lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div className="page-gutter flex flex-col pb-16">
         <div className="flex h-20 items-center lg:h-28">
-          <Wordmark className="h-[1.05rem] w-auto" title="Escarla" />
+          <Wordmark small className="h-[1.05rem] w-auto" title="Escarla" />
         </div>
         <div className="my-auto max-w-xl py-8">
           <h1 className="type-display">{t("title")}</h1>

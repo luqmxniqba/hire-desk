@@ -20,7 +20,7 @@ export default async function AccountLayout({ children }: LayoutProps<"/[locale]
         <DemoBanner />
         <header className="border-b border-line">
           <div className="page-width page-gutter flex h-18 items-center justify-between">
-            <Wordmark className="h-4 w-auto" />
+            <Wordmark small className="h-4 w-auto" />
             <div><SignOutButton /></div>
           </div>
         </header>

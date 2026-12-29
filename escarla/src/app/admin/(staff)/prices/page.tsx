@@ -60,7 +60,7 @@ export default async function PricesPage() {
                   const amount = amountOf(plan, interval, currency);
                   return (
                     <span key={currency} className="flex items-center gap-6">
-                      <span className="figures-tabular">{amount === undefined ? "Not sold" : money(amount, currency)}</span>
+                      <span className="figures-tabular inline-block min-w-16">{amount === undefined ? "Not sold" : money(amount, currency)}</span>
                       <StaffDialog
                         label="Change"
                         variant="quiet"

@@ -37,11 +37,11 @@ export function PriceTable({
       <div className="flex flex-wrap items-center justify-between gap-6">
         <fieldset>
           <legend className="sr-only">{t("interval.legend")}</legend>
-          <div className="inline-grid grid-cols-2 border border-line-strong">
+          <div className="inline-grid grid-cols-[auto_auto] border border-line-strong">
             {(["month", "year"] as const).map((option) => (
               <label
                 key={option}
-                className="cursor-pointer px-5 py-3 text-center text-[0.9375rem] transition-colors duration-300 has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus)"
+                className="min-w-28 cursor-pointer px-5 py-3 text-center text-[0.9375rem] whitespace-nowrap transition-colors duration-300 has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus)"
               >
                 <input
                   type="radio"
@@ -88,7 +88,8 @@ export function PriceTable({
           return (
             <section
               key={offer.slug}
-              className="flex flex-col border-b border-line py-10 last:border-b-0 lg:border-b-0 lg:px-10 lg:pt-10 lg:pb-4 lg:not-last:border-e lg:first:ps-0 lg:last:pe-0"
+              // On a tablet the features stand beside the price; on a wide screen each plan is a column.
+              className="flex flex-col border-b border-line py-10 last:border-b-0 md:max-lg:grid md:max-lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:max-lg:grid-rows-[repeat(4,auto)_1fr] md:max-lg:gap-x-12 lg:border-b-0 lg:px-10 lg:pt-10 lg:pb-4 lg:not-last:border-e lg:first:ps-0 lg:last:pe-0"
             >
               <h3 className="type-heading">{planName(offer.slug)}</h3>
               <p className="mt-2 max-w-[30ch] text-muted lg:min-h-[3.2em]">{t(`plans.${offer.slug}.line`)}</p>
@@ -105,7 +106,7 @@ export function PriceTable({
                     ? t("billedYearly", { total: formatMoney(price, currency, locale) })
                     : t("billedMonthly")}
               </p>
-              <ul className="mt-8 mb-10 grid gap-3 text-[0.9375rem]">
+              <ul className="mt-8 mb-10 grid gap-3 text-[0.9375rem] md:max-lg:col-start-2 md:max-lg:row-span-5 md:max-lg:row-start-1 md:max-lg:mt-2 md:max-lg:mb-0 md:max-lg:content-start">
                 {(detailed ? features : features.slice(0, 5)).map((feature) => (
                   <li key={feature} className="flex gap-3">
                     <span aria-hidden className="mt-[0.72em] h-px w-3.5 shrink-0 bg-ornament" />
@@ -113,7 +114,7 @@ export function PriceTable({
                   </li>
                 ))}
               </ul>
-              <div className="mt-auto">
+              <div className="mt-auto md:max-lg:row-start-5 md:max-lg:pt-10">
                 <ButtonLink
                   href={offer.slug === "standard" || !signedIn ? "/join" : `/settings/membership/${offer.slug}`}
                   variant={offer.slug === "premium" ? "primary" : "outline"}

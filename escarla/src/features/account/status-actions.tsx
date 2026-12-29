@@ -26,7 +26,9 @@ export function AppealForm({ decision }: { decision: string }) {
   const { onSubmit, pending, error, fields } = useAction(appeal, { onSuccess: () => router.refresh() });
   return (
     <details className="disclosure mt-4">
-      <summary className="tap-target inline-flex cursor-pointer items-center pe-9 underline decoration-ink/30 underline-offset-4 hover:decoration-ink">{t("title")}</summary>
+      <summary className="tap-target inline-flex cursor-pointer items-start gap-3">
+        <span className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink">{t("title")}</span>
+      </summary>
       <form onSubmit={onSubmit} noValidate className="mt-3 grid gap-5">
         <p className="max-w-prose text-muted">{t("body")}</p>
         <input type="hidden" name="decision" value={decision} />

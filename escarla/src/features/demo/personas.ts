@@ -34,6 +34,6 @@ export const simulated = [
   ["Identity checks", "A page with buttons stands in for the specialist. Nothing is collected."],
   ["Payments", "No card is asked for and no money moves. Invoices, renewals and refunds are only records."],
   ["Email", "Nothing is sent. Messages appear in the mailbox below."],
-  ["Administration figures", "Six months of sample totals, labelled as such."],
+  ["Administration figures", "A year of sample totals, labelled as such."],
   ["Writing help", "Simple rules, unless an AI model has been connected."],
 ] as const;

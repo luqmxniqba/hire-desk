@@ -29,7 +29,7 @@ export function LoadingGrid() {
   );
 }
 
-export function LoadingRows({ narrow = false, rows = 6, padded = true }: { narrow?: boolean; rows?: number; padded?: boolean }) {
+export function LoadingRows({ narrow = false, rows = 6, padded = true, faces = false }: { narrow?: boolean; rows?: number; padded?: boolean; faces?: boolean }) {
   const list = (
     <div className={cn(narrow && "mx-auto max-w-2xl")}>
       <Status />
@@ -37,7 +37,7 @@ export function LoadingRows({ narrow = false, rows = 6, padded = true }: { narro
       <div className="divide-y divide-line border-y border-line">
         {times(rows).map((index) => (
           <div key={index} className="flex items-center gap-4 py-5">
-            <Skeleton className="size-12 shrink-0 rounded-full" />
+            {faces ? <Skeleton className="size-12 shrink-0 rounded-full" /> : null}
             <div className="grow">
               <Skeleton className="h-4 w-1/3" />
               <Skeleton className="mt-2.5 h-4 w-2/3" />

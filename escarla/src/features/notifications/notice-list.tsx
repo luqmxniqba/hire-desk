@@ -13,7 +13,7 @@ import type { Notice, NoticeKind } from "./data";
 
 const icons: Partial<Record<NoticeKind, typeof Heart>> = {
   like: Heart, verified: BadgeCheck, unverified: BadgeCheck, membership: CreditCard, hidden: ShieldCheck,
-  refund_approved: CreditCard, refund_declined: CreditCard, safety: ShieldCheck, reviewed: ShieldCheck,
+  refund_approved: CreditCard, refund_declined: CreditCard, safety: ShieldCheck, reopened: ShieldCheck, reviewed: ShieldCheck,
   appeal: ShieldCheck, photo: Camera, support: LifeBuoy,
 };
 

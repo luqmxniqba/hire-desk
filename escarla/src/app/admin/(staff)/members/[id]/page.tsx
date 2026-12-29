@@ -80,7 +80,7 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
             {member.suspended_until ? ` until ${day(member.suspended_until)}` : ""}
             {member.deletion_due_at ? ` on ${day(member.deletion_due_at)}` : ""}
           </State>
-          {place ? <span>{place}</span> : null}
+          {place ? <span className="type-small">{place}</span> : null}
           {member.is_demo ? <DemoTag /> : null}
         </span>
       </PageTitle>

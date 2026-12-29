@@ -19,7 +19,7 @@ export async function StepFrame({ step, reached, children }: { step: Step; reach
       <div data-tone="ink" className="bg-canvas">
         <div className="page-gutter flex flex-col pb-9 lg:sticky lg:top-0 lg:h-svh lg:pb-12">
           <div className="flex h-20 items-center justify-between lg:h-28">
-            <Wordmark className="h-[1.05rem] w-auto" title="Escarla" />
+            <Wordmark small className="h-[1.05rem] w-auto" title="Escarla" />
             <FinishLater />
           </div>
           <div className="lg:my-auto">

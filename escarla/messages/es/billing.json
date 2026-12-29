@@ -61,7 +61,7 @@
     "code": "Código promocional",
     "apply": "Usar código",
     "removeCode": "Quitar código",
-    "applied": "{percent} % de descuento en {periods, plural, one {tu primer pago} other {tus # primeros pagos}}",
+    "applied": "{percent} % de descuento en {periods, plural, one {tu primer pago} other {tus # primeros pagos}}",
     "summary": "Lo que vas a aceptar",
     "buying": "Compras",
     "membership": "Suscripción {plan}, con pago {interval, select, month {mensual} other {anual}}",

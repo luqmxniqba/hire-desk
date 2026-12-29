@@ -48,6 +48,10 @@
       "body": "We’d rather show you nobody than somebody unsuitable. A wider distance or age range will bring more people, and new members join every week.",
       "action": "Review your preferences"
     },
+    "limited": {
+      "title": "Introductions are paused",
+      "body": "They start again when your account is no longer limited."
+    },
     "filtered": {
       "title": "Nobody fits all of that",
       "body": "Try taking one filter away.",

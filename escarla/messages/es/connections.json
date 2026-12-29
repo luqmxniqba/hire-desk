@@ -7,7 +7,7 @@
     "saved": "Guardados",
     "sent": "Te gustan"
   },
-  "since": "Conexión desde el {date}",
+  "since": "Desde el {date}",
   "savedOn": "Guardado el {date}",
   "likedOn": "«Me gusta» el {date}",
   "hello": "Saludar",

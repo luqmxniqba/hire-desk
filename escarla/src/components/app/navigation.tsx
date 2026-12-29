@@ -23,7 +23,7 @@ import { Avatar, type PhotoView } from "@/components/ui/member-photo";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { useAction } from "@/components/ui/use-action";
 import { signOut } from "@/features/auth/actions";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link, useLinkStatus, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { useBottomBar, useChrome } from "./chrome";
 
@@ -63,6 +63,12 @@ function Count({ value, className }: { value: number; className?: string }) {
   );
 }
 
+/** Answers a tap at once: where the next page is slow to arrive, its marker appears faintly first. */
+function Coming({ className }: { className: string }) {
+  const { pending } = useLinkStatus();
+  return pending ? <span aria-hidden className={cn("pointer-events-none absolute animate-fade-in bg-accent/50 [animation-delay:120ms]", className)} /> : null;
+}
+
 export function TopBar({
   name,
   photo,
@@ -90,7 +96,7 @@ export function TopBar({
     >
       <div className="page-width flex h-15 items-center gap-10 page-gutter lg:h-20">
         <Link href="/home" className="-my-2 py-2" aria-label={t("home")}>
-          <Wordmark className="h-[0.95rem] w-auto lg:h-[1.05rem]" title="Escarla" />
+          <Wordmark small className="h-[0.95rem] w-auto lg:h-[1.05rem]" title="Escarla" />
         </Link>
         <nav aria-label={t("label")} className="hidden grow lg:block">
           <ul className="flex justify-center gap-1">
@@ -111,6 +117,7 @@ export function TopBar({
                   >
                     {t(key)}
                     {key === "messages" ? <Count value={counts.messages} /> : null}
+                    <Coming className="inset-x-4 bottom-1 h-px" />
                   </Link>
                 </li>
               );
@@ -147,12 +154,13 @@ function AccountMenu({
 }) {
   const t = useTranslations("app.nav");
   const c = useTranslations("common.actions");
-  const router = useRouter();
   const { run, pending } = useAction(signOut, { toast: true });
   const entry = (href: string, label: string, Icon: typeof Bell) => (
-    <MenuItem onSelect={() => router.push(href)}>
-      <Icon aria-hidden strokeWidth={1.5} />
-      {label}
+    <MenuItem asChild>
+      <Link href={href}>
+        <Icon aria-hidden strokeWidth={1.5} />
+        {label}
+      </Link>
     </MenuItem>
   );
   return (
@@ -238,6 +246,7 @@ export function BottomBar({ counts }: { counts: Counts }) {
                     ) : null}
                   </span>
                   {t(key)}
+                  <Coming className="inset-x-5 -top-px h-0.5" />
                 </Link>
               </li>
             );

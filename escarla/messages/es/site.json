@@ -44,7 +44,7 @@
       "subscriptions": "Suscripciones y cancelación",
       "reporting": "Procedimiento de denuncias"
     },
-    "emergency": "¿Peligro inmediato? Llama al {number}.",
+    "emergency": "¿Peligro inmediato? Llama al {number}, o al 112 en España.",
     "imagery": "Las fotografías de este sitio son ilustraciones generadas por ordenador. Ninguna muestra a un miembro.",
     "draft": "Nuestros documentos legales son borradores pendientes de revisión por un abogado cualificado.",
     "adults": "© {year} Escarla. Solo para mayores de 18 años."
@@ -72,9 +72,9 @@
     "messageHint": "No incluyas contraseñas, documentos de identidad ni datos de pago.",
     "send": "Enviar mensaje",
     "sentTitle": "Gracias. Hemos recibido tu mensaje.",
-    "sentBody": "Responderemos a la dirección que nos has dado. Si alguien corre peligro ahora, llama al {number}.",
+    "sentBody": "Responderemos a la dirección que nos has dado. Si alguien corre peligro ahora, llama al {number}, o al 112 en España.",
     "urgentTitle": "Si alguien está en peligro",
-    "urgentBody": "Llama primero al {number}. Después cuéntanoslo y actuaremos sobre la cuenta.",
+    "urgentBody": "Llama primero al {number}, o al 112 en España. Después cuéntanoslo y actuaremos sobre la cuenta.",
     "category": "¿Qué está pasando?",
     "reference": "Tu referencia es {reference}."
   },

@@ -48,6 +48,10 @@
       "body": "Preferimos no enseñarte a nadie antes que a alguien que no encaja. Con más distancia o un rango de edad más amplio verás a más personas, y cada semana se une gente nueva.",
       "action": "Revisar tus preferencias"
     },
+    "limited": {
+      "title": "Las presentaciones están en pausa",
+      "body": "Volverán cuando tu cuenta deje de estar limitada."
+    },
     "filtered": {
       "title": "Nadie cumple todo eso",
       "body": "Prueba a quitar un filtro.",

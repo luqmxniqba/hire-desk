@@ -66,11 +66,12 @@ export function ProfileView({ profile, report }: { profile: Profile; report: boo
             <BackButton fallback="/discover" className="bg-obsidian/55 text-ivory" />
           </div>
           {first ? (
-            <ProfilePhoto photo={first} number={1} priority sizes="(min-width: 64rem) 58vw, 100vw" className="aspect-[4/5] lg:col-span-7 lg:aspect-auto lg:h-full" />
+            <ProfilePhoto photo={first} number={1} priority sizes="(min-width: 64rem) 58vw, 100vw" className="aspect-[4/5] md:max-lg:aspect-[8/7] md:max-lg:[&_img]:object-[50%_18%] lg:col-span-7 lg:aspect-auto lg:h-full" />
           ) : null}
           <div className="page-gutter flex flex-col pt-7 pb-10 lg:col-span-5 lg:justify-end lg:px-14 lg:pt-20 lg:pb-16 xl:px-20">
             <p className="flex flex-wrap items-center gap-2.5 empty:hidden lg:mb-auto">
               {profile.isDemo ? <DemoTag className="py-1" /> : null}
+              {profile.isSelf ? <span className="type-small text-muted">{t("selfBar")}</span> : null}
               {profile.likesMe && !profile.connected ? (
                 <span className="type-small text-ornament-text">{t("likesYou", { name })}</span>
               ) : null}
@@ -138,22 +139,22 @@ export function ProfileView({ profile, report }: { profile: Profile; report: boo
           ) : null}
 
           {/* Photographs and answers take turns, changing sides as they go. */}
-          <div className="mt-14 grid gap-14 empty:hidden lg:mt-28 lg:gap-28">
+          <div className="mt-14 grid gap-14 empty:hidden md:gap-20 lg:mt-28 lg:gap-28">
             {spreads.map(({ photo, prompt }, index) => {
               const flipped = index % 2 === 1;
               return (
                 <Fragment key={photo?.id ?? prompt?.prompt}>
-                  <div className={cn("grid items-center gap-9 lg:grid-cols-12 lg:gap-14", !photo && "lg:justify-items-start")}>
+                  <div className={cn("grid items-center gap-9 md:grid-cols-12 lg:gap-14", !photo && "md:justify-items-start")}>
                     {photo ? (
                       <ProfilePhoto
                         photo={photo}
                         number={index + 2}
-                        sizes="(min-width: 64rem) 46vw, 92vw"
-                        className={cn("aspect-[4/5]", flipped ? "lg:order-2 lg:col-span-5 lg:col-start-8" : "lg:col-span-6")}
+                        sizes="(min-width: 48rem) 46vw, 92vw"
+                        className={cn("aspect-[4/5]", flipped ? "md:order-2 md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8" : "md:col-span-6")}
                       />
                     ) : null}
                     {prompt ? (
-                      <figure className={cn(photo ? (flipped ? "lg:col-span-6 lg:col-start-1" : "lg:col-span-5 lg:col-start-8") : "lg:col-span-8")}>
+                      <figure className={cn(photo ? (flipped ? "md:col-span-6 md:col-start-1" : "md:col-span-6 lg:col-span-5 lg:col-start-8") : "md:col-span-9 lg:col-span-8")}>
                         <figcaption className="text-ornament-text">{v(`prompt.${prompt.prompt}`)}</figcaption>
                         <blockquote className="type-heading mt-3">{typeset(prompt.answer)}</blockquote>
                       </figure>

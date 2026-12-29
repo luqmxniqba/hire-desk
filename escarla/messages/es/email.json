@@ -103,6 +103,12 @@
     "body": "Inicia sesión para leer qué hemos decidido y por qué. Si crees que nos equivocamos puedes recurrir, y lo mirará otra persona.",
     "action": "Leer la decisión"
   },
+  "account_reopened": {
+    "subject": "Tu cuenta vuelve a estar abierta",
+    "title": "Tu cuenta ya no tiene ningún límite",
+    "body": "Hemos terminado de revisar lo que necesitábamos. Gracias por esperar.",
+    "action": "Abrir Escarla"
+  },
   "appeal_decision": {
     "subject": "El resultado de tu recurso",
     "title": "Hemos terminado de revisar tu recurso",

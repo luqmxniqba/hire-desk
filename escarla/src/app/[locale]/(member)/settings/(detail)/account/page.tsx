@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/app/page-header";
 import { DeleteAccount, EmailAddress, LanguageAndCurrency, PauseAccount } from "@/features/settings/account-settings";
 import { demonstrationPassword, graceDays } from "@/features/settings/facts";
@@ -20,7 +20,8 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader title={t("title")} back="/settings" />
-      <LanguageAndCurrency locale={viewer.locale} currency={viewer.currency as Currency} />
+      {/* What the page is in now, not what was last saved: somebody can arrive by an address in the other language. */}
+      <LanguageAndCurrency locale={await getLocale()} currency={viewer.currency as Currency} />
       <EmailAddress email={viewer.email} demo={demo} />
       {viewer.status === "active" ? <PauseAccount paying={paying} /> : null}
       <DeleteAccount days={await graceDays()} paying={paying} demo={demo} />

@@ -4,7 +4,7 @@
   "lead": "Cómo denunciar algo, cómo cuidarte cuando quedas con alguien y a quién llamar si necesitas más ayuda de la que podemos darte.",
   "emergency": {
     "title": "Si alguien está en peligro ahora",
-    "body": "Llama al {number}. En el Reino Unido, si llamas desde un móvil y no puedes hablar, pulsa 55 cuando te lo pidan.",
+    "body": "Llama al {number}, o al 112 en España. En el Reino Unido, si llamas desde un móvil y no puedes hablar, pulsa 55 cuando te lo pidan.",
     "call": "Llamar al {number}",
     "leave": "Salir rápido de esta página"
   },

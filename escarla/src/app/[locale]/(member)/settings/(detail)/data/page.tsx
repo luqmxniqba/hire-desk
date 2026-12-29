@@ -42,7 +42,9 @@ export default async function DataPage() {
                 <span className="type-small text-muted">
                   {consent.granted ? t("data.consents.granted", { date }) : t("data.consents.declined", { date })}
                   {" · "}
-                  {t("data.consents.version", { version: consent.version })}
+                  {consent.version.startsWith("draft-")
+                    ? t("data.consents.draft", { number: consent.version.slice("draft-".length) })
+                    : t("data.consents.version", { version: consent.version })}
                 </span>
               </li>
             );

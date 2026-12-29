@@ -67,9 +67,9 @@ export function Chart({
     setSpoken(`${label(labels[index]!, true)}: ${series.map(({ name, values }) => `${name} ${show(values[index] ?? null, measure)}`).join(", ")}`);
   };
 
-  // Five or six dates along the bottom, always including both ends.
-  const marks = Array.from({ length: Math.min(6, labels.length) }, (_, index, list = Math.min(6, labels.length)) => Math.round((index / Math.max(1, list - 1)) * last));
-  const shown = form === "columns" ? labels.map((_, index) => index) : [...new Set(marks)];
+  // Up to six dates along the bottom, evenly spaced and counted back from the newest.
+  const apart = Math.max(1, Math.ceil(last / 6));
+  const shown = labels.map((_, index) => index).filter((index) => form === "columns" || (last - index) % apart === 0);
 
   return (
     <figure className="min-w-0" aria-labelledby={id}>
@@ -192,7 +192,7 @@ export function Chart({
                 "absolute top-2 whitespace-nowrap",
                 form === "columns" || (index > 0 && index < last) ? "-translate-x-1/2" : index === last ? "-translate-x-full" : "",
                 // Every other label gives way where there isn't room for all of them.
-                (form === "columns" ? (last - position) % 2 === 1 : position % 2 === 1 && position < shown.length - 1) && "max-sm:hidden",
+                (shown.length - 1 - position) % 2 === 1 && "max-sm:hidden",
               )}
               style={{ left: `${across(index)}%` }}
             >

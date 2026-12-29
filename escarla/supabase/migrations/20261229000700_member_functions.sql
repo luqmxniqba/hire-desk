@@ -222,7 +222,8 @@ as $$
     from app.accounts a
     join app.profiles p on p.user_id = a.id
     join app.dating_preferences d on d.user_id = a.id
-    where a.id = app.uid() and a.status in ('active', 'restricted')
+    -- Somebody whose account is limited is shown nobody new, as well as being shown to nobody.
+    where a.id = app.uid() and a.status = 'active'
   )
   select c.id, p.public_id, p.display_name, ages.age, p.gender, p.gender_detail, p.area_id,
     s.location_precision,

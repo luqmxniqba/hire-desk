@@ -166,7 +166,8 @@
       },
       "granted": "Aceptado el {date}",
       "declined": "Rechazado el {date}",
-      "version": "Versión {version}"
+      "version": "Versión {version}",
+      "draft": "Borrador {number}"
     },
     "keep": {
       "title": "Cuánto tiempo guardamos las cosas",

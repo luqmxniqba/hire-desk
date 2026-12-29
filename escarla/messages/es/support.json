@@ -1,9 +1,10 @@
 {
-  "title": "Ayuda",
+  "title": "Soporte",
   "lead": "Una persona lee todo lo que envías. Las preguntas de seguridad se responden primero, sea quien sea quien las haga.",
   "ask": {
     "title": "Escríbenos",
     "topic": "¿De qué se trata?",
+    "topicChoose": "Elige un asunto",
     "topics": {
       "account": "Mi cuenta",
       "membership": "Suscripción y pagos",
@@ -17,7 +18,7 @@
     "messageHint": "No incluyas contraseñas, números de tarjeta ni documentos de identidad.",
     "send": "Enviar",
     "sent": "Gracias. Hemos recibido tu mensaje.",
-    "danger": "Si alguien corre peligro ahora mismo, llama primero al {number}.",
+    "danger": "Si alguien corre peligro ahora mismo, llama primero al {number}, o al 112 en España.",
     "helplines": "Teléfonos de ayuda y consejos"
   },
   "answers": {

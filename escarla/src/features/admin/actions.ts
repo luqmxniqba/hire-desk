@@ -153,10 +153,11 @@ export const caseStep = staffAction(
     }).refine(({ step, note }) => step === "assign" || note.length >= 8, { path: ["note"], message: "reason" }),
   },
   async ({ viewer, input }) => {
-    const reporters = await asStaff(viewer.userId, async (tx) => {
-      await call(tx, sql`app.update_case(${input.case}::uuid, ${input.step}, ${input.note}, ${input.assignee ?? null}::uuid)`);
-      return input.step === "close" ? tx.selectFrom("reports").select("reporter_id").distinct().where("case_id", "=", input.case).execute() : [];
-    });
+    const { reopened, reporters } = await asStaff(viewer.userId, async (tx) => ({
+      reopened: await call<string | null>(tx, sql`app.update_case(${input.case}::uuid, ${input.step}, ${input.note}, ${input.assignee ?? null}::uuid)`),
+      reporters: input.step === "close" ? await tx.selectFrom("reports").select("reporter_id").distinct().where("case_id", "=", input.case).execute() : [],
+    }));
+    if (reopened) await tell(reopened, "account_reopened", { path: "/home" });
     for (const { reporter_id: reporter } of reporters) if (reporter) publish({ topic: userTopic(reporter), event: "notification", payload: {} });
     return null;
   },

@@ -22,6 +22,7 @@ export const emailTemplates = [
   "new_like",
   "verification_result",
   "safety_decision",
+  "account_reopened",
   "appeal_decision",
   "support_reply",
   "contact_received",

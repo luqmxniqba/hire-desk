@@ -51,6 +51,7 @@
     "introductionsNone": "Ahora mismo no hay presentaciones nuevas",
     "introductionsNoneBody": "Preferimos no enseñarte a nadie antes que a alguien que no encaja. Ampliar un poco la distancia o las edades suele ayudar.",
     "introductionsNoneAction": "Revisar preferencias",
+    "introductionsPaused": "Volverán cuando tu cuenta deje de estar limitada.",
     "messages": "Mensajes",
     "messagesAll": "Todos los mensajes",
     "messagesNone": "No hay nada pendiente de respuesta.",
@@ -107,6 +108,7 @@
       "refund_approved": "Se ha aprobado tu reembolso",
       "refund_declined": "Hay una respuesta a tu solicitud de reembolso",
       "safety": "Un mensaje del equipo de seguridad",
+      "reopened": "Tu cuenta ya no está limitada",
       "reviewed": "Hemos terminado de revisar algo que denunciaste",
       "appeal": "Hay una decisión sobre tu recurso",
       "photo": "No hemos podido aprobar una de tus fotografías",
@@ -186,6 +188,11 @@
       "title": "Tu cuenta está suspendida hasta el {date}",
       "titleOpen": "Tu cuenta está suspendida",
       "body": "Nuestro equipo de seguridad tomó esta decisión tras una revisión. Abajo puedes leer por qué y pedir que otra persona la mire."
+    },
+    "limited": {
+      "title": "Tu cuenta está limitada por ahora",
+      "held": "Nuestro equipo de seguridad está revisando algo y aún no ha tomado ninguna decisión. Te avisaremos aquí y por correo cuando lo haga. Mientras tanto puedes leer tus mensajes, usar el soporte y gestionar tu cuenta.",
+      "decided": "Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta», escribir ni recibir presentaciones. Abajo te explicamos el motivo y puedes pedir que otra persona lo revise."
     },
     "banned": {
       "title": "Tu cuenta se ha cerrado",

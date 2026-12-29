@@ -15,7 +15,7 @@ export function AuthFrame({ image, children }: { image: ArtworkName; children: R
       <div className="flex min-w-0 flex-col">
         <header className="page-gutter flex h-20 items-center lg:h-28">
           <Link href="/" className="-ms-1 inline-flex h-11 items-center px-1">
-            <Wordmark className="h-[1.05rem] w-auto" title="Escarla" />
+            <Wordmark small className="h-[1.05rem] w-auto" title="Escarla" />
           </Link>
         </header>
         <main id="content" tabIndex={-1} className="page-gutter grid grow content-center pt-6 pb-20 outline-none">

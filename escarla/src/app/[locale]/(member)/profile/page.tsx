@@ -9,7 +9,6 @@ import { MemberPhoto } from "@/components/ui/member-photo";
 import { completeness, readDraft, type Draft } from "@/features/profile/data";
 import { profileSections, whereToFinish, type ProfileSection } from "@/features/profile/sections";
 import type { Locale } from "@/i18n/config";
-import { regionalFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { languageNamer } from "@/lib/language-name";
@@ -31,8 +30,8 @@ async function summaries(draft: Draft, locale: Locale): Promise<Record<ProfileSe
   const t = await getTranslations("profile.editor");
   const language = languageNamer(locale, (code) => (own.has(code as "bfi") ? own(code as "bfi") : null));
   const p = await getTranslations("profile.photos");
-  const format = regionalFormat(locale);
-  const list = (items: string[]) => (items.length > 0 ? format.list(items, { type: "unit", style: "short" }) : "");
+  // Labels as they appear on the page, so a comma in every language rather than a sentence.
+  const list = (items: string[]) => items.join(", ");
   const shared = new Set(audienceFields.map((field) => draft.audience[field] ?? "everyone"));
   return {
     photographs: draft.photos.length > 0 ? p("count", { count: draft.photos.length, limit: Math.max(draft.photos.length, 1) }) : "",

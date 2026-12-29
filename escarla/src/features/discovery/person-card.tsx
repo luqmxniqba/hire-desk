@@ -31,12 +31,13 @@ function Decided({ children, action, onAction }: { children: ReactNode; action: 
  * One introduction. The photograph leads, then a name, a place, and one reason in words. There are
  * no scores, badges of status or numbers, because this is a person and not a listing.
  */
-export function PersonCard({ person, size = "medium", priority = false, sizes }: {
+export function PersonCard({ person, size = "medium", priority = false, sizes, className }: {
   person: Person;
   /** "lead" opens the page as a spread, "small" pairs up on a phone. */
   size?: "lead" | "medium" | "small";
   priority?: boolean;
   sizes: string;
+  className?: string;
 }) {
   const t = useTranslations("discover");
   const view = useTranslations("profile.view");
@@ -52,7 +53,7 @@ export function PersonCard({ person, size = "medium", priority = false, sizes }:
   const { name } = person;
 
   return (
-    <article className={cn("group relative", lead && "sm:grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-12 lg:gap-x-14")}>
+    <article className={cn("group relative", lead && "sm:grid sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-12 lg:gap-x-14", className)}>
       <div className={cn("@container relative", lead && "lg:col-span-7")}>
         <MemberPhoto
           photo={person.photo}

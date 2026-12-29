@@ -58,7 +58,7 @@ export default async function LegalPage({ params }: PageProps<"/[locale]/legal/[
   };
   // A fact nobody has supplied yet shows as a gap on the page, not as an invented value.
   for (const fact of companyFacts) {
-    tokens[fact] = company[fact] ?? <mark className="bg-caution-soft px-1 text-ink">[{t(`missing.${fact}`)}]</mark>;
+    tokens[fact] = company[fact] ?? <mark className="-mx-0.5 bg-caution-soft px-0.5 text-ink">[{t(`missing.${fact}`)}]</mark>;
   }
 
   const headings = current.blocks.filter((block) => block.type === "heading" && block.level === 2);

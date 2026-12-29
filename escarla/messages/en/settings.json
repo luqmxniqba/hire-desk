@@ -166,7 +166,8 @@
       },
       "granted": "Agreed {date}",
       "declined": "Declined {date}",
-      "version": "Version {version}"
+      "version": "Version {version}",
+      "draft": "Draft {number}"
     },
     "keep": {
       "title": "How long we keep things",

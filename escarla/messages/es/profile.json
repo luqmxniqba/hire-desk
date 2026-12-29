@@ -208,7 +208,7 @@
     "titleMessage": "Denunciar este mensaje",
     "body": "Una persona formada lee todas las denuncias. {name} nunca sabrá que has sido tú.",
     "reason": "¿Qué ocurre?",
-    "danger": "Si alguien está en peligro ahora, llama primero al {number}.",
+    "danger": "Si alguien está en peligro ahora, llama primero al {number}, o al 112 en España.",
     "details": "Cuéntanos más",
     "detailsHint": "Lo que ayude: qué pasó, cuándo y lo que hayas guardado.",
     "block": "Bloquear también a {name}",

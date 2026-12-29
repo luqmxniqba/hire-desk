@@ -25,7 +25,7 @@ export default async function DemoLayout({ children }: { children: ReactNode }) 
               {/* The public site has its own document, so this is a full page load on purpose. */}
               {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
               <a href="/" className="-ms-1 inline-flex h-11 items-center px-1">
-                <Wordmark className="h-[1.05rem] w-auto" title="Escarla" />
+                <Wordmark small className="h-[1.05rem] w-auto" title="Escarla" />
               </a>
               <p className="type-small">Demonstration tools</p>
             </div>

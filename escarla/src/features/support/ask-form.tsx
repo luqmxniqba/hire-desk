@@ -37,7 +37,7 @@ export function AskForm({ base, emergency }: { base: string; emergency: string }
       {error && Object.keys(fields).length === 0 ? <Notice tone="danger" role="alert">{error}</Notice> : null}
       <Field label={t("ask.topic")} error={fields.topic}>
         <Select name="topic" value={topic} onChange={(event) => setTopic(event.target.value as TicketTopic)} required>
-          <option value="" disabled hidden />
+          <option value="" disabled hidden>{t("ask.topicChoose")}</option>
           {ticketTopics.map((value) => (
             <option key={value} value={value}>{t(`ask.topics.${value}`)}</option>
           ))}
