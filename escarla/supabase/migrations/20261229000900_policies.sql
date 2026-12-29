@@ -103,7 +103,8 @@ create policy "own notes" on app.private_notes for all to authenticated
 grant select on app.blocks to authenticated;
 create policy "own blocks" on app.blocks for select to authenticated using (blocker_id = app.uid());
 
-grant select on app.matches to authenticated;
+-- Not who ended it: that is for them to say.
+grant select (id, user_a, user_b, status, created_at, ended_at) on app.matches to authenticated;
 create policy "own matches" on app.matches for select to authenticated using (app.uid() in (user_a, user_b));
 
 grant select on app.conversations to authenticated;

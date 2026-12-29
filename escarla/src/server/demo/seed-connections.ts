@@ -22,14 +22,14 @@ type NotificationRow = {
 
 export async function seedConnections(tx: Tx): Promise<void> {
   const notifications: NotificationRow[] = [];
-  const tell = (to: string, kind: string, from: string | null, subject: string | null, hours: number, unread: boolean) =>
+  const tell = (to: string, kind: string, from: string | null, subject: string | null, hours: number, unread: boolean, at = hoursAgo(hours)) =>
     notifications.push({
       user_id: demoId(to),
       kind,
       actor_id: from ? demoId(from) : null,
       subject_id: subject,
       data: "{}",
-      created_at: hoursAgo(hours),
+      created_at: at,
       read_at: unread ? null : hoursAgo(hours * 0.9),
     });
 
@@ -39,6 +39,7 @@ export async function seedConnections(tx: Tx): Promise<void> {
     ...conversations,
     { between: heldMessage.between, matchedHours: heldMessage.matchedHours, lines: [] },
   ];
+  const waiting = likes.map((like) => ({ ...like, at: hoursAgo(like.hours) }));
   const likeRows = threads.flatMap(({ between: [one, other], matchedHours }) => [
     { from_user: demoId(one), to_user: demoId(other), note: null, created_at: hoursAgo(matchedHours + 6), seen_at: hoursAgo(matchedHours) },
     { from_user: demoId(other), to_user: demoId(one), note: null, created_at: hoursAgo(matchedHours), seen_at: hoursAgo(matchedHours) },
@@ -47,18 +48,18 @@ export async function seedConnections(tx: Tx): Promise<void> {
     .insertInto("likes")
     .values([
       ...likeRows,
-      ...likes.map((like) => ({
+      ...waiting.map((like) => ({
         from_user: demoId(like.from),
         to_user: demoId(like.to),
         note: like.note ?? null,
-        created_at: hoursAgo(like.hours),
+        created_at: like.at,
         seen_at: null,
       })),
     ])
     .execute();
-  for (const like of likes) {
+  for (const like of waiting) {
     const seesWho = Boolean(people.find((p) => p.key === like.to)?.plan);
-    tell(like.to, "like", seesWho ? like.from : null, null, like.hours, like.hours < 48);
+    tell(like.to, "like", seesWho ? like.from : null, null, like.hours, like.hours < 48, like.at);
   }
   await tx
     .insertInto("favourites")

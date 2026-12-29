@@ -137,7 +137,8 @@ export async function announceOutcome(tx: Tx, userId: string, approved: boolean)
 
 /** Somebody the provider says is under 18 is out of reach at once, and a person takes it from there. */
 async function stopPossibleMinor(tx: Tx, userId: string): Promise<void> {
-  await tx.updateTable("accounts").set({ status: "restricted" }).where("id", "=", userId).where("status", "=", "active").execute();
+  await tx.updateTable("accounts").set({ held_since: new Date() }).where("id", "=", userId).execute();
+  await call(tx, sql`app.settle_account(${userId}::uuid)`);
   await raiseSignal(tx, { userId, kind: "possible_minor", score: 100, detail: { source: "identity_check" } });
   await openCase(tx, { subjectId: userId, category: "underage", details: "The identity check reported an age under 18." });
 }

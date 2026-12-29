@@ -96,7 +96,7 @@ begin
     status = case when p_approve then 'verified'::app.verification_status else 'failed'::app.verification_status end,
     over_18 = p_approve, decided_at = now(), decided_by = me,
     failure_code = case when p_approve then null else 'manual_review' end,
-    expires_at = case when p_approve then now() + interval '2 years' end
+    expires_at = case when p_approve then now() + make_interval(days => (app.setting('verification_valid_days'))::integer) end
     where id = p_verification and status = 'needs_review' returning user_id into target;
   if target is null then perform app.refuse('not_found'); end if;
   perform app.write_audit(case when p_approve then 'verification.approved' else 'verification.declined' end,
@@ -174,16 +174,12 @@ begin
       first_response_at = coalesce(first_response_at, now()) where id = p_case;
     update app.reports set status = 'resolved', resolved_at = now() where case_id = p_case and status in ('open', 'in_review');
     insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'closed', p_note);
-    -- Lift the automatic precaution if nobody imposed anything stronger.
-    update app.accounts a set status = 'active' where a.id = current_case.subject_id and a.status = 'restricted'
-      and not exists (
-        select 1 from app.enforcement_actions e
-        where e.user_id = a.id and e.kind = 'restriction' and e.revoked_at is null and (e.ends_at is null or e.ends_at > now())
-      )
-      and not exists (
-        select 1 from app.moderation_cases c
-        where c.subject_id = a.id and c.id <> p_case and c.status <> 'closed' and c.priority = 'emergency'
-      );
+    -- The automatic precaution ends with the last emergency. Anything a person decided stays.
+    update app.accounts a set held_since = null where a.id = current_case.subject_id and not exists (
+      select 1 from app.moderation_cases c
+      where c.subject_id = a.id and c.id <> p_case and c.status <> 'closed' and c.priority = 'emergency'
+    );
+    perform app.settle_account(current_case.subject_id);
     perform app.notify(r.reporter_id, 'safety', null, p_case, '{"outcome":"reviewed"}'::jsonb)
       from (select distinct reporter_id from app.reports where case_id = p_case and reporter_id is not null) r;
   elsif p_action = 'reopen' then
@@ -229,21 +225,12 @@ begin
   insert into app.enforcement_actions (user_id, case_id, kind, category, member_message, ends_at, created_by)
   values (p_user, p_case, p_kind, p_category, coalesce(p_message, ''), ends, me) returning id into v_action;
 
-  update app.accounts set
-    status = case p_kind
-      when 'restriction' then 'restricted'::app.account_status
-      when 'suspension' then 'suspended'::app.account_status
-      when 'ban' then 'banned'::app.account_status
-      -- Someone who never finished registering goes back to finishing, not straight into the app.
-      when 'reinstatement' then case when onboarded_at is null then 'onboarding' else 'active' end::app.account_status
-      else status end,
-    suspended_until = case when p_kind = 'suspension' then ends when p_kind = 'reinstatement' then null else suspended_until end
-    where id = p_user;
-
   if p_kind = 'reinstatement' then
     update app.enforcement_actions set revoked_at = now()
       where user_id = p_user and revoked_at is null and id <> v_action and kind in ('restriction', 'suspension', 'ban');
+    update app.accounts set held_since = null where id = p_user;
   end if;
+  perform app.settle_account(p_user);
   if p_case is not null then
     insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'action', p_kind::text || ': ' || why);
   end if;
@@ -273,15 +260,7 @@ begin
     decided_at = now(), decided_by = me, decision_note = why where id = p_appeal;
   if p_overturn then
     update app.enforcement_actions set revoked_at = now() where id = item.action_id;
-    if not exists (
-      select 1 from app.enforcement_actions
-      where user_id = item.user_id and revoked_at is null and kind in ('restriction', 'suspension', 'ban')
-        and (ends_at is null or ends_at > now())
-    ) then
-      update app.accounts set suspended_until = null,
-        status = case when onboarded_at is null then 'onboarding' else 'active' end::app.account_status
-        where id = item.user_id and status in ('restricted', 'suspended', 'banned');
-    end if;
+    perform app.settle_account(item.user_id);
   end if;
   perform app.write_audit(case when p_overturn then 'appeal.overturned' else 'appeal.upheld' end, 'member', item.user_id::text, why);
   perform app.notify(item.user_id, 'safety', null, p_appeal, jsonb_build_object('appeal', case when p_overturn then 'overturned' else 'upheld' end));
@@ -316,6 +295,7 @@ begin
     where id = p_message and state = 'held' returning * into item;
   if not found then perform app.refuse('not_found'); end if;
   if p_deliver then
+    if not app.conversation_open(item.sender_id, item.conversation_id) then perform app.refuse('conversation_closed'); end if;
     select user_id into other from app.conversation_members where conversation_id = item.conversation_id and user_id <> item.sender_id;
     update app.conversations set last_message_at = item.created_at where id = item.conversation_id;
     perform app.notify(other, 'message', item.sender_id, item.conversation_id);
@@ -502,6 +482,31 @@ begin
 end
 $$;
 
+create function app.erasure_due(p_account app.accounts) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select p_account.status = 'deletion_scheduled' and p_account.deletion_due_at <= now() and not exists (
+    select 1 from app.moderation_cases c
+    where c.subject_id = p_account.id and c.status <> 'closed' and c.priority = 'emergency'
+  )
+$$;
+
+-- Somebody who gave an address and never confirmed it, or confirmed it and never finished joining.
+-- Staff accounts take no part in dating, so they never finish onboarding either. They are left alone.
+create function app.registration_abandoned(p_user uuid, p_before timestamptz) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select case
+    when exists (select 1 from app.accounts a where a.id = p_user) then exists (
+      select 1 from app.accounts a where a.id = p_user and a.status = 'onboarding' and a.created_at < p_before
+        and not exists (select 1 from app.staff s where s.user_id = a.id)
+    )
+    else exists (select 1 from auth.users u where u.id = p_user and u.created_at < p_before and u.email_confirmed_at is null)
+  end
+$$;
+
 create function app.run_retention(p_dry_run boolean default false) returns jsonb
 language plpgsql security definer
 set search_path = ''
@@ -513,22 +518,16 @@ declare
 begin
   perform set_config('app.retention_run', 'on', true);
 
-  select count(*) into n from app.accounts where status = 'deletion_scheduled' and deletion_due_at <= now();
+  -- Leaving is not a way out of an emergency: that account waits until the case has been closed.
+  select count(*) into n from app.accounts a where app.erasure_due(a);
   if not p_dry_run then
-    perform app.purge_account(id) from app.accounts where status = 'deletion_scheduled' and deletion_due_at <= now();
+    perform app.purge_account(a.id) from app.accounts a where app.erasure_due(a);
   end if;
   results := results || jsonb_build_object('accounts_erased', n);
 
   cutoff := now() - make_interval(days => app.retention_days('abandoned_registrations'));
-  -- Staff accounts never take part in dating, so they never finish onboarding. Leave them be.
-  select count(*) into n from app.accounts a where a.status = 'onboarding' and a.created_at < cutoff
-    and not exists (select 1 from app.staff s where s.user_id = a.id);
-  if not p_dry_run then
-    delete from auth.users where id in (
-      select a.id from app.accounts a where a.status = 'onboarding' and a.created_at < cutoff
-        and not exists (select 1 from app.staff s where s.user_id = a.id)
-    );
-  end if;
+  select count(*) into n from auth.users u where app.registration_abandoned(u.id, cutoff);
+  if not p_dry_run then delete from auth.users u where app.registration_abandoned(u.id, cutoff); end if;
   results := results || jsonb_build_object('abandoned_registrations', n);
 
   -- Ended conversations stay briefly so either person can still report what happened in them.
@@ -623,17 +622,23 @@ begin
 end
 $$;
 
--- Suspensions with an end date finish on their own.
+-- Suspensions and limits with an end date finish on their own. Returns how many accounts changed.
 create function app.lift_expired_suspensions() returns integer
 language plpgsql security definer
 set search_path = ''
 as $$
-declare n integer;
+declare
+  account record;
+  n integer := 0;
 begin
-  update app.accounts set suspended_until = null,
-    status = case when onboarded_at is null then 'onboarding' else 'active' end::app.account_status
-    where status = 'suspended' and suspended_until is not null and suspended_until <= now();
-  get diagnostics n = row_count;
+  for account in
+    select a.id, a.status from app.accounts a
+    where a.status in ('suspended', 'restricted') and exists (
+      select 1 from app.enforcement_actions e where e.user_id = a.id and e.revoked_at is null and e.ends_at <= now()
+    )
+  loop
+    if app.settle_account(account.id) <> account.status then n := n + 1; end if;
+  end loop;
   return n;
 end
 $$;

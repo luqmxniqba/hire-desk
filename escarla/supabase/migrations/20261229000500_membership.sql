@@ -160,5 +160,5 @@ language sql stable security definer
 set search_path = ''
 as $$ select coalesce((app.entitlement(p_user, p_key))::boolean, false) $$;
 
-grant execute on function app.plan_of(uuid), app.entitlement(uuid, text), app.entitled(uuid, text)
-  to authenticated, escarla_staff;
+-- Named in the policy for private notes. Everything else reaches these through its own function.
+grant execute on function app.entitled(uuid, text) to authenticated;

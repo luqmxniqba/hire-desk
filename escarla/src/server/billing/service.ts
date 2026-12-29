@@ -67,7 +67,8 @@ export async function subscribe(
   return asSystem(async (tx) => {
     await lock(tx, person.userId);
     // The same order sent twice, by a double tap or a retry, is one order.
-    const repeat = await tx.selectFrom("subscriptions").select("started_at").where("provider_reference", "=", order.id).executeTakeFirst();
+    const repeat = await tx.selectFrom("subscriptions").select("started_at").where("provider_reference", "=", order.id)
+      .where("user_id", "=", person.userId).executeTakeFirst();
     if (repeat) return { startsAt: new Date(repeat.started_at) };
 
     const current = await readMembership(tx, person.userId);

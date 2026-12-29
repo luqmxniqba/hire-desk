@@ -195,16 +195,24 @@ export const confirmEmailChange = memberAction({ input: z.object({ email, code: 
   return { email: input.email };
 });
 
+/** Records what somebody chose. The database works out what that makes their account. */
+function standing(userId: string, change: { paused_at: Date | null }) {
+  return asSystem(async (tx) => {
+    await tx.updateTable("accounts").set(change).where("id", "=", userId).execute();
+    await call(tx, sql`app.settle_account(${userId}::uuid)`);
+  });
+}
+
 export const pauseAccount = memberAction({ input: nothing }, async ({ viewer }) => {
   if (viewer.status !== "active") throw new DomainError("account_unavailable");
-  await asSystem((tx) => tx.updateTable("accounts").set({ status: "paused" }).where("id", "=", viewer.userId).execute());
+  await standing(viewer.userId, { paused_at: new Date() });
   await recordActivity(viewer.userId, "account_paused");
   return redirect({ href: "/account/status", locale: await getLocale() });
 });
 
 export const resumeAccount = memberAction({ input: nothing, allow: ["paused"] }, async ({ viewer }) => {
   if (viewer.status === "paused") {
-    await asSystem((tx) => tx.updateTable("accounts").set({ status: "active" }).where("id", "=", viewer.userId).execute());
+    await standing(viewer.userId, { paused_at: null });
     await recordActivity(viewer.userId, "account_resumed");
   }
   return redirect({ href: "/home", locale: await getLocale() });
@@ -228,9 +236,10 @@ export const deleteAccount = memberAction(
       const due = new Date(Date.now() + days * 86_400_000);
       await tx
         .updateTable("accounts")
-        .set({ status: "deletion_scheduled", deletion_requested_at: new Date(), deletion_due_at: due })
+        .set({ deletion_requested_at: new Date(), deletion_due_at: due })
         .where("id", "=", viewer.userId)
         .execute();
+      await call(tx, sql`app.settle_account(${viewer.userId}::uuid)`);
       await tx.insertInto("data_requests").values({ user_id: viewer.userId, kind: "deletion" }).execute();
       await queueEmail(tx, {
         template: "deletion_scheduled", userId: viewer.userId, locale: viewer.locale,
@@ -245,27 +254,13 @@ export const deleteAccount = memberAction(
 export const keepAccount = memberAction({ input: nothing, allow: ["deletion_scheduled"] }, async ({ viewer }) => {
   if (viewer.status === "deletion_scheduled") {
     await asSystem(async (tx) => {
-      // Somebody whose account was limited when they left comes back to the same decision.
-      const decision = await tx
-        .selectFrom("enforcement_actions")
-        .select(["kind", "ends_at"])
-        .where("user_id", "=", viewer.userId)
-        .where("kind", "in", ["restriction", "suspension", "ban"])
-        .where("revoked_at", "is", null)
-        .where((eb) => eb.or([eb("ends_at", "is", null), eb("ends_at", ">", new Date())]))
-        .orderBy("created_at", "desc")
-        .executeTakeFirst();
-      const back = { restriction: "restricted", suspension: "suspended", ban: "banned" } as const;
-      const finished = viewer.onboardingStep === "done";
+      // Whoever was paused, limited or suspended when they left comes back to exactly that.
       await tx
         .updateTable("accounts")
-        .set({
-          status: decision ? back[decision.kind as keyof typeof back] : finished ? "active" : "onboarding",
-          deletion_requested_at: null,
-          deletion_due_at: null,
-        })
+        .set({ deletion_requested_at: null, deletion_due_at: null })
         .where("id", "=", viewer.userId)
         .execute();
+      await call(tx, sql`app.settle_account(${viewer.userId}::uuid)`);
       // Withdrawing consent closed the account. Coming back means giving it again, knowingly.
       const consent = await tx
         .selectFrom("consents").select("granted").where("user_id", "=", viewer.userId).where("document", "=", "sensitive_data")

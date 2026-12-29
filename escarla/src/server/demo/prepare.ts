@@ -39,5 +39,7 @@ export async function prepareDemonstration(root: Db): Promise<void> {
     await seedMembers(tx);
     await seedConnections(tx);
     await seedOperations(tx);
+    // The sample accounts follow the same rules as anybody's.
+    await sql`select app.settle_account(id) from app.accounts`.execute(tx);
   });
 }

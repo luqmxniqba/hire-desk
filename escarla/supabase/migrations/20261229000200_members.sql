@@ -9,6 +9,10 @@ create table app.accounts (
   country char(2) not null default 'GB',
   acquisition_channel text,
   suspended_until timestamptz,
+  -- status is worked out from these, and from decisions in force, by app.settle_account().
+  paused_at timestamptz,
+  -- Out of discovery as a precaution, from an emergency report until a person has looked at it.
+  held_since timestamptz,
   onboarded_at timestamptz,
   last_active_at timestamptz not null default now(),
   deletion_requested_at timestamptz,

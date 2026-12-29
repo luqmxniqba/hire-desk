@@ -76,7 +76,7 @@ export async function seedMembers(tx: Tx): Promise<void> {
         onboarding_step: a.status === "onboarding" ? "about" : "done",
         locale: a.locale,
         acquisition_channel: a.status === "onboarding" ? null : channels[index % channels.length]!,
-        suspended_until: a.status === "suspended" ? daysAgo(-25) : null,
+        held_since: a.status === "restricted" ? hoursAgo(1) : null,
         onboarded_at: a.status === "onboarding" ? null : daysAgo(a.joinedDaysAgo - 0.02),
         last_active_at: hoursAgo(a.activeHoursAgo),
         created_at: daysAgo(a.joinedDaysAgo),

@@ -209,6 +209,17 @@ as $$
   )
 $$;
 
+-- The same, while the two are still connected. Nothing passes between them afterwards.
+create function app.conversation_open(p_user uuid, p_conversation uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select app.in_conversation(p_user, p_conversation) and exists (
+    select 1 from app.conversations c join app.matches m on m.id = c.match_id
+    where c.id = p_conversation and m.status = 'active'
+  )
+$$;
+
 -- Topics are "user:<id>" and "conversation:<id>". Used by the realtime authorisation policy.
 create function app.can_join_topic(p_topic text) returns boolean
 language plpgsql stable security definer
@@ -226,14 +237,15 @@ begin
   if kind = 'user' then
     return target = app.uid();
   elsif kind = 'conversation' then
-    return app.in_conversation(app.uid(), target);
+    return app.conversation_open(app.uid(), target);
   end if;
   return false;
 end
 $$;
 
+-- Only what policies, triggers and the photograph route call as the member. The rest is used inside
+-- functions that run as their owner, so nobody can ask directly who has blocked or matched with whom.
 grant execute on function
-  app.age_of(uuid), app.is_verified(uuid), app.is_blocked(uuid, uuid), app.has_match(uuid, uuid),
-  app.can_view_profile(uuid, uuid), app.photo_access(uuid, uuid), app.in_conversation(uuid, uuid),
-  app.can_join_topic(text), app.valid_interests(text[])
-to authenticated, escarla_staff;
+  app.has_match(uuid, uuid), app.can_view_profile(uuid, uuid), app.photo_access(uuid, uuid),
+  app.in_conversation(uuid, uuid), app.can_join_topic(text), app.valid_interests(text[])
+to authenticated;

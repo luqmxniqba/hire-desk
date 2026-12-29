@@ -109,6 +109,8 @@ export interface AccountsTable {
   country: Generated<string>;
   acquisition_channel: string | null;
   suspended_until: Timestamp | null;
+  paused_at: Timestamp | null;
+  held_since: Timestamp | null;
   onboarded_at: Timestamp | null;
   last_active_at: Generated<Timestamp>;
   deletion_requested_at: Timestamp | null;

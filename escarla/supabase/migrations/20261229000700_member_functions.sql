@@ -11,7 +11,6 @@ begin
   raise exception '%', p_key using errcode = 'ES000', detail = coalesce(p_detail, '');
 end
 $$;
-grant execute on function app.refuse(text, text) to authenticated, escarla_staff;
 
 create function app.require_active_member() returns uuid
 language plpgsql stable security definer
@@ -35,6 +34,45 @@ begin
     perform app.refuse('account_unavailable');
   end if;
   return me;
+end
+$$;
+
+-- Where an account stands follows from what is recorded about it, never from what happened last. So
+-- leaving does not undo a suspension, a suspension does not cancel an erasure, and lifting one does
+-- not make somebody visible again who had chosen to pause.
+create function app.settle_account(p_user uuid) returns app.account_status
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  account app.accounts;
+  standing app.account_status;
+  until timestamptz;
+  closed boolean;
+  suspended boolean;
+  limited boolean;
+begin
+  select * into account from app.accounts where id = p_user for update;
+  if not found then return null; end if;
+  select coalesce(bool_or(kind = 'ban'), false), coalesce(bool_or(kind = 'suspension'), false),
+    coalesce(bool_or(kind = 'restriction'), false),
+    case when bool_or(kind = 'suspension' and ends_at is null) then null else max(ends_at) filter (where kind = 'suspension') end
+    into closed, suspended, limited, until
+    from app.enforcement_actions
+    where user_id = p_user and revoked_at is null and (ends_at is null or ends_at > now());
+
+  standing := case
+    when account.deletion_due_at is not null then 'deletion_scheduled'
+    when closed then 'banned'
+    when suspended then 'suspended'
+    when account.onboarded_at is null then 'onboarding'
+    when account.paused_at is not null then 'paused'
+    when limited or account.held_since is not null then 'restricted'
+    else 'active'
+  end;
+  update app.accounts set status = standing, suspended_until = until
+    where id = p_user and (status, suspended_until) is distinct from (standing, until);
+  return standing;
 end
 $$;
 
@@ -102,6 +140,7 @@ as $$
 declare
   me uuid := app.uid();
   missing text[];
+  first_time boolean;
 begin
   if me is null then perform app.refuse('signed_out'); end if;
   missing := app.missing_onboarding(me);
@@ -111,11 +150,10 @@ begin
   update app.member_private set birth_date_confirmed_at = coalesce(birth_date_confirmed_at, now())
     where user_id = me;
   update app.profiles set published_at = coalesce(published_at, now()) where user_id = me;
-  update app.accounts set status = 'active', onboarded_at = coalesce(onboarded_at, now()), onboarding_step = 'done'
-    where id = me and status = 'onboarding';
-  if found then
-    perform app.notify(me, 'welcome');
-  end if;
+  select onboarded_at is null into first_time from app.accounts where id = me;
+  update app.accounts set onboarded_at = coalesce(onboarded_at, now()), onboarding_step = 'done' where id = me;
+  perform app.settle_account(me);
+  if first_time then perform app.notify(me, 'welcome'); end if;
 end
 $$;
 
@@ -146,9 +184,6 @@ as $$
   from app.areas a, app.areas b where a.id = p_one and b.id = p_other
 $$;
 
--- People the caller could reasonably be introduced to: each would also want to meet the caller,
--- nobody blocked, hidden, already liked, already matched or recently passed on. Set-based so it
--- stays quick; tests/db/visibility.test.ts checks it agrees with app.can_view_profile().
 -- How far away someone is, judged only from what they show. For a member who shows just a region or
 -- a country it is the distance to the nearest part of it, so narrowing the search never gives away
 -- the city they chose to keep to themselves.
@@ -165,6 +200,9 @@ as $$
   ) end
 $$;
 
+-- People the caller could reasonably be introduced to: each would also want to meet the caller,
+-- nobody blocked, hidden, already liked, already matched or recently passed on. Set-based so it
+-- stays quick; tests/db/visibility.test.ts checks it agrees with app.can_view_profile().
 create function app.discovery_candidates(p_limit integer default 240)
 returns table (
   user_id uuid, public_id text, display_name text, age integer, gender app.gender,
@@ -367,6 +405,9 @@ begin
     insert into app.conversation_members as cm (conversation_id, user_id)
       values (v_conversation, me), (v_conversation, p_target)
       on conflict on constraint conversation_members_pkey do update set archived_at = null, opened_at = null;
+    -- "Somebody likes you" has been answered, so the news of the match takes its place.
+    delete from app.notifications n using app.likes l
+      where l.from_user = p_target and l.to_user = me and n.user_id = me and n.kind = 'like' and n.created_at = l.created_at;
     perform app.notify(p_target, 'match', me, v_conversation);
     perform app.notify(me, 'match', p_target, v_conversation);
     return query select true, v_conversation;
@@ -377,6 +418,20 @@ begin
 end
 $$;
 
+-- A notice about a like goes when the like does, so nobody is ever told about, or sold, one that no
+-- longer exists. It may not name anyone, but the two were written at the same instant.
+create function app.forget_like_notice() returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  delete from app.notifications where user_id = old.to_user and kind = 'like' and created_at = old.created_at;
+  return null;
+end
+$$;
+create trigger likes_forget_notice after delete on app.likes
+  for each row execute function app.forget_like_notice();
+
 create function app.withdraw_like(p_target uuid) returns void
 language plpgsql security definer
 set search_path = ''
@@ -384,10 +439,6 @@ as $$
 declare me uuid := app.uid();
 begin
   if app.has_match(me, p_target) then perform app.refuse('already_matched'); end if;
-  -- The notice goes with the like. It may not name anyone, but it was written at the same instant.
-  delete from app.notifications n using app.likes l
-    where l.from_user = me and l.to_user = p_target
-      and n.user_id = p_target and n.kind = 'like' and n.created_at = l.created_at;
   delete from app.likes where from_user = me and to_user = p_target;
 end
 $$;
@@ -570,7 +621,7 @@ declare
   me uuid := app.uid();
   shares boolean;
 begin
-  if not app.in_conversation(me, p_conversation) then return false; end if;
+  if not app.conversation_open(me, p_conversation) then return false; end if;
   update app.conversation_members set last_read_at = clock_timestamp(), opened_at = coalesce(opened_at, now())
     where conversation_id = p_conversation and user_id = me;
   update app.notifications set read_at = now()
@@ -590,7 +641,7 @@ as $$
 declare
   me uuid := app.uid();
 begin
-  if not app.in_conversation(me, p_conversation)
+  if not app.conversation_open(me, p_conversation)
      or not exists (select 1 from app.privacy_settings where user_id = me and typing_indicators) then
     return false;
   end if;
@@ -621,7 +672,7 @@ declare
 begin
   select a.view_once, a.revealed_at, m.sender_id, m.conversation_id, m.state into item
   from app.message_attachments a join app.messages m on m.id = a.message_id where a.message_id = p_message;
-  if not found or not app.in_conversation(me, item.conversation_id) or item.state <> 'delivered' then return false; end if;
+  if not found or not app.conversation_open(me, item.conversation_id) or item.state <> 'delivered' then return false; end if;
   if item.sender_id = me then return true; end if;
   if item.view_once and item.revealed_at is not null and item.revealed_at < now() - interval '30 seconds' then
     return false;
@@ -711,7 +762,8 @@ begin
   -- Safety first for the gravest categories: out of discovery until a person has looked. An account
   -- nobody has checked, with no connection to this person, raises the case but cannot do that.
   if v_priority = 'emergency' and (app.is_verified(me) or app.has_match(me, p_subject)) then
-    update app.accounts set status = 'restricted' where id = p_subject and status = 'active';
+    update app.accounts set held_since = coalesce(held_since, now()) where id = p_subject;
+    perform app.settle_account(p_subject);
   end if;
 
   perform app.write_audit('report.submitted', 'case', v_case.id::text, null, jsonb_build_object('category', p_category));
@@ -903,9 +955,8 @@ as $$
 $$;
 
 grant execute on function
-  app.require_active_member(), app.missing_onboarding(uuid), app.complete_onboarding(),
-  app.discovery_candidates(integer), app.view_profile(text), app.area_distance_miles(text, text),
-  app.field_visible(jsonb, text, boolean), app.likes_left(uuid), app.send_like(uuid, text),
+  app.complete_onboarding(), app.discovery_candidates(integer), app.view_profile(text),
+  app.likes_left(uuid), app.send_like(uuid, text),
   app.withdraw_like(uuid), app.pass_member(uuid), app.incoming_likes(), app.end_match(uuid),
   app.block_member(uuid), app.unblock_member(uuid), app.other_member(uuid),
   app.public_id_of(uuid),

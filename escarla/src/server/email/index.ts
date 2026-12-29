@@ -79,15 +79,16 @@ export async function deliverEmail(id: string): Promise<boolean> {
   }
 
   const attempts = row.attempts + 1;
+  const over = sent || attempts >= maximumAttempts;
   await asSystem((tx) =>
     tx
       .updateTable("email_outbox")
       .set({
         attempts,
-        status: sent ? "sent" : attempts >= maximumAttempts ? "failed" : "queued",
+        status: sent ? "sent" : over ? "failed" : "queued",
         sent_at: sent ? new Date() : null,
-        // Codes are of no use once delivered, so they are not kept.
-        ...(sent ? { payload: "{}" } : {}),
+        // Codes and addresses are of no use once there is nothing left to send, so they are not kept.
+        ...(over ? { payload: "{}" } : {}),
       })
       .where("id", "=", id)
       .execute(),

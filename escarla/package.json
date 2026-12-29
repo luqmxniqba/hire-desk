@@ -17,8 +17,8 @@
     "db:seed-demo": "tsx --conditions=react-server scripts/seed-demo.ts",
     "db:types": "tsx scripts/generate-db-types.ts",
     "test": "vitest run",
-    "test:unit": "vitest run tests/unit",
-    "test:db": "vitest run tests/db",
+    "test:unit": "vitest run --project unit",
+    "test:db": "vitest run --project db",
     "test:e2e": "playwright test",
     "demo:images": "tsx --conditions=react-server scripts/import-images.ts",
     "site:images": "tsx scripts/site-images.ts"
