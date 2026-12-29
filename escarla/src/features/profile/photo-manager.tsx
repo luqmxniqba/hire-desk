@@ -35,12 +35,13 @@ export function PhotoManager({ photos: initial, limit, onChange }: {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [editing, setEditing] = useState<{ kind: "describe" | "visibility" | "remove"; photo: OwnPhoto } | null>(null);
 
-  const update = (change: (current: OwnPhoto[]) => OwnPhoto[]) =>
-    setPhotos((current) => {
-      const next = change(current);
-      onChange?.(next);
-      return next;
-    });
+  // Uploads finish in their own time, so each change builds on the latest list rather than the one last drawn.
+  const latest = useRef(initial);
+  const update = (change: (current: OwnPhoto[]) => OwnPhoto[]) => {
+    latest.current = change(latest.current);
+    setPhotos(latest.current);
+    onChange?.(latest.current);
+  };
   const arrange = useAction(reorderPhotos, { toast: true });
   const move = (from: number, to: number) => {
     const next = [...photos];

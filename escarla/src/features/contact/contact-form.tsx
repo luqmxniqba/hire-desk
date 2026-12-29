@@ -41,7 +41,9 @@ export function ContactForm({ topic: initial, emergency }: { topic?: ContactTopi
       ) : null}
       <Field label={t("topic")} error={fields.topic}>
         <Select name="topic" value={topic} onChange={(event) => setTopic(event.target.value as ContactTopic)} required>
-          <option value="" disabled hidden />
+          <option value="" disabled hidden>
+            {t("topicChoose")}
+          </option>
           {contactTopics.map((value) => (
             <option key={value} value={value}>
               {t(`topics.${value}`)}

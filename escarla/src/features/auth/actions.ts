@@ -10,7 +10,7 @@ import { publicAction } from "@/server/action";
 import { auth, currentSession } from "@/server/auth";
 import { isCommonPassword } from "@/server/auth/password";
 import { keyedHash, verifySigned } from "@/server/crypto";
-import { asSystem } from "@/server/db";
+import { asSystem, sql } from "@/server/db";
 import { queueEmail } from "@/server/email";
 import { renderEmail, type EmailData, type EmailTemplate } from "@/server/email/templates";
 import { isDemo } from "@/server/env";
@@ -40,7 +40,7 @@ export const confirmJoin = publicAction({ input: z.object({ email, code: sixDigi
   await enforceLimit("code:check", input.email);
   const { userId } = await (await auth()).confirmSignUp(input);
   await openAccount(userId, await getLocale());
-  return redirect({ href: "/welcome", locale: await getLocale() });
+  return redirect({ href: "/welcome/about", locale: await getLocale() });
 });
 
 export const resendCode = publicAction({ input: z.object({ email }) }, async (input) => {
@@ -157,9 +157,11 @@ export const demonstrationEmail = publicAction({ input: z.object({}) }, async ()
   if (!codeId) return null;
   const row = await asSystem((tx) =>
     tx
-      .selectFrom("email_outbox as e")
-      .innerJoin("auth_local.email_codes as c", "c.user_id", "e.user_id")
-      .select(["e.template", "e.payload", "e.locale"])
+      .selectFrom("auth_local.email_codes as c")
+      .innerJoin("auth.users as u", "u.id", "c.user_id")
+      // By address, because somebody who is still registering has no account for the email to belong to.
+      .innerJoin("email_outbox as e", (join) => join.on(sql<boolean>`e.payload ->> 'to' = coalesce(c.new_email, u.email)`))
+      .select(["e.template", "e.payload"])
       .where("c.id", "=", codeId)
       .where("e.template", "in", ["confirm_email", "reset_password", "change_email"])
       .orderBy("e.created_at", "desc")

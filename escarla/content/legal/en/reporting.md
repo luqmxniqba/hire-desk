@@ -24,7 +24,7 @@ We never tell somebody who reported them.
 | Intimate images, requests for payment, scams, unwanted images, harassment, hate | {{response_urgent}} |
 | Anything else | {{response_routine}} |
 
-Reports in the first group limit the account at once, before anyone has looked. That is a precaution, not a verdict.
+A report in the first group limits the account at once, before anyone has looked, when it comes from a member whose identity has been checked or who is connected with the person. That is a precaution, not a verdict. Other reports in this group wait for a reviewer, who sees them first.
 
 ## What we keep
 

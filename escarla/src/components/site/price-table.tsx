@@ -92,20 +92,20 @@ export function PriceTable({
             >
               <h3 className="type-heading">{planName(offer.slug)}</h3>
               <p className="mt-2 max-w-[30ch] text-muted lg:min-h-[3.2em]">{t(`plans.${offer.slug}.line`)}</p>
-              <p className="mt-8 flex items-baseline gap-2.5">
+              <p className="mt-8 flex h-11 items-baseline gap-2.5">
                 <span className="figures-tabular font-display text-[2.75rem] leading-none font-light">
                   {perMonth === undefined ? t("free") : formatMoney(perMonth, currency, locale)}
                 </span>
                 {perMonth === undefined ? null : <span className="text-muted">{t("perMonth")}</span>}
               </p>
-              <p className="type-small mt-2 min-h-[1.5em] text-muted">
+              <p className={cn("type-small mt-2 text-muted lg:h-6", price === undefined && "max-lg:hidden")}>
                 {price === undefined
                   ? null
                   : interval === "year"
                     ? t("billedYearly", { total: formatMoney(price, currency, locale) })
                     : t("billedMonthly")}
               </p>
-              <ul className={cn("mt-8 grid gap-3 text-[0.9375rem]", "mb-10")}>
+              <ul className="mt-8 mb-10 grid gap-3 text-[0.9375rem]">
                 {(detailed ? features : features.slice(0, 5)).map((feature) => (
                   <li key={feature} className="flex gap-3">
                     <span aria-hidden className="mt-[0.72em] h-px w-3.5 shrink-0 bg-ornament" />

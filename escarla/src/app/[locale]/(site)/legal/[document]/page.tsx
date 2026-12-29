@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Markdown } from "@/components/markdown";
 import { PageHead } from "@/components/site/page-head";
 import { Notice } from "@/components/ui/notice";
+import { regionalFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { company, companyFacts } from "@/lib/company";
 import { publicMetadata } from "@/lib/seo";
@@ -24,7 +25,6 @@ export default async function LegalPage({ params }: PageProps<"/[locale]/legal/[
   if (!isLegalDocument(document)) notFound();
   const locale = await getLocale();
   const t = await getTranslations("site.legal");
-  const format = await getFormatter();
   const [current, all, facts] = await Promise.all([
     legalDocument(locale, document),
     Promise.all(legalDocuments.map((name) => legalDocument(locale, name))),
@@ -65,7 +65,7 @@ export default async function LegalPage({ params }: PageProps<"/[locale]/legal/[
   return (
     <>
       <PageHead title={current.title} lead={current.summary}>
-        <p className="type-small mt-6 text-muted">{t("updated", { date: format.dateTime(new Date(current.updated), "day") })}</p>
+        <p className="type-small mt-6 text-muted">{t("updated", { date: regionalFormat(locale).dateTime(new Date(current.updated), "day") })}</p>
       </PageHead>
       <div className="page-width page-gutter grid gap-x-8 gap-y-14 pb-32 lg:grid-cols-12">
         <aside className="lg:col-span-3">

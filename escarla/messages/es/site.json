@@ -59,6 +59,7 @@
     "name": "Tu nombre",
     "email": "Correo electrónico",
     "topic": "De qué se trata",
+    "topicChoose": "Elige un asunto",
     "topics": {
       "access": "No puedo entrar en mi cuenta",
       "report": "Quiero denunciar algo y no tengo cuenta",

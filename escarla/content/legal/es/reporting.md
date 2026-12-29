@@ -24,7 +24,7 @@ Nunca decimos a nadie quién le ha denunciado.
 | Imágenes íntimas, peticiones de dinero, estafas, imágenes no deseadas, acoso, odio | {{response_urgent}} |
 | Todo lo demás | {{response_routine}} |
 
-Las denuncias del primer grupo limitan la cuenta al momento, antes de que nadie las haya mirado. Es una precaución, no un veredicto.
+Una denuncia del primer grupo limita la cuenta al momento, antes de que nadie la haya mirado, cuando la presenta un miembro con la identidad verificada o que tiene conexión con esa persona. Es una precaución, no un veredicto. Las demás denuncias de este grupo esperan a un revisor, que las ve en primer lugar.
 
 ## Qué conservamos
 

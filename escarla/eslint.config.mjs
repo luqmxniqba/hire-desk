@@ -16,6 +16,8 @@ export default defineConfig([
         {
           paths: [
             { name: "next/link", message: "Use Link from @/i18n/navigation so locale prefixes are kept." },
+            { name: "next-intl", importNames: ["useFormatter"], message: "Use useFormat from @/i18n/format: it formats by market." },
+            { name: "next-intl/server", importNames: ["getFormatter"], message: "Use regionalFormat from @/i18n/format." },
           ],
         },
       ],

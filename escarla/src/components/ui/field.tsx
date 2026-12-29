@@ -12,7 +12,7 @@ function useField(): Partial<FieldContext> {
   return use(Context) ?? {};
 }
 
-/** Label, hint and error wired to whichever control sits inside. */
+/** Label, hint and error wired to whichever control sits inside. An error takes the hint's place, so the two never repeat each other. */
 export function Field({
   label, hint, error, optional, aside, className, children,
 }: {
@@ -28,7 +28,7 @@ export function Field({
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
+  const describedBy = error ? errorId : hint ? hintId : undefined;
   return (
     <Context value={{ id, describedBy, invalid: Boolean(error) }}>
       <div className={cn("grid gap-1.5", className)}>
@@ -44,8 +44,7 @@ export function Field({
           <p id={errorId} role="alert" className="type-caption text-danger">
             {error}
           </p>
-        ) : null}
-        {hint ? (
+        ) : hint ? (
           <p id={hintId} className="type-caption text-muted">
             {hint}
           </p>

@@ -1,14 +1,15 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { useFormat } from "@/i18n/format";
 
 const minute = 60_000;
 
 /** "4 minutes ago", then "Yesterday", then a date. Keeps itself current while it is on screen. */
 export function TimeAgo({ at, className }: { at: string | Date; className?: string }) {
   const t = useTranslations("common.ago");
-  const format = useFormatter();
+  const format = useFormat();
   const date = typeof at === "string" ? new Date(at) : at;
   // Rendered from the server's clock first, then from this device's, so both agree on markup.
   const [now, setNow] = useState<number | null>(null);

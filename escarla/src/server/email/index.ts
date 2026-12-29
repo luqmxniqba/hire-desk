@@ -29,7 +29,8 @@ export async function queueEmail(tx: Tx, email: QueuedEmail & { code?: string })
   const { id } = await tx
     .insertInto("email_outbox")
     .values({
-      user_id: email.userId,
+      // Someone still confirming their address has sign-in details but no account to refer to yet.
+      user_id: email.userId ? sql<string | null>`(select id from app.accounts where id = ${email.userId}::uuid)` : null,
       template: email.template,
       locale: email.locale,
       payload: JSON.stringify(payload),

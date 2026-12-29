@@ -40,7 +40,7 @@ export function StepForm({ step, action, submit, skip, children }: {
         ) : null}
         {children(fields)}
       </div>
-      <div className="sticky bottom-0 z-20 border-t border-line bg-canvas/97 pb-[env(safe-area-inset-bottom)]">
+      <div className="sticky bottom-0 z-20 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)]">
         <div className="page-gutter mx-auto flex h-20 w-full max-w-[46rem] items-center justify-between gap-4">
           {back ? (
             <ButtonLink href={`/welcome/${back}`} variant="quiet">

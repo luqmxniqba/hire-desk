@@ -1,12 +1,13 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { AgeRange } from "@/components/ui/age-range";
 import { ChoiceCard, ChoiceChip, Fieldset } from "@/components/ui/choice";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { localeDetails } from "@/i18n/config";
+import { useFormat } from "@/i18n/format";
 import { cn } from "@/lib/cn";
 import { useLanguageName } from "@/lib/language-name";
 import {
@@ -159,11 +160,10 @@ const distances = [10, 25, 50, 100, 200] as const;
 
 export function DistanceField({ value, unit, error }: { value: number | null; unit: "miles" | "kilometres"; error?: string }) {
   const t = useTranslations("profile.fields");
-  const format = useFormatter();
-  const locale = useLocale();
+  const format = useFormat();
   const label = (miles: number) =>
     unit === "miles"
-      ? new Intl.NumberFormat(localeDetails[locale].intl, { style: "unit", unit: "mile", unitDisplay: "long" }).format(miles)
+      ? format.number(miles, { style: "unit", unit: "mile", unitDisplay: "long" })
       : format.number(Math.round((miles * 1.609) / 5) * 5, { style: "unit", unit: "kilometer" });
   return (
     <Fieldset legend={t("distance")} error={error}>
@@ -281,7 +281,7 @@ export function InterestFields({ value, errors }: { value: { interests: Interest
   return (
     <div className="grid gap-12">
       <Fieldset legend={t("interests")} hint={t("interestsHint")} error={errors.interests}>
-        <p aria-live="polite" className="type-small figures-tabular sticky top-0 z-10 -mx-1 bg-canvas px-1 py-2.5 text-ornament-text">
+        <p aria-live="polite" className="type-small figures-tabular sticky top-0 z-10 -mx-1 mb-3 bg-canvas px-1 py-2.5 text-ornament-text">
           {c("chosen", { count: chosen.length, limit: limits.interests })}
         </p>
         <div className="grid gap-8">
