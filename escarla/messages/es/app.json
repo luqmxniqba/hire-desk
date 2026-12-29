@@ -37,7 +37,8 @@
     "verifyTitle": "Confirma tu identidad para dar «me gusta» y escribir",
     "verifyBody": "Quien puede escribirte ha hecho lo mismo. Se tarda unos tres minutos y nunca vemos tu documento.",
     "verifyAction": "Empezar la verificación",
-    "verifyPending": "Una persona está revisando tu verificación. Suele tardar menos de un día."
+    "verifyPending": "Una persona está revisando tu verificación. Suele tardar menos de un día.",
+    "verifyUnavailable": "Las verificaciones de identidad aún no están abiertas, así que por ahora nadie puede dar «me gusta» ni escribir. Mientras tanto, puedes echar un vistazo."
   },
   "home": {
     "title": "Inicio",

@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import createIntlMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
+import { defaultLocale } from "@/i18n/config";
+import { localeIn, withLocale, withoutLocale } from "@/i18n/paths";
 import { routing } from "@/i18n/routing";
+import { memberAreas } from "@/lib/areas";
 import { sessionCookie, supabaseCookieName, withinSession } from "@/server/auth/cookie-names";
 import { visitorHeaders } from "@/server/auth/visitor";
 
@@ -17,8 +20,7 @@ const handleLocale = createIntlMiddleware(routing);
 
 /** Areas that live outside the locale segment. */
 const unlocalised = /^\/(admin|demo|api)(\/|$)/;
-const memberArea =
-  /^(\/es)?\/(home|discover|members|connections|messages|notifications|profile|settings|support|places|welcome|account)(\/|$)/;
+const memberArea = new RegExp(`^/(${memberAreas.join("|")})(/|$)`);
 
 // The same choice src/server/env.ts makes, which this file cannot import.
 const supabaseUrl = process.env.ESCARLA_MODE === "demo" ? undefined : process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -98,9 +100,9 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     request.cookies.has(sessionCookie) && (!live || /(^|;\s*)escarla-auth[^=]*=./.test(headers.get("cookie") ?? ""));
 
   let response: NextResponse;
-  if (!hasSession && (memberArea.test(pathname) || /^\/admin(\/|$)/.test(pathname))) {
+  if (!hasSession && (memberArea.test(withoutLocale(pathname)) || /^\/admin(\/|$)/.test(pathname))) {
     const target = request.nextUrl.clone();
-    target.pathname = pathname.startsWith("/es/") ? "/es/sign-in" : "/sign-in";
+    target.pathname = withLocale("/sign-in", localeIn(pathname) ?? defaultLocale);
     target.search = `?next=${encodeURIComponent(pathname + search)}`;
     response = NextResponse.redirect(target);
   } else if (unlocalised.test(pathname)) {

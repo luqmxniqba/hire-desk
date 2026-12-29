@@ -19,6 +19,7 @@ const values = {
   reconsider: "yes",
   note: "You were charged twice.",
   path: "/home",
+  hours: 1,
 };
 /** Every wording the application asks for. A template with no base text must always be given one. */
 const variants: Partial<Record<EmailTemplate, (string | undefined)[]>> = {
@@ -32,6 +33,7 @@ const variants: Partial<Record<EmailTemplate, (string | undefined)[]>> = {
   membership_renewed: [undefined, "year", "failed", "changed"],
   membership_cancelled: [undefined, "refunded", "ended"],
   refund_update: ["received", "approved", "declined"],
+  staff_emergency: [undefined, "again"],
 };
 
 describe("emails", () => {

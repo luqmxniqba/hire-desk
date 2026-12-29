@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { locales } from "./src/i18n/config";
+import { memberAreas } from "./src/lib/areas";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+const unlisted = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" }];
 
 /**
  * Headers that never vary per request. The Content-Security-Policy is not here: it carries a
@@ -62,17 +66,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      {
-        // Belt and braces: robots.ts and page metadata say the same thing.
-        source:
-          "/:area(home|discover|members|connections|messages|notifications|profile|settings|support|welcome|admin|api|demo|account|places)/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" }],
-      },
-      {
-        source:
-          "/es/:area(home|discover|members|connections|messages|notifications|profile|settings|support|welcome|account|places)/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, noimageindex" }],
-      },
+      // Belt and braces: robots.ts and page metadata say the same thing.
+      { source: `/:area(${[...memberAreas, "admin", "api", "demo"].join("|")})/:path*`, headers: unlisted },
+      { source: `/:locale(${locales.join("|")})/:area(${memberAreas.join("|")})/:path*`, headers: unlisted },
       {
         source: "/sw.js",
         headers: [

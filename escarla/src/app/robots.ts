@@ -1,21 +1,12 @@
 import type { MetadataRoute } from "next";
-import { locales, defaultLocale } from "@/i18n/config";
+import { locales } from "@/i18n/config";
+import { withLocale } from "@/i18n/paths";
+import { memberAreas } from "@/lib/areas";
 import { env, isDemo } from "@/server/env";
 
 const privateAreas = [
-  "home",
-  "discover",
-  // With its slash, because these rules match beginnings and /membership is public.
-  "members/",
-  "connections",
-  "messages",
-  "notifications",
-  "profile",
-  "settings",
-  "support",
-  "places",
-  "welcome",
-  "account",
+  // These rules match beginnings, and /membership is public.
+  ...memberAreas.map((area) => (area === "members" ? "members/" : area)),
   "join/verify",
   "sign-in",
   "forgot",
@@ -28,12 +19,11 @@ export const dynamic = "force-dynamic";
 /** Only the public pages may be crawled. A demonstration must not appear in search results at all. */
 export default function robots(): MetadataRoute.Robots {
   if (isDemo()) return { rules: { userAgent: "*", disallow: "/" } };
-  const prefixes = locales.map((locale) => (locale === defaultLocale ? "" : `/${locale}`));
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api", "/demo", ...prefixes.flatMap((prefix) => privateAreas.map((area) => `${prefix}/${area}`))],
+      disallow: ["/admin", "/api", "/demo", ...locales.flatMap((locale) => privateAreas.map((area) => withLocale(`/${area}`, locale)))],
     },
     sitemap: `${env().siteUrl}/sitemap.xml`,
   };

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { asMember, asStaff, asSystem, call, database, rowsOf, sql } from "@/server/db";
 import { seal, unseal } from "@/server/crypto";
+import { env } from "@/server/env";
+import { alertAbout, alertTeam, remindTeam } from "@/server/safety/alert";
+import { openCase } from "@/server/safety/cases";
 import { colleague, connect, decide, givePlan, newColleague, newMember, newPhotograph, refusal, report, sample, standingOf, write } from "../support/people";
 
 const asked = <T>(who: string, expression: ReturnType<typeof sql>) => asStaff(who, (tx) => call<T>(tx, expression));
@@ -285,6 +288,86 @@ describe("working on a case", () => {
     const events = await asStaff(colleague.moderator, (tx) => tx.selectFrom("case_events").select("kind").where("case_id", "=", caseId).orderBy("id").execute());
     expect(events.map((event) => event.kind)).toEqual(["opened", "assigned", "escalated", "closed", "reopened"]);
     expect(await refusal(step(colleague.support, caseId, "assign"))).toBe("not_permitted");
+  });
+});
+
+describe("an emergency", () => {
+  /** Who has been written to about this case, by role, and what they were told. */
+  const alerts = (caseId: string) =>
+    asSystem(async (tx) => {
+      const rows = await tx.selectFrom("email_outbox").select(["user_id", "payload"]).where("template", "=", "staff_emergency").orderBy("created_at").execute();
+      const about = rows.filter(({ payload }) => (payload as { path?: string }).path === `/admin/cases/${caseId}`);
+      const roleOf = new Map(Object.entries(colleague).map(([role, id]) => [id, role]));
+      return about.map(({ user_id, payload }) => ({ to: user_id ? roleOf.get(user_id) : (payload as { to?: string }).to, payload })).sort((a, b) => a.to!.localeCompare(b.to!));
+    });
+  const told = async (caseId: string) => (await alerts(caseId)).map(({ to }) => to);
+  /** As if the last alert had been sent that long ago. */
+  const later = (caseId: string, minutes: number) =>
+    asSystem((tx) => tx.updateTable("case_events").set({ created_at: new Date(Date.now() - minutes * 60_000) }).where("case_id", "=", caseId).where("kind", "=", "alerted").execute());
+  const open = (category: "underage" | "harassment") => asSystem((tx) => openCase(tx, { subjectId: ben, category, details: "Found by a check" }));
+
+  it("is sent at once to everyone who may act on it, without saying what it is about", async () => {
+    const caseId = await report(ada, ben, { category: "immediate_danger" });
+    const { reference } = await theCase(caseId);
+    await alertAbout(reference);
+    const sent = await alerts(caseId);
+    expect(sent.map(({ to }) => to)).toEqual(["owner", "safety_lead"]);
+    expect(sent[0]!.payload).toEqual({ path: `/admin/cases/${caseId}`, reference, hours: 1 });
+    const events = await asSystem((tx) => tx.selectFrom("case_events").select(["kind", "body"]).where("case_id", "=", caseId).orderBy("id").execute());
+    expect(events.at(-1)).toEqual({ kind: "alerted", body: "Emailed to 2 colleagues." });
+    // More reports about the same person within minutes don't write again.
+    await alertAbout(reference);
+    expect(await told(caseId)).toHaveLength(2);
+  });
+
+  it("also reaches the on-call address, when there is one", async () => {
+    Object.assign(env(), { safetyAlertEmails: ["pager@example.test"] });
+    try {
+      const caseId = await open("underage");
+      expect(await told(caseId)).toEqual(["owner", "pager@example.test", "safety_lead"]);
+    } finally {
+      Object.assign(env(), { safetyAlertEmails: [] });
+    }
+  });
+
+  it("is only for emergencies", async () => {
+    const caseId = await report(ada, ben, { category: "harassment" });
+    await alertAbout((await theCase(caseId)).reference);
+    expect(await told(caseId)).toEqual([]);
+  });
+
+  it("found by a check raises a lesser case that was already open", async () => {
+    const caseId = await open("harassment");
+    expect(await open("underage")).toBe(caseId);
+    const item = await theCase(caseId);
+    expect(item).toMatchObject({ priority: "emergency", category: "underage" });
+    expect((new Date(item.due_at).getTime() - Date.now()) / 36e5).toBeLessThanOrEqual(1);
+    expect(await told(caseId)).toEqual(["owner", "safety_lead"]);
+    // And something lesser afterwards does not lower it.
+    await open("harassment");
+    expect(await theCase(caseId)).toMatchObject({ priority: "emergency", category: "underage" });
+  });
+
+  it("is repeated every half hour until somebody takes it", async () => {
+    const caseId = await open("underage");
+    await remindTeam();
+    expect(await told(caseId)).toHaveLength(2);
+    await later(caseId, 31);
+    await remindTeam();
+    const second = await alerts(caseId);
+    expect(second).toHaveLength(4);
+    expect(second.filter(({ payload }) => (payload as { variant?: string }).variant === "again")).toHaveLength(2);
+    await later(caseId, 31);
+    await step(colleague.safety_lead, caseId, "assign");
+    await remindTeam();
+    expect(await told(caseId)).toHaveLength(4);
+  });
+
+  it("passed on by a colleague reaches everyone else, however recent the last alert", async () => {
+    const caseId = await open("underage");
+    await step(colleague.safety_lead, caseId, "escalate", "Needs the owner today.");
+    await asSystem((tx) => alertTeam(tx, caseId, "escalated", colleague.safety_lead));
+    expect(await told(caseId)).toEqual(["owner", "owner", "safety_lead"]);
   });
 });
 

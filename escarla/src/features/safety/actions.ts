@@ -8,6 +8,7 @@ import { seal, unsealOrNull } from "@/server/crypto";
 import { afterCommit, asMember, asSystem, call, sql, type Tx } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { publish, userTopic } from "@/server/realtime";
+import { alertAbout } from "@/server/safety/alert";
 import type { EvidenceLine, ReportSource } from "./source";
 
 const publicId = z.string().regex(/^[a-zA-Z0-9]{6,32}$/, "invalid");
@@ -77,7 +78,7 @@ export const report = memberAction(
   async ({ viewer, input }) => {
     const subject = await asMember(viewer.userId, (tx) => find(tx, input.person));
     const evidence = input.source === "message" ? await copyMessages(viewer.userId, subject, input.message) : null;
-    return asMember(viewer.userId, async (tx) => {
+    const receipt = await asMember(viewer.userId, async (tx) => {
       const reference = await call<string>(
         tx,
         sql`app.submit_report(
@@ -90,6 +91,8 @@ export const report = memberAction(
       if (input.block) afterCommit(() => publish({ topic: userTopic(subject), event: "connection", payload: {} }));
       return { reference, hours: hours[priority], blocked: input.block, grave: isGrave(input.category) };
     });
+    if (emergencyCategories.includes(input.category)) await alertAbout(receipt.reference);
+    return receipt;
   },
 );
 

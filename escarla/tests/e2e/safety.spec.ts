@@ -119,3 +119,25 @@ test("somebody without an account can report something too", async ({ cast }, in
   const support = await cast.enter("staff-support", "/admin/support");
   await expect(support.getByText(reference).first()).toBeVisible();
 });
+
+test("an emergency reaches the people who can act on it, wherever they are", async ({ cast }) => {
+  const page = await cast.visitor();
+  await page.goto("/contact?topic=report");
+  await page.getByLabel("Your name").fill("Alex");
+  await page.getByLabel("Email address").fill("alex@example.test");
+  await page.getByLabel("What it’s about").selectOption({ label: "I want to report something and don’t have an account" });
+  await page.getByLabel("What’s happening?").selectOption({ label: "Someone is in danger" });
+  const words = `My sister met someone from here and hasn’t come home. ${Date.now()}`;
+  await page.getByLabel("Message").fill(words);
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText(/^Your reference is /)).toBeVisible();
+
+  const lead = await cast.enter("staff-safety", "/demo/mailbox");
+  const email = lead.locator("details").filter({ hasText: "Escarla emergency" }).first();
+  await email.locator("summary").click();
+  await expect(email).not.toContainText("sister");
+  const address = /\/admin\/cases\/[0-9a-f-]{36}/.exec((await email.textContent())!)![0];
+  await lead.goto(address);
+  await expect(lead.getByText("Emergency: do this first")).toBeVisible();
+  await expect(lead.getByText("Team told")).toBeVisible();
+});

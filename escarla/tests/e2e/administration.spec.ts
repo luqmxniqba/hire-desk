@@ -242,7 +242,7 @@ test.describe("only once", () => {
     await staff.goto("/admin/audit?view=private");
     await expect(line(staff, why)).toContainText("Nadia Rahman");
     await staff.getByRole("button", { name: "Check the log is intact" }).click();
-    await expect(staff.getByText("The log is intact")).toBeVisible();
+    await expect(staff.getByText("The log is intact", { exact: true })).toBeVisible();
   });
 
   test("a warning, a limit and a closed account each do what they say, and can be lifted", async ({ cast }) => {

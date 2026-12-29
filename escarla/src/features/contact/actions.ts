@@ -2,11 +2,12 @@
 
 import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { reportCategories } from "@/lib/vocabulary";
+import { emergencyCategories, reportCategories } from "@/lib/vocabulary";
 import { publicAction } from "@/server/action";
 import { seal } from "@/server/crypto";
 import { asSystem, call, sql } from "@/server/db";
 import { queueEmail } from "@/server/email";
+import { alertTeam } from "@/server/safety/alert";
 import { contactTopics, ticketTopic } from "./topics";
 
 const message = z.object({
@@ -31,6 +32,10 @@ export const sendContactMessage = publicAction({ input: message, limit: "contact
       )`,
     );
     await queueEmail(tx, { template: "contact_received", userId: null, to: input.email, locale, data: { reference } });
+    if (category && emergencyCategories.includes(category)) {
+      const ticket = await tx.selectFrom("support_tickets").select("case_id").where("reference", "=", reference).executeTakeFirst();
+      if (ticket?.case_id) await alertTeam(tx, ticket.case_id, "reported");
+    }
     return { reference };
   });
 });

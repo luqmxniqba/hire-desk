@@ -178,7 +178,7 @@ create table app.case_events (
   id bigint generated always as identity primary key,
   case_id uuid not null references app.moderation_cases (id) on delete cascade,
   actor_id uuid,
-  kind text not null check (kind in ('opened', 'note', 'assigned', 'escalated', 'action', 'closed', 'reopened')),
+  kind text not null check (kind in ('opened', 'note', 'assigned', 'escalated', 'alerted', 'action', 'closed', 'reopened')),
   body text not null default '',
   created_at timestamptz not null default now()
 );

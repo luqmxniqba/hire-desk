@@ -11,7 +11,7 @@ import { PersonCard } from "@/features/discovery/person-card";
 import { conversations } from "@/features/messages/conversations";
 import { completeness, readDraft } from "@/features/profile/data";
 import { whereToFinish } from "@/features/profile/sections";
-import { regionFor, type Locale } from "@/i18n/config";
+import { localeDetails, regionFor, type Locale } from "@/i18n/config";
 import { regionalFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
@@ -29,8 +29,8 @@ export async function generateMetadata(): Promise<Metadata> {
 function partOfDay(locale: Locale, country: string): "morning" | "afternoon" | "evening" {
   const { timeZone } = regionFor(country);
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone }).format(new Date()));
-  const [noon, dusk] = locale === "es" ? [13, 21] : [12, 18];
-  return hour >= 5 && hour < noon ? "morning" : hour >= noon && hour < dusk ? "afternoon" : "evening";
+  const { afternoon, evening } = localeDetails[locale].greetings;
+  return hour >= 5 && hour < afternoon ? "morning" : hour >= afternoon && hour < evening ? "afternoon" : "evening";
 }
 
 function Heading({ children, href, action }: { children: ReactNode; href?: string; action?: string }) {

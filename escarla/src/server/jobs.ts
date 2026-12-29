@@ -4,12 +4,14 @@ import { renewDue, sendReminders } from "@/server/billing/service";
 import { asSystem, call, sql } from "@/server/db";
 import { deliverQueued } from "@/server/email";
 import { isDemo } from "@/server/env";
+import { remindTeam } from "@/server/safety/alert";
 
 /**
  * Everything that happens on a clock instead of because somebody asked. Each job is safe to run
  * again at any time, so a missed or doubled run does no harm. See docs/DEPLOYMENT.md, "Scheduled work".
  */
 const jobs = {
+  emergencies: async () => counted(await remindTeam(), "alert", "repeated"),
   email: async () => counted(await deliverQueued(200), "email", "delivered"),
   memberships: async () => {
     const { renewed, failed, ended } = await renewDue();

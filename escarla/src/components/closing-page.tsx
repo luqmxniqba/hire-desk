@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Monogram } from "./brand/monogram";
 
 /** Shared composition for pages that are the end of a road: not found, errors, account notices. */
-export function ClosingPage({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
+export function ClosingPage({ title, children, actions }: { title: ReactNode; children: ReactNode; actions?: ReactNode }) {
   return (
     <main id="content" tabIndex={-1} data-tone="ink" className="grid min-h-svh content-center bg-canvas outline-none">
       <div className="page-gutter mx-auto w-full max-w-3xl py-20">

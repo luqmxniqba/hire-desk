@@ -237,5 +237,17 @@
     "title": "Your account will be deleted",
     "body": "Your profile is hidden now. On {date} we’ll erase your account and everything in it, apart from what the law asks us to keep.\nIf you change your mind, sign in before then.",
     "action": "Keep my account"
+  },
+  "staff_emergency": {
+    "subject": "Escarla emergency {reference}: please open it now",
+    "title": "An emergency is waiting",
+    "body": "Open case {reference}, take it so that nobody else assumes it’s being handled, and follow the steps at the top of the page.\nA first answer is due within {hours, plural, one {an hour} other {# hours}}.\nThis email doesn’t say what it’s about, because email isn’t private.",
+    "action": "Open the case",
+    "again": {
+      "subject": "Nobody has taken Escarla emergency {reference}",
+      "title": "An emergency is still waiting",
+      "body": "Case {reference} hasn’t been taken yet. Please open it now, take it, and follow the steps at the top of the page.\nIf you can’t, phone a colleague who can. This reminder repeats until somebody takes the case.",
+      "action": "Open the case"
+    }
   }
 }

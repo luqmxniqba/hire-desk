@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
+import { localeIn, withLocale } from "@/i18n/paths";
 import { safeNext } from "@/lib/safe-next";
 import { clientAddress, isDeniedEmail, openAccount, recordActivity } from "@/server/account";
 import { publicAction } from "@/server/action";
@@ -145,9 +146,8 @@ export const signOut = publicAction({ input: z.object({}) }, async () => {
 /** The locale is already part of a path we recorded, so this redirect must not add it again. */
 async function arrive(path: string): Promise<never> {
   const { redirect: go } = await import("next/navigation");
-  const locale = await getLocale();
-  const prefixed = path.startsWith("/es/") || path === "/es" || locale === "en" || /^\/(admin|demo)(\/|$)/.test(path);
-  return go(prefixed ? path : `/${locale}${path}`);
+  const settled = localeIn(path) !== null || /^\/(admin|demo)(\/|$)/.test(path);
+  return go(settled ? path : withLocale(path, await getLocale()));
 }
 
 /**

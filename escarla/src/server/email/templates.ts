@@ -1,6 +1,7 @@
 import "server-only";
 import { createTranslator } from "next-intl";
 import { localeDetails, type Locale } from "@/i18n/config";
+import { withLocale } from "@/i18n/paths";
 import { env } from "@/server/env";
 import english from "../../../messages/en/email.json";
 import spanish from "../../../messages/es/email.json";
@@ -33,6 +34,7 @@ export const emailTemplates = [
   "membership_cancelled",
   "refund_update",
   "deletion_scheduled",
+  "staff_emergency",
 ] as const;
 export type EmailTemplate = (typeof emailTemplates)[number];
 
@@ -66,7 +68,7 @@ export async function renderEmail(template: EmailTemplate, locale: Locale, data:
   const title = read(`${base}.title`, values);
   const paragraphs = read(`${base}.body`, values).split("\n").filter(Boolean);
   const action = data.path && read.has(`${base}.action`) ? read(`${base}.action`, values) : null;
-  const link = data.path ? `${env().siteUrl}${locale === "en" ? "" : `/${locale}`}${data.path}` : null;
+  const link = data.path ? `${env().siteUrl}${withLocale(data.path, locale)}` : null;
   const footer = read("footer", { site: env().siteUrl.replace(/^https?:\/\//, "") });
 
   const text = [title, ...paragraphs, data.code ?? "", action && link ? `${action}: ${link}` : "", "—", footer]

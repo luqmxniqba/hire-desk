@@ -2,7 +2,7 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import type { Openers } from "@/features/messages/types";
-import type { Locale } from "@/i18n/config";
+import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { typeset } from "@/lib/typography";
 import { limits, type Interest, type Prompt } from "@/lib/vocabulary";
 import { asMember, call, sql } from "@/server/db";
@@ -100,10 +100,14 @@ export async function translate(viewer: Viewer, text: string, direction: { into:
   if (!assistantConnected()) throw new DomainError("translation_unavailable");
   await requireAssistance(viewer);
   if (!text) throw new DomainError("invalid_request");
-  const goal =
-    "into" in direction
-      ? `Translate into ${writtenAs[direction.into]}.`
-      : `If the text is in ${writtenAs[direction.outOf]}, translate it into ${writtenAs[direction.outOf === "en" ? "es" : "en"]}; otherwise translate it into ${writtenAs[direction.outOf]}.`;
+  let goal: string;
+  if ("into" in direction) goal = `Translate into ${writtenAs[direction.into]}.`;
+  else {
+    // With two languages, "the other one" is enough. A third would mean asking which.
+    const own = writtenAs[direction.outOf];
+    const other = writtenAs[locales.find((locale) => locale !== direction.outOf) ?? defaultLocale];
+    goal = `If the text is in ${own}, translate it into ${other}; otherwise translate it into ${own}.`;
+  }
   const answer = await ask({
     instructions: [
       "You translate one private message between two adults who are getting to know each other.",

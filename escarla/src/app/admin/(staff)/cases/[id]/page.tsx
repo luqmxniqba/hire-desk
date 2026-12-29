@@ -20,7 +20,7 @@ import type { ReportCategory } from "@/server/db/types.generated";
 export const metadata: Metadata = { title: "Case" };
 
 const happened: Record<string, string> = {
-  opened: "Case opened", note: "Note", assigned: "Taken", escalated: "Escalated", action: "Decision", closed: "Closed", reopened: "Reopened",
+  opened: "Case opened", note: "Note", assigned: "Taken", escalated: "Escalated", alerted: "Team told", action: "Decision", closed: "Closed", reopened: "Reopened",
 };
 
 export default async function CasePage({ params }: PageProps<"/admin/cases/[id]">) {
@@ -146,7 +146,12 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
                   <span>
                     <span className="font-medium">{happened[event.kind] ?? event.kind}</span>
                     <span className="text-muted">{event.actor_id ? `, ${named.get(event.actor_id) ?? "former colleague"}` : ""}</span>
-                    {event.body && event.kind !== "opened" ? <span className="block max-w-prose whitespace-pre-line">{event.body}</span> : null}
+                    {event.body && event.kind !== "opened" ? (
+                      <span className="block max-w-prose whitespace-pre-line">
+                        {/* A case raised by another report carries only the kind of report. */}
+                        {event.kind === "escalated" && !event.actor_id ? (categories[event.body as ReportCategory] ?? event.body) : event.body}
+                      </span>
+                    ) : null}
                   </span>
                 </li>
               ))}

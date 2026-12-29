@@ -237,5 +237,17 @@
     "title": "Tu cuenta se eliminará",
     "body": "Tu perfil ya está oculto. El {date} borraremos tu cuenta y todo lo que contiene, salvo lo que la ley nos obliga a conservar.\nSi cambias de idea, inicia sesión antes de esa fecha.",
     "action": "Conservar mi cuenta"
+  },
+  "staff_emergency": {
+    "subject": "Emergencia {reference} en Escarla: ábrela ahora",
+    "title": "Hay una emergencia esperando",
+    "body": "Abre el caso {reference}, asígnatelo para que nadie dé por hecho que ya se está atendiendo y sigue los pasos que aparecen al principio de la página.\nLa primera respuesta debe darse en {hours, plural, one {una hora} other {# horas}}.\nEste correo no dice de qué se trata, porque el correo electrónico no es privado.",
+    "action": "Abrir el caso",
+    "again": {
+      "subject": "Nadie se ha asignado la emergencia {reference} de Escarla",
+      "title": "Una emergencia sigue esperando",
+      "body": "Nadie se ha asignado todavía el caso {reference}. Ábrelo ahora, asígnatelo y sigue los pasos que aparecen al principio de la página.\nSi no puedes, llama por teléfono a alguien del equipo que pueda. Este aviso se repite hasta que alguien se haga cargo.",
+      "action": "Abrir el caso"
+    }
   }
 }

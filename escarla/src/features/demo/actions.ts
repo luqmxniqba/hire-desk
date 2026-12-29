@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { withLocale } from "@/i18n/paths";
 import { publicAction, memberAction } from "@/server/action";
 import { recordActivity } from "@/server/account";
 import { auth } from "@/server/auth";
@@ -45,6 +46,6 @@ export const simulateOutcome = memberAction(
     );
     if (!own) throw new DomainError("not_found");
     await recordOutcome(input.id, outcomes[input.outcome]);
-    redirect(viewer.locale === "en" ? "/home" : `/${viewer.locale}/home`);
+    redirect(withLocale("/home", viewer.locale));
   },
 );

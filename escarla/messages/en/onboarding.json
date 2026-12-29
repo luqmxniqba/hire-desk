@@ -109,7 +109,7 @@
     "later": "I’ll do it later",
     "laterBody": "You can look around first. You’ll need it before you like or write to anyone.",
     "demo": "This opens a simulation, clearly marked. No document or photograph is collected.",
-    "unavailable": "Identity checks aren’t available yet. We’ll email you as soon as they are."
+    "unavailable": "Identity checks aren’t open yet. Please come back to this step later."
   },
   "photoNeeded": "You can skip this for now, but we’ll only introduce you to people once there’s a photograph."
 }

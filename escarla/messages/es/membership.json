@@ -13,6 +13,7 @@
   "billedMonthly": "Se cobra cada mes",
   "current": "Tu suscripción",
   "choose": "Elegir {plan}",
+  "notOnSale": "Aún no está a la venta",
   "start": "Empezar gratis",
   "plans": {
     "standard": {

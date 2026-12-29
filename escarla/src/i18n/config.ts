@@ -8,9 +8,16 @@ export const defaultLocale: Locale = "en";
 
 export const isLocale = (value: unknown): value is Locale => (locales as readonly unknown[]).includes(value);
 
-export const localeDetails: Record<Locale, { name: string; intl: string; openGraph: string }> = {
-  en: { name: "English", intl: "en-GB", openGraph: "en_GB" },
-  es: { name: "Español", intl: "es-ES", openGraph: "es_ES" },
+type LocaleDetails = {
+  name: string;
+  intl: string;
+  openGraph: string;
+  /** The hours at which people start saying good afternoon, and then good evening. */
+  greetings: { afternoon: number; evening: number };
+};
+export const localeDetails: Record<Locale, LocaleDetails> = {
+  en: { name: "English", intl: "en-GB", openGraph: "en_GB", greetings: { afternoon: 12, evening: 18 } },
+  es: { name: "Español", intl: "es-ES", openGraph: "es_ES", greetings: { afternoon: 13, evening: 21 } },
 };
 
 export const currencies = ["GBP", "EUR"] as const;

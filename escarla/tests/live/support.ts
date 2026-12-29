@@ -95,7 +95,9 @@ export async function settleIn(page: Page, { name }: Person, self: "Woman" | "Ma
   await step("privacy");
   await next(page);
   await step("standards");
-  for (const box of ["terms", "community", "privacy"]) await page.locator(`input[name=${box}]`).check({ force: true });
+  for (const box of ["terms", "community", "privacy"]) {
+    await page.locator("label").filter({ has: page.locator(`input[name=${box}]`) }).locator("[aria-hidden]").click();
+  }
   await page.getByRole("button", { name: "Agree and finish" }).click();
   await page.waitForURL(/\/welcome\/verify$/);
   await page.getByRole("button", { name: "Start the check" }).click();

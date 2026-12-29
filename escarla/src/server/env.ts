@@ -36,6 +36,7 @@ const schema = z.object({
   RESEND_API_KEY: optional,
   EMAIL_FROM: optional,
   EMAIL_API_URL: optional,
+  SAFETY_ALERT_EMAIL: optional,
 });
 
 export class ConfigurationError extends Error {
@@ -59,6 +60,15 @@ function parseEncryptionKeys(value: string): EncryptionKeys {
     keys.set(id, key);
   }
   return { current, keys };
+}
+
+/** One address or several. A typing mistake here would only show in an emergency, so it stops the start. */
+function parseAlertAddresses(value: string | undefined): string[] {
+  const addresses = (value ?? "").split(",").map((address) => address.trim()).filter(Boolean);
+  if (!addresses.every((address) => z.email().safeParse(address).success)) {
+    throw new ConfigurationError("SAFETY_ALERT_EMAIL must be an email address, or several separated by commas.");
+  }
+  return addresses;
 }
 
 /** A secret for this machine's demonstration only, kept beside the demonstration database. */
@@ -110,6 +120,7 @@ function load() {
       raw.RESEND_API_KEY && raw.EMAIL_FROM
         ? { apiKey: raw.RESEND_API_KEY, from: raw.EMAIL_FROM, url: raw.EMAIL_API_URL ?? "https://api.resend.com/emails" }
         : null,
+    safetyAlertEmails: parseAlertAddresses(raw.SAFETY_ALERT_EMAIL),
   };
 
   if (mode === "demo") {

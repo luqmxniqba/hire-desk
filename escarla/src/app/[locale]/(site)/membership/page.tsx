@@ -8,6 +8,7 @@ import { publicMetadata } from "@/lib/seo";
 import { plans, type Entitlements } from "@/lib/vocabulary";
 import { currentSession } from "@/server/auth";
 import { catalogue, yearlySaving } from "@/server/billing/catalogue";
+import { paymentProvider } from "@/server/billing/provider";
 import { isDemo } from "@/server/env";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -56,6 +57,7 @@ export default async function MembershipPage() {
             currencies={[...currencies]}
             saving={Object.fromEntries(currencies.map((c) => [c, Math.max(0, ...offers.map((offer) => yearlySaving(offer, c)))]))}
             signedIn={session !== null}
+            onSale={paymentProvider() !== null}
           />
           <p className="type-small mt-12 max-w-[52rem] border-t border-line pt-8 text-muted">{t("terms")}</p>
           {isDemo() ? <p className="type-small mt-3 text-ornament-text">{t("simulated")}</p> : null}

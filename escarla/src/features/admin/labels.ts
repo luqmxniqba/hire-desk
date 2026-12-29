@@ -161,6 +161,7 @@ export const auditActions: Record<string, string> = {
   "verification.declined": "Identity check declined",
 };
 export const jobs: Record<string, { name: string; about: string; every: string }> = {
+  emergencies: { name: "Emergencies", about: "Tells the team again about an emergency nobody has taken", every: "10 minutes" },
   email: { name: "Email", about: "Tries again to send anything that didn’t go first time", every: "10 minutes" },
   memberships: { name: "Memberships", about: "Renews, retries failed payments and ends what has run out", every: "Hour" },
   suspensions: { name: "Suspensions", about: "Ends suspensions whose time is up", every: "Hour" },

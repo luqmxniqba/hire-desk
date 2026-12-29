@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { publicMetadata } from "@/lib/seo";
 import { currentSession } from "@/server/auth";
 import { catalogue, yearlySaving } from "@/server/billing/catalogue";
+import { paymentProvider } from "@/server/billing/provider";
 import { isDemo } from "@/server/env";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -154,6 +155,7 @@ export default async function HomePage() {
               currencies={["GBP"]}
               saving={{ GBP: Math.max(0, ...offers.map((offer) => yearlySaving(offer, "GBP"))) }}
               signedIn={session !== null}
+              onSale={paymentProvider() !== null}
             />
           </div>
           <div className="mt-14 grid gap-x-8 gap-y-5 border-t border-line pt-8 lg:grid-cols-12">

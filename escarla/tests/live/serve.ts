@@ -103,8 +103,9 @@ async function main() {
       RESEND_API_KEY: emailKey,
       EMAIL_FROM: "Escarla <hello@example.test>",
       EMAIL_API_URL: `http://127.0.0.1:${postPort}/emails`,
-      VERIFICATION_PROVIDER: "simulated",
-      BILLING_PROVIDER: "simulated",
+      // "none" for both shows what members see before any provider is connected.
+      VERIFICATION_PROVIDER: process.env.VERIFICATION_PROVIDER ?? "simulated",
+      BILLING_PROVIDER: process.env.BILLING_PROVIDER ?? "simulated",
       ALLOW_SIMULATED_PROVIDERS: "true",
     },
   });

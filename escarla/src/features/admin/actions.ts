@@ -17,6 +17,7 @@ import { DomainError } from "@/server/errors";
 import { isJobName, runJob, type JobResult } from "@/server/jobs";
 import { emailNotice } from "@/server/notices";
 import { conversationTopic, publish, userTopic } from "@/server/realtime";
+import { alertTeam } from "@/server/safety/alert";
 import { openCase } from "@/server/safety/cases";
 import { staffMediaUrl } from "@/server/staff-media";
 import { caseFacts } from "./case-facts";
@@ -157,6 +158,7 @@ export const caseStep = staffAction(
       reopened: await call<string | null>(tx, sql`app.update_case(${input.case}::uuid, ${input.step}, ${input.note}, ${input.assignee ?? null}::uuid)`),
       reporters: input.step === "close" ? await tx.selectFrom("reports").select("reporter_id").distinct().where("case_id", "=", input.case).execute() : [],
     }));
+    if (input.step === "escalate") await asSystem((tx) => alertTeam(tx, input.case, "escalated", viewer.userId));
     if (reopened) await tell(reopened, "account_reopened", { path: "/home" });
     for (const { reporter_id: reporter } of reporters) if (reporter) publish({ topic: userTopic(reporter), event: "notification", payload: {} });
     return null;
@@ -224,7 +226,7 @@ export const caseFromSignal = staffAction(
     );
     if (!signal) throw new DomainError("not_found");
     const opened = await asSystem(async (tx) => {
-      const found = await openCase(tx, { subjectId: signal.user_id, category: categoryFor[signal.kind], details: input.note });
+      const found = await openCase(tx, { subjectId: signal.user_id, category: categoryFor[signal.kind], details: input.note, by: viewer.userId });
       await tx.updateTable("risk_signals").set({ status: "actioned", reviewed_at: new Date(), reviewed_by: viewer.userId }).where("id", "=", input.signal).execute();
       return found;
     });

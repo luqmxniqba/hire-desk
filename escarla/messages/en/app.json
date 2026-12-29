@@ -37,7 +37,8 @@
     "verifyTitle": "Confirm your identity to like and write",
     "verifyBody": "Everyone who can write to you has done the same. It takes about three minutes and we never see your document.",
     "verifyAction": "Start the check",
-    "verifyPending": "Your identity check is being reviewed by a person. That usually takes less than a day."
+    "verifyPending": "Your identity check is being reviewed by a person. That usually takes less than a day.",
+    "verifyUnavailable": "Identity checks aren’t open yet, so nobody can like or write for now. You’re welcome to look around."
   },
   "home": {
     "title": "Home",

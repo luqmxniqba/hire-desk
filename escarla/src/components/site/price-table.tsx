@@ -16,12 +16,14 @@ export type PublicOffer = {
 
 /** Three memberships side by side: what each adds, and exactly what each costs. */
 export function PriceTable({
-  offers, currencies, saving, signedIn, detailed = false,
+  offers, currencies, saving, signedIn, onSale, detailed = false,
 }: {
   offers: PublicOffer[];
   currencies: Currency[];
   saving: Partial<Record<Currency, number>>;
   signedIn: boolean;
+  /** Whether anybody can take a payment yet. */
+  onSale: boolean;
   /** The membership page lists every feature. The homepage shows the first few. */
   detailed?: boolean;
 }) {
@@ -115,13 +117,17 @@ export function PriceTable({
                 ))}
               </ul>
               <div className="mt-auto md:max-lg:row-start-5 md:max-lg:pt-10">
-                <ButtonLink
-                  href={offer.slug === "standard" || !signedIn ? "/join" : `/settings/membership/${offer.slug}`}
-                  variant={offer.slug === "premium" ? "primary" : "outline"}
-                  width="full"
-                >
-                  {offer.slug === "standard" ? t("start") : t("choose", { plan: planName(offer.slug) })}
-                </ButtonLink>
+                {onSale || offer.slug === "standard" ? (
+                  <ButtonLink
+                    href={offer.slug === "standard" || !signedIn ? "/join" : `/settings/membership/${offer.slug}`}
+                    variant={offer.slug === (onSale ? "premium" : "standard") ? "primary" : "outline"}
+                    width="full"
+                  >
+                    {offer.slug === "standard" ? t("start") : t("choose", { plan: planName(offer.slug) })}
+                  </ButtonLink>
+                ) : (
+                  <p className="border-t border-line pt-4 text-muted">{t("notOnSale")}</p>
+                )}
               </div>
             </section>
           );

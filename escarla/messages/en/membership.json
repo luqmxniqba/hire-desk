@@ -13,6 +13,7 @@
   "billedMonthly": "Billed every month",
   "current": "Your membership",
   "choose": "Choose {plan}",
+  "notOnSale": "Not on sale yet",
   "start": "Start free",
   "plans": {
     "standard": {

@@ -30,7 +30,11 @@ export default async function StaffTwoStepPage() {
   const on = !owesSecondStep(viewer);
   return (
     <ClosingPage
-      title={on ? "Two-step sign-in is on" : "Two-step sign-in comes first"}
+      title={
+        <>
+          Two-step <span className="whitespace-nowrap">sign-in</span> {on ? "is on" : "comes first"}
+        </>
+      }
       actions={
         <>
           <NextIntlClientProvider locale="en" messages={await clientMessages("common", "settings")}>
