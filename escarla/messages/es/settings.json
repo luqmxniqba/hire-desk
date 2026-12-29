@@ -178,6 +178,10 @@
     "language": "Idioma",
     "currency": "Moneda de los precios",
     "currencyDetail": "Se aplica a las suscripciones nuevas. La que ya tengas mantiene su moneda.",
+    "currencies": {
+      "GBP": "Libras (£)",
+      "EUR": "Euros (€)"
+    },
     "email": {
       "title": "Correo electrónico",
       "current": "Inicias sesión con {email}.",

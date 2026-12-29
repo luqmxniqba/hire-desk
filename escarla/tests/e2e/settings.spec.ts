@@ -17,6 +17,27 @@ function code(secret: string, ahead = 0): string {
 
 const saved = (page: Page, text: string | RegExp) => expect(page.getByRole("status").filter({ hasText: text }).first()).toBeVisible();
 
+/** The rest of setting up two-step sign-in, from the dialog that is showing the key to scan. */
+async function finishSetUp(page: Page) {
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Scan this with an authenticator app" })).toBeVisible();
+  const secret = (await dialog.locator("p.font-mono").textContent())!.replace(/\s/g, "");
+  await dialog.getByLabel("Code from the app").fill(code(secret));
+  await dialog.getByRole("button", { name: "Turn on" }).click();
+  await expect(dialog.getByRole("heading", { name: "Your recovery codes" })).toBeVisible();
+  const recovery = await dialog.getByRole("listitem").allTextContents();
+  await dialog.getByRole("button", { name: "I’ve saved them" }).click();
+  return { secret, recovery };
+}
+/** As far as the second step, with the password only. */
+async function halfway(page: Page, key: string) {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address").fill(addressOf(key));
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/sign-in\/two-step/);
+}
+
 test("two-step sign-in, its recovery codes, and a new password", async ({ cast }, info) => {
   test.setTimeout(120_000);
   const key = info.project.name === "phone" ? "kenji" : "zara";
@@ -30,23 +51,13 @@ test("two-step sign-in, its recovery codes, and a new password", async ({ cast }
   await expect(dialog.getByRole("alert")).toBeVisible();
   await dialog.getByLabel("Enter your password to begin").fill(password);
   await dialog.getByRole("button", { name: "Set up two-step sign-in" }).click();
-  await expect(dialog.getByRole("heading", { name: "Scan this with an authenticator app" })).toBeVisible();
-  const secret = (await dialog.locator("p.font-mono").textContent())!.replace(/\s/g, "");
-  await dialog.getByLabel("Code from the app").fill(code(secret));
-  await dialog.getByRole("button", { name: "Turn on" }).click();
-  await expect(dialog.getByRole("heading", { name: "Your recovery codes" })).toBeVisible();
-  const recovery = await dialog.getByRole("listitem").allTextContents();
+  const { secret, recovery } = await finishSetUp(page);
   expect(new Set(recovery).size).toBeGreaterThanOrEqual(8);
-  await dialog.getByRole("button", { name: "I’ve saved them" }).click();
   await expect(page.getByRole("button", { name: "Get new codes" })).toBeVisible();
 
   // The password alone is not enough any more, and a code works once.
   const third = await cast.visitor();
-  await third.goto("/sign-in");
-  await third.getByLabel("Email address").fill(addressOf(key));
-  await third.getByLabel("Password", { exact: true }).fill(password);
-  await third.getByRole("button", { name: "Sign in" }).click();
-  await third.waitForURL(/\/sign-in\/two-step/);
+  await halfway(third, key);
   await third.goto("/messages");
   await expect(third).toHaveURL(/\/sign-in/);
   if (!third.url().includes("two-step")) await third.goto("/sign-in/two-step");
@@ -57,11 +68,7 @@ test("two-step sign-in, its recovery codes, and a new password", async ({ cast }
 
   // Without the app, a recovery code gets them in and switches two-step sign-in off.
   const fourth = await cast.visitor();
-  await fourth.goto("/sign-in");
-  await fourth.getByLabel("Email address").fill(addressOf(key));
-  await fourth.getByLabel("Password", { exact: true }).fill(password);
-  await fourth.getByRole("button", { name: "Sign in" }).click();
-  await fourth.waitForURL(/\/sign-in\/two-step/);
+  await halfway(fourth, key);
   await fourth.getByRole("button", { name: "I can’t use my app" }).click();
   await fourth.getByLabel("Recovery code").fill(recovery[0]!);
   await fourth.getByRole("button", { name: "Continue" }).click();
@@ -167,4 +174,92 @@ test("a choice about privacy is kept, and so are a language and an address", asy
     await page.getByRole("button", { name: "Change address" }).click();
     await expect(page.getByText(`You sign in with ${address}.`)).toBeVisible();
   }
+});
+
+test.describe("only once", () => {
+  test.skip(({ isMobile, viewport }) => isMobile || (viewport?.width ?? 0) < 1000, "the size of the screen makes no difference");
+
+  test("recovery codes are replaced, two-step sign-in is switched off, and everybody else is signed out", async ({ cast }) => {
+    test.setTimeout(90_000);
+    const page = await cast.enter("mateo", "/settings/security");
+    const elsewhere = await cast.enter("mateo", "/home");
+    const dialog = page.getByRole("dialog");
+    await page.getByRole("button", { name: "Set up two-step sign-in" }).click();
+    await dialog.getByLabel("Enter your password to begin").fill(password);
+    await dialog.getByRole("button", { name: "Set up two-step sign-in" }).click();
+    const { recovery: old } = await finishSetUp(page);
+
+    // New codes put the old ones out of use.
+    await page.getByRole("button", { name: "Get new codes" }).click();
+    await dialog.getByLabel("Enter your password to begin").fill("not the password");
+    await dialog.getByRole("button", { name: "Get new codes" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await dialog.getByLabel("Enter your password to begin").fill(password);
+    await dialog.getByRole("button", { name: "Get new codes" }).click();
+    await expect(dialog.getByRole("heading", { name: "Your recovery codes" })).toBeVisible();
+    const fresh = await dialog.getByRole("listitem").allTextContents();
+    expect(fresh).toHaveLength(old.length);
+    expect(fresh.filter((entry) => old.includes(entry))).toEqual([]);
+    await dialog.getByRole("button", { name: "I’ve saved them" }).click();
+    await expect(page.getByText(`${fresh.length} recovery codes left`)).toBeVisible();
+    const other = await cast.visitor();
+    await halfway(other, "mateo");
+    await other.getByRole("button", { name: "I can’t use my app" }).click();
+    await other.getByLabel("Recovery code").fill(old[0]!);
+    await other.getByRole("button", { name: "Continue" }).click();
+    await expect(other.getByRole("alert").filter({ hasText: /\w/ }).first()).toBeVisible();
+    await expect(other).toHaveURL(/two-step/);
+
+    // Switching it off takes the password again. After that the password alone is enough.
+    await page.getByRole("button", { name: "Turn off" }).click();
+    await dialog.getByRole("button", { name: "Turn off" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await dialog.getByLabel("Your password").fill(password);
+    await dialog.getByRole("button", { name: "Turn off" }).click();
+    await saved(page, "Two-step sign-in is off.");
+    const another = await cast.visitor();
+    await signIn(another, addressOf("mateo"), password);
+
+    await page.reload();
+    await page.getByRole("button", { name: "Sign out everywhere else" }).click();
+    await saved(page, "Every other device has been signed out.");
+    for (const device of [elsewhere, other, another]) {
+      await device.goto("/messages");
+      await expect(device).toHaveURL(/\/sign-in/);
+    }
+    await page.goto("/messages");
+    await expect(page).toHaveURL(/\/messages$/);
+  });
+
+  test("prices in another currency, fewer emails, and consent taken back", async ({ cast }) => {
+    const page = await cast.enter("victor", "/settings/account");
+    await answered(page, () => page.getByText("Euros", { exact: false }).first().click());
+    await page.goto("/settings/membership");
+    await expect(page.getByText("€45.99", { exact: false }).first()).toBeVisible();
+    await page.goto("/settings/account");
+    await answered(page, () => page.getByText("Pounds", { exact: false }).first().click());
+    await page.goto("/settings/membership");
+    await expect(page.getByText("£39.99", { exact: false }).first()).toBeVisible();
+
+    await page.goto("/settings/notifications");
+    const likes = page.getByRole("switch", { name: "When somebody likes me" });
+    const was = await likes.isChecked();
+    await answered(page, () => likes.click({ force: true }));
+    await page.reload();
+    expect(await likes.isChecked()).toBe(!was);
+    await answered(page, () => likes.click({ force: true }));
+
+    // Escarla cannot introduce anybody without this consent, so taking it back closes the account.
+    await page.goto("/settings/privacy");
+    await page.getByRole("button", { name: "Withdraw and close my account" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Enter your password to confirm").fill(password);
+    await dialog.getByRole("button", { name: "Delete my account" }).click();
+    await expect(page.getByRole("heading", { name: /^Your account will be deleted on / })).toBeVisible();
+    await expect(page.getByText("Keeping your account means agreeing again", { exact: false })).toBeVisible();
+    await page.getByRole("button", { name: "Keep my account" }).click();
+    await page.waitForURL(/\/home$/);
+    await page.goto("/settings/data");
+    await expect(page.getByRole("listitem").filter({ hasText: "Use of sensitive information for introductions" })).toContainText("Agreed");
+  });
 });

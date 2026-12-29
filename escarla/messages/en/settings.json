@@ -178,6 +178,10 @@
     "language": "Language",
     "currency": "Currency for prices",
     "currencyDetail": "Applies to new memberships. One you already have keeps its currency.",
+    "currencies": {
+      "GBP": "Pounds (£)",
+      "EUR": "Euros (€)"
+    },
     "email": {
       "title": "Email address",
       "current": "You sign in with {email}.",

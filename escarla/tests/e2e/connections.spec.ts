@@ -92,6 +92,16 @@ test("two people like each other, talk, share a picture, and one of them blocks 
   await say(b, first.name, "My cousin has the same keyring. Small world.");
   await expect(words(a, "Small world.")).toBeVisible();
   await expect(words(a, "lend me")).toHaveCount(0);
+  if (info.project.name === "desktop") {
+    // The checks are cautious. When a person finds there was nothing in it, the message arrives after all.
+    const staff = await cast.enter("staff-moderator", "/admin/messages");
+    await staff.getByRole("listitem").filter({ hasText: `From ${second.name}` }).getByRole("button", { name: "Deliver it" }).click();
+    const release = staff.getByRole("dialog", { name: "Deliver this message" });
+    await release.getByLabel("Reason").fill("They have met, and it is a joke between them.");
+    await release.getByRole("button", { name: "Deliver it" }).click();
+    await expect(release).toBeHidden();
+    await expect(words(a, "Could you lend me £500")).toBeVisible();
+  }
 
   // A picture arrives covered. One that opens once is gone after that.
   const file = await picture(b);
@@ -180,4 +190,21 @@ test("people can be met one at a time, and narrowed down", async ({ cast }, info
   await panel.getByRole("button", { name: "Show people" }).click();
   await expect(page).toHaveURL(/recent|new|joined/);
   await expect(page.getByRole("button", { name: /filter/i })).toBeVisible();
+});
+
+test("an idea for somewhere to meet fills the box, and nothing more", async ({ cast }) => {
+  const page = await cast.enter("james", "/places");
+  await expect(page.getByRole("navigation", { name: "For you and" }).getByRole("link", { name: "Clara" })).toHaveAttribute("aria-current", "true");
+  const title = await page.getByRole("main").getByRole("heading", { level: 2 }).first().textContent();
+  await page.getByRole("link", { name: "Mention it to Clara" }).first().click();
+  await page.waitForURL(/\/messages\/[0-9a-f-]{36}/);
+  await expect(box(page, "Clara")).toHaveValue(new RegExp(title!.slice(1)));
+  await expect(page.getByRole("log").getByText(title!.slice(1), { exact: false })).toHaveCount(0);
+
+  // Without a provider connected, translation says so instead of pretending.
+  const before = await box(page, "Clara").inputValue();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Translate my message" }).click();
+  await expect(page.getByText("this version isn’t connected to one", { exact: false })).toBeVisible();
+  await expect(box(page, "Clara")).toHaveValue(before);
 });

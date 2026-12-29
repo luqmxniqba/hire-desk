@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { addressOf, answered, expect, test } from "./support";
+import { addressOf, answered, expect, password, signIn, test } from "./support";
 
 /** Opens a dialog from its button, fills it in, and waits for it to close. */
 async function decide(page: Page, within: ReturnType<Page["locator"]>, button: string, fill: (dialog: ReturnType<Page["getByRole"]>) => Promise<void>, confirm: string) {
@@ -243,5 +243,106 @@ test.describe("only once", () => {
     await expect(line(staff, why)).toContainText("Nadia Rahman");
     await staff.getByRole("button", { name: "Check the log is intact" }).click();
     await expect(staff.getByText("The log is intact")).toBeVisible();
+  });
+
+  test("a warning, a limit and a closed account each do what they say, and can be lifted", async ({ cast }) => {
+    test.setTimeout(120_000);
+    const staff = await cast.enter("staff-safety", "/admin/members");
+    await staff.getByLabel("Name or email address").fill(addressOf("beatrix"));
+    await staff.getByRole("button", { name: "Find" }).click();
+    await staff.waitForURL(/\/admin\/members\/[0-9a-f-]{36}$/);
+    const member = await cast.enter("beatrix", "/home");
+    const act = async (kind: string, message: string) => {
+      await staff.getByRole("button", { name: "Act on the account" }).click();
+      const dialog = staff.getByRole("dialog", { name: "A decision about Beatrix" });
+      await dialog.getByLabel("What should happen").selectOption({ label: kind });
+      await dialog.getByLabel("What for").selectOption({ label: "Harassment or threats" });
+      await dialog.getByLabel("What Beatrix will read").fill(message);
+      await dialog.getByLabel("Your reasons").fill("Repeated after being asked to stop.");
+      await dialog.getByRole("button", { name: kind }).click();
+      await expect(dialog).toBeHidden();
+    };
+    const lift = async () => {
+      await staff.reload();
+      await decide(staff, staff.locator("main"), "Lift the decision", (dialog) => dialog.getByLabel("Reason").fill("They have understood, and apologised."), "Lift it");
+    };
+
+    // A warning changes nothing except what is on their record.
+    await act("Give a warning", "Please take no for an answer the first time.");
+    await member.goto("/notifications");
+    await member.getByText("A message from the safety team").first().click();
+    await expect(member.getByRole("heading", { name: "A warning" })).toBeVisible();
+    await expect(member.getByText("Please take no for an answer the first time.")).toBeVisible();
+    await member.goto("/discover");
+    await expect(member.getByText("Your account is limited for now")).toHaveCount(0);
+
+    // A limit lets them read, and nothing else. An appeal can also leave a decision standing.
+    await act("Limit the account", "You wrote again after a second warning.");
+    await member.goto("/discover");
+    await expect(member.getByRole("heading", { name: "Introductions are paused" })).toBeVisible();
+    await expect(member.getByRole("article")).toHaveCount(0);
+    await member.getByRole("link", { name: "See the details" }).click();
+    await expect(member.getByRole("heading", { level: 1, name: "Your account is limited for now" })).toBeVisible();
+    await expect(member.getByText("The reason is below", { exact: false })).toBeVisible();
+    await member.getByText("Ask for a second look").first().click();
+    await member.getByLabel("What should we know?").first().fill("I didn’t think they minded.");
+    await member.getByRole("button", { name: "Send appeal" }).first().click();
+    await expect(member.getByText("Your appeal is with a reviewer.", { exact: false })).toBeVisible();
+    const owner = await cast.enter("staff-owner", "/admin/appeals");
+    await owner.getByRole("listitem").filter({ hasText: "Beatrix says" }).getByRole("button", { name: "Decide" }).click();
+    const appeal = owner.getByRole("dialog", { name: "Decide this appeal" });
+    await appeal.getByLabel("The first decision").selectOption({ label: "Stands" });
+    await appeal.getByLabel("Why").fill("They had told you twice, in writing.");
+    await appeal.getByRole("button", { name: "Send the decision" }).click();
+    await expect(appeal).toBeHidden();
+    await expect(line(owner, "They had told you twice, in writing.")).toContainText("Decision stands");
+    await member.reload();
+    await expect(member.getByText(/Your appeal was reviewed on .* and the decision stands\. They had told you twice/)).toBeVisible();
+    await lift();
+    await member.goto("/discover");
+    await expect(member.getByRole("heading", { name: "Introductions are paused" })).toHaveCount(0);
+
+    // Closing an account signs them out everywhere. Signing in again leads to the reasons, and nowhere else.
+    await act("Close the account", "You opened a second conversation to carry on.");
+    await member.goto("/messages");
+    await expect(member).toHaveURL(/\/sign-in/);
+    await signIn(member, addressOf("beatrix"), password, "/messages");
+    await expect(member).toHaveURL(/\/account\/status$/);
+    await expect(member.getByRole("heading", { name: "Your account has been closed" })).toBeVisible();
+    await expect(member.getByText("You opened a second conversation to carry on.")).toBeVisible();
+    await lift();
+    await member.goto("/messages");
+    await expect(member).toHaveURL(/\/messages$/);
+    await staff.reload();
+    for (const kind of ["Warning", "Account limited", "Account closed", "Account reinstated"]) await expect(staff.getByText(kind, { exact: true }).first()).toBeVisible();
+  });
+
+  test("an account held after an emergency report opens again when the case is closed", async ({ cast }) => {
+    const member = await cast.enter("jordan", "/account/status");
+    await expect(member.getByText("hasn’t made a decision yet", { exact: false })).toBeVisible();
+    const staff = await cast.enter("staff-safety", "/admin/cases");
+    await staff.getByRole("link", { name: /Possibly under 18 Jordan/ }).click();
+    await decide(staff, staff.locator("main"), "Add a note", (dialog) => dialog.getByLabel("Note").fill("The specialist has read the document twice."), "Add the note");
+    await expect(staff.getByText("The specialist has read the document twice.")).toBeVisible();
+
+    // Their photographs open for a reason, and close again.
+    const address = staff.url();
+    await staff.getByRole("link", { name: "Jordan" }).first().click();
+    await staff.waitForURL(/\/admin\/members\//);
+    await expect(staff.getByRole("img", { name: "Covered photograph" }).first()).toBeVisible();
+    await decide(staff, staff.locator("main"), "Look at the photographs", (dialog) => dialog.getByLabel("Why do you need to see it?").fill("Comparing their age with the report"), "Open them");
+    await expect(staff.getByRole("img", { name: "Covered photograph" })).toHaveCount(0);
+
+    await staff.goto(address);
+    const close = () => decide(staff, staff.locator("main"), "Close", (dialog) => dialog.getByLabel("What was found and decided").fill("Eighteen, confirmed by the document and the live picture."), "Close the case");
+    await close();
+    await member.goto("/notifications");
+    await member.getByText("Your account is no longer limited").click();
+    await member.waitForURL(/\/home$/);
+    await expect(member.getByText("Your account is limited for now")).toHaveCount(0);
+
+    await decide(staff, staff.locator("main"), "Reopen", (dialog) => dialog.getByLabel("Reason").fill("Another report has arrived."), "Reopen it");
+    await expect(staff.getByText("Reopened", { exact: true }).first()).toBeVisible();
+    await close();
   });
 });

@@ -45,7 +45,7 @@ export function LanguageAndCurrency({ locale, currency }: { locale: Locale; curr
         <div className="flex flex-wrap gap-2.5" role="radiogroup" aria-label={t("account.currency")}>
           {currencies.map((option) => (
             <ChoiceChip key={option} type="radio" name="currency" defaultChecked={option === currency} onChange={() => money.run({ currency: option })}>
-              {option}
+              {t(`account.currencies.${option}`)}
             </ChoiceChip>
           ))}
         </div>
