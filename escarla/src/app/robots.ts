@@ -5,7 +5,8 @@ import { env, isDemo } from "@/server/env";
 const privateAreas = [
   "home",
   "discover",
-  "members",
+  // With its slash, because these rules match beginnings and /membership is public.
+  "members/",
   "connections",
   "messages",
   "notifications",

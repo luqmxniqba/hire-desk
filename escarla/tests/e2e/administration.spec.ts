@@ -101,10 +101,10 @@ test.describe("only once", () => {
 
   test("an alert is dismissed or becomes a case, and a case has a history", async ({ cast }) => {
     const staff = await cast.enter("staff-safety", "/admin/alerts");
-    const quiet = row(staff, "Pressure to move elsewhere");
+    const quiet = row(staff, /Pressure to move elsewhere[\s\S]*Mateo/);
     await decide(staff, quiet, "Dismiss", (dialog) => dialog.getByLabel("Reason").fill("They swapped numbers after a month of talking."), "Dismiss it");
     await expect(quiet).toHaveCount(0);
-    await decide(staff, row(staff, "Unusually fast activity"), "Open a case", (dialog) => dialog.getByLabel("What needs looking at").fill("Twenty likes in four minutes, from a new account."), "Open it");
+    await decide(staff, row(staff, /Unusually fast activity[\s\S]*Marcus/), "Open a case", (dialog) => dialog.getByLabel("What needs looking at").fill("Twenty likes in four minutes, from a new account."), "Open it");
     await staff.goto("/admin/cases");
     await staff.getByRole("link", { name: /Scam or fraud Marcus/ }).click();
     await decide(staff, staff.locator("main"), "Escalate", (dialog) => dialog.getByLabel("What has changed").fill("The photograph belongs to another member."), "Escalate");

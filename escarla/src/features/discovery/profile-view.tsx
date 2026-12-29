@@ -165,15 +165,19 @@ export function ProfileView({ profile, report }: { profile: Profile; report: boo
           </div>
 
           <div className="mt-16 grid gap-12 border-t border-line pt-10 lg:mt-28 lg:grid-cols-12 lg:gap-14 lg:pt-14">
-            <dl className="grid content-start lg:col-span-7">
-              {facts.map(([label, value]) => (
-                <div key={label} className="grid gap-x-8 gap-y-1 border-b border-line py-4 first:pt-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                  <dt className="text-muted">{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-              <p className="type-small pt-4 text-muted">{t("joined", { date: format.dateTime(profile.joinedAt, "month") })}</p>
-            </dl>
+            <div className="lg:col-span-7">
+              {facts.length > 0 ? (
+                <dl>
+                  {facts.map(([label, value]) => (
+                    <div key={label} className="grid gap-x-8 gap-y-1 border-b border-line py-4 first:pt-0 sm:grid-cols-[10rem_minmax(0,1fr)]">
+                      <dt className="text-muted">{label}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              <p className={cn("type-small text-muted", facts.length > 0 && "pt-4")}>{t("joined", { date: format.dateTime(profile.joinedAt, "month") })}</p>
+            </div>
             <div className="grid content-start gap-10 lg:col-span-4 lg:col-start-9">
               {profile.verified ? (
                 <section>
