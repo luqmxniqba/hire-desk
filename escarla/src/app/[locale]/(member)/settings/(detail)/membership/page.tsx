@@ -49,7 +49,6 @@ export default async function MembershipPage() {
       requests: await tx
         .selectFrom("refund_requests")
         .select(["payment_id", "status", "due_at", "decided_at", "decision_note"])
-        .where("status", "in", ["submitted", "approved", "declined"])
         .orderBy("created_at")
         .execute(),
     };
@@ -164,9 +163,9 @@ export default async function MembershipPage() {
                     </p>
                     {open ? (
                       <p className="type-small mt-1.5 text-ink-soft">{t("payments.asked", { date: date(request.due_at) })}</p>
-                    ) : request?.status === "declined" && request.decided_at ? (
+                    ) : request?.decided_at && request.decision_note ? (
                       <p className="type-small mt-1.5 max-w-prose text-ink-soft">
-                        {t("payments.declined", { date: date(request.decided_at), note: request.decision_note ?? "" })}
+                        {t(request.status === "declined" ? "payments.declined" : "payments.given", { date: date(request.decided_at), note: request.decision_note })}
                       </p>
                     ) : null}
                   </div>

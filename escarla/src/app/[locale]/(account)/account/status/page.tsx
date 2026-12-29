@@ -99,7 +99,7 @@ export default async function StatusPage() {
                   {t("appeal.upheld", { date: date(answer.decided_at ?? decision.created_at) })} {answer.decision_note}
                 </p>
               ) : answer?.status === "overturned" ? (
-                <Notice tone="positive" className="mt-5">{t("appeal.overturned")}</Notice>
+                <Notice tone="positive" className="mt-5" title={t("appeal.overturned")}>{answer.decision_note}</Notice>
               ) : decision.revoked_at ? (
                 <p className="mt-5 text-ink-soft">{t("reversed", { date: date(decision.revoked_at) })}</p>
               ) : (

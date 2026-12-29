@@ -39,7 +39,8 @@
     },
     "ask": "Pedir un reembolso",
     "asked": "Reembolso solicitado. Responderemos antes del {date}.",
-    "declined": "Reembolso rechazado el {date}. {note}"
+    "declined": "Reembolso rechazado el {date}. {note}",
+    "given": "Reembolsado el {date}. {note}"
   },
   "refund": {
     "title": "Pedir un reembolso",

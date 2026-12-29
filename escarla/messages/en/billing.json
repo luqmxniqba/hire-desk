@@ -39,7 +39,8 @@
     },
     "ask": "Ask for a refund",
     "asked": "Refund requested. We’ll reply by {date}.",
-    "declined": "Refund declined on {date}. {note}"
+    "declined": "Refund declined on {date}. {note}",
+    "given": "Refunded on {date}. {note}"
   },
   "refund": {
     "title": "Ask for a refund",

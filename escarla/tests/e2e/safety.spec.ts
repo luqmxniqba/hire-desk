@@ -95,6 +95,7 @@ test("a report is read by a person, who decides, and a different person hears th
   await expect(about).toHaveURL(/\/home$/);
   await about.goto("/account/status");
   await expect(about.getByText("Your appeal was successful and the decision has been reversed.")).toBeVisible();
+  await expect(about.getByText("The messages fit what you told us, so we’ve ended the suspension.")).toBeVisible();
 
   // All of it is on the record, and the record has not been altered.
   await owner.goto("/admin/audit");
