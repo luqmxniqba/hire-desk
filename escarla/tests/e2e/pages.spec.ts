@@ -117,3 +117,45 @@ test.describe("nothing is out of place", () => {
     expect(all).toEqual({});
   });
 });
+
+/** Goes through a page with the Tab key and names whatever had focus while something else covered it, or it was off the screen. */
+async function hiddenStops(page: Page, path: string): Promise<{ stops: number; hidden: string[] }> {
+  await page.goto(path);
+  const hidden: string[] = [];
+  let stops = 0;
+  for (; stops < 200; stops += 1) {
+    await page.keyboard.press("Tab");
+    const at = await page.evaluate(async () => {
+      // The link to the content appears when it gets focus, and goes again when it loses it.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await Promise.all(document.getAnimations().filter((one) => one instanceof CSSTransition).map((one) => one.finished.catch(() => undefined)));
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      // Ticks and switches are drawn by their label. The real control is there, but too small to see.
+      const own = element.getBoundingClientRect();
+      const label = element.closest("label");
+      const box = own.width < 3 || own.height < 3 || getComputedStyle(element).opacity === "0" ? (label ?? element).getBoundingClientRect() : own;
+      const x = Math.min(innerWidth - 2, Math.max(1, box.x + box.width / 2));
+      const top = document.elementFromPoint(x, box.y + box.height / 2);
+      const seen = top !== null && (element.contains(top) || top.contains(element) || Boolean(label?.contains(top)));
+      return { seen, name: `${element.tagName.toLowerCase()} ${(element.getAttribute("aria-label") ?? element.textContent ?? "").trim().slice(0, 40)}` };
+    });
+    if (!at) break;
+    if (!at.seen) hidden.push(at.name);
+  }
+  return { stops, hidden };
+}
+
+test("whatever the keyboard reaches is never hidden behind a bar", async ({ cast }) => {
+  test.setTimeout(90_000);
+  const visitor = await cast.visitor();
+  const member = await cast.enter("james");
+  const [outside, inside] = await Promise.all([
+    (async () => [await hiddenStops(visitor, "/"), await hiddenStops(visitor, "/join")])(),
+    (async () => [await hiddenStops(member, "/home"), await hiddenStops(member, "/discover"), await hiddenStops(member, "/settings/account")])(),
+  ]);
+  for (const { stops, hidden } of [...outside, ...inside]) {
+    expect(hidden).toEqual([]);
+    expect(stops).toBeGreaterThan(5);
+  }
+});

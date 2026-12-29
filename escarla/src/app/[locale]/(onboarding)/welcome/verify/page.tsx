@@ -18,6 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function VerifyPage() {
   const viewer = await requireViewer();
   if (viewer.verified) return redirect({ href: "/home", locale: await getLocale() });
+  if (viewer.status === "restricted") return redirect({ href: "/account/status", locale: await getLocale() });
   const t = await getTranslations("onboarding.verify");
   const s = await getTranslations("app.status");
   const waiting = (await verificationState(viewer)) === "needs_review";
@@ -33,7 +34,7 @@ export default async function VerifyPage() {
           <ol className="mt-10 border-t border-line">
             {(["document", "face", "result"] as const).map((name, index) => (
               <li key={name} className="flex gap-6 border-b border-line py-4">
-                <span aria-hidden className="figures-tabular w-4 font-display text-[1.25rem] leading-snug text-ornament-text">
+                <span aria-hidden className="figures-tabular w-4 shrink-0 font-display text-[1.25rem] leading-snug text-ornament-text">
                   {index + 1}
                 </span>
                 {t(`steps.${name}`)}

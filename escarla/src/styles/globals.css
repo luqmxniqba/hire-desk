@@ -95,7 +95,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-top: 6rem;
+    /* Room for the bars that stay put, so that whatever has focus is never underneath one. */
+    scroll-padding-block: 6rem calc(6rem + env(safe-area-inset-bottom));
     background: var(--canvas);
   }
 

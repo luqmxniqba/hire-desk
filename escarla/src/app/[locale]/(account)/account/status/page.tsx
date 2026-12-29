@@ -30,6 +30,8 @@ export default async function StatusPage() {
   const b = await getTranslations("billing.cancel");
   const format = regionalFormat(locale);
   const date = (at: Date | string) => format.dateTime(new Date(at), "day");
+  // In a headline a date stays on one line.
+  const whole = (at: Date | string) => date(at).replaceAll(" ", "\u00a0");
 
   const { decisions, appeals, membership, refund, withdrawn } = await asMember(viewer.userId, async (tx) => {
     const current = await readMembership(tx, viewer.userId);
@@ -58,7 +60,7 @@ export default async function StatusPage() {
     body = t("paused.body");
     action = <ResumeButton />;
   } else if (viewer.status === "suspended") {
-    title = viewer.suspendedUntil ? t("suspended.title", { date: date(viewer.suspendedUntil) }) : t("suspended.titleOpen");
+    title = viewer.suspendedUntil ? t("suspended.title", { date: whole(viewer.suspendedUntil) }) : t("suspended.titleOpen");
     body = t("suspended.body");
     action = null;
   } else if (viewer.status === "banned") {
@@ -69,7 +71,7 @@ export default async function StatusPage() {
     title = t("limited.title");
     body = decisions.some((decision) => decision.kind === "restriction" && !decision.revoked_at) ? t("limited.decided") : t("limited.held");
   } else if (viewer.status === "deletion_scheduled") {
-    title = t("deletion.title", { date: date(viewer.deletionDueAt ?? new Date()) });
+    title = t("deletion.title", { date: whole(viewer.deletionDueAt ?? new Date()) });
     body = withdrawn ? `${t("deletion.body")} ${t("consent")}` : t("deletion.body");
     action = <KeepAccountButton />;
   }

@@ -44,6 +44,8 @@ export const verificationProvider = (): VerificationProvider | null => providers
 
 export async function beginVerification(viewer: Viewer): Promise<{ url: string }> {
   if (viewer.verified) throw new DomainError("already_verified");
+  // Nobody whose age is in question gets to keep trying documents until one passes.
+  if (viewer.status === "restricted") throw new DomainError("account_restricted");
   const provider = verificationProvider();
   if (!provider) throw new DomainError("provider_unavailable");
   const reference = randomToken();
@@ -116,7 +118,8 @@ export async function recordOutcome(verificationId: string, outcome: Verificatio
       .where("id", "=", verificationId)
       .execute();
 
-    if (!outcome.over18) await stopPossibleMinor(tx, check.user_id);
+    // The page they come back to says that the account is limited. "Try again" would be the wrong thing to write.
+    if (!outcome.over18) return stopPossibleMinor(tx, check.user_id);
     if (status === "needs_review") return;
     await announceOutcome(tx, check.user_id, status === "verified");
   });

@@ -110,7 +110,7 @@ export function Conversation({ thread: data, verified, restricted, translates, n
     <section aria-label={t("thread.label", { name })} className="flex min-h-0 flex-1 flex-col">
       <Header {...{ data, typing }} />
       <div className="relative flex min-h-0 flex-1 flex-col">
-        <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 lg:px-8">
+        <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 scroll-pb-20 overflow-y-auto overscroll-contain px-4 lg:px-8">
           <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-end pt-8 pb-5">
             {older ? (
               <Button variant="quiet" size="sm" pending={thread.loading} onClick={loadOlder} className="mx-auto mb-6">

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Simulated identity check" };
 
 const outcomes = [
   ["verified", "Everything matches", "Over 18, and the live photograph matches the document"],
-  ["unclear", "The picture is unclear", "A person at Escarla reviews it. See it waiting in Administration, Verifications"],
+  ["unclear", "The picture is unclear", "A person at Escarla reviews it. See it waiting in Administration, Identity checks"],
   ["expired", "The faces don’t match", "Also goes to a person, because a machine shouldn’t have the last word"],
   ["underage", "The document shows someone under 18", "The account is limited at once and an emergency case opens"],
 ] as const;
