@@ -1,9 +1,10 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { env } from "@/server/env";
-import { supabaseCookieName } from "./cookie-names";
+import { supabaseCookieName, withinSession } from "./cookie-names";
+import { visitorHeaders } from "./visitor";
 
 function settings() {
   const { supabase } = env();
@@ -11,11 +12,18 @@ function settings() {
   return supabase;
 }
 
-/** Tied to the visitor's cookies. The tokens are HttpOnly: page scripts can never read them. */
+const alone = { persistSession: false, autoRefreshToken: false };
+
+/**
+ * Acts as whoever the visitor's cookies say they are. The tokens are HttpOnly: page scripts can
+ * never read them. The secret key only vouches for the address passed along with each request; what
+ * a request may do still depends on the visitor's own token.
+ */
 export async function supabaseForRequest() {
-  const { url, publishableKey } = settings();
+  const { url, secretKey } = settings();
   const jar = await cookies();
-  return createServerClient(url, publishableKey, {
+  return createServerClient(url, secretKey, {
+    global: { headers: visitorHeaders(await headers()) },
     cookieOptions: {
       name: supabaseCookieName,
       httpOnly: true,
@@ -27,7 +35,7 @@ export async function supabaseForRequest() {
       getAll: () => jar.getAll(),
       setAll(values) {
         try {
-          for (const { name, value, options } of values) jar.set(name, value, options);
+          for (const { name, value, options } of values) jar.set(name, value, withinSession(options));
         } catch {
           // Server Components cannot write cookies. src/proxy.ts refreshes tokens before rendering.
         }
@@ -36,14 +44,14 @@ export async function supabaseForRequest() {
   });
 }
 
-/** Full access. Only for storage and for removing a second factor after a recovery code. */
+/** Full access. Only for storage, and for what the sign-in service lets nobody but its owner do. */
 export function supabaseAdmin() {
   const { url, secretKey } = settings();
-  return createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(url, secretKey, { auth: alone });
 }
 
 /** Checks a password without touching the visitor's own session. */
-export function supabaseThrowaway() {
-  const { url, publishableKey } = settings();
-  return createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+export async function supabaseThrowaway() {
+  const { url, secretKey } = settings();
+  return createClient(url, secretKey, { auth: alone, global: { headers: visitorHeaders(await headers()) } });
 }

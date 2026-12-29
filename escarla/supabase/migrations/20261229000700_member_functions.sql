@@ -681,6 +681,10 @@ begin
   update app.message_attachments set revealed_at = coalesce(revealed_at, now()),
     expires_at = case when view_once then coalesce(expires_at, now() + interval '30 seconds') else expires_at end
     where message_id = p_message;
+  -- Whoever sent it sees that it has been opened.
+  if item.revealed_at is null then
+    perform app.broadcast('conversation:' || item.conversation_id::text, 'message', jsonb_build_object('id', p_message));
+  end if;
   return true;
 end
 $$;

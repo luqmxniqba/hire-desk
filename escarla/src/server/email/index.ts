@@ -2,14 +2,14 @@ import "server-only";
 import { after } from "next/server";
 import { defaultLocale, isLocale, type Locale } from "@/i18n/config";
 import { afterCommit, asSystem, call, sql, type Tx } from "@/server/db";
-import { env } from "@/server/env";
+import { env, isDemo } from "@/server/env";
 import { renderEmail, type EmailData, type EmailTemplate } from "./templates";
 
 /**
  * Email goes through an outbox: the row is written in the same transaction as the event it
  * describes, then delivered after commit and retried by the scheduled job. With no email service
- * configured nothing leaves the server: rows are marked "simulated" and shown in the
- * demonstration mailbox.
+ * nothing leaves the server. The demonstration shows those rows in its mailbox; live mode allows it
+ * only on somebody's own machine, where they are printed instead.
  */
 
 const maximumAttempts = 5;
@@ -39,6 +39,10 @@ export async function queueEmail(tx: Tx, email: QueuedEmail & { code?: string })
     .returning("id")
     .executeTakeFirstOrThrow();
   if (env().email) afterCommit(() => after(() => deliverEmail(id)));
+  else if (!isDemo()) {
+    const { subject } = await renderEmail(email.template, email.locale, payload);
+    afterCommit(() => console.warn(`[email] not sent, no service here: ${email.to ?? "to the account's address"}, "${subject}"`));
+  }
 }
 
 export async function deliverEmail(id: string): Promise<boolean> {
@@ -61,7 +65,7 @@ export async function deliverEmail(id: string): Promise<boolean> {
       isLocale(row.locale) ? row.locale : defaultLocale,
       data,
     );
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch(service.url, {
       method: "POST",
       headers: {
         authorization: `Bearer ${service.apiKey}`,

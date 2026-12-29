@@ -8,6 +8,7 @@ import { safeNext } from "@/lib/safe-next";
 import { clientAddress, isDeniedEmail, openAccount, recordActivity } from "@/server/account";
 import { publicAction } from "@/server/action";
 import { auth, currentSession } from "@/server/auth";
+import { pendingCookie } from "@/server/auth/cookie-names";
 import { isCommonPassword } from "@/server/auth/password";
 import { keyedHash, verifySigned } from "@/server/crypto";
 import { asSystem, sql } from "@/server/db";
@@ -36,7 +37,8 @@ export const join = publicAction(
   },
 );
 
-export const confirmJoin = publicAction({ input: z.object({ email, code: sixDigits }) }, async (input) => {
+export const confirmJoin = publicAction({ input: z.object({ email, code: sixDigits, password: newPassword }) }, async (input) => {
+  if (isCommonPassword(input.password, input.email)) throw new DomainError("password_common");
   await enforceLimit("code:check", input.email);
   const { userId } = await (await auth()).confirmSignUp(input);
   await openAccount(userId, await getLocale());
@@ -154,7 +156,7 @@ async function arrive(path: string): Promise<never> {
  */
 export const demonstrationEmail = publicAction({ input: z.object({}) }, async () => {
   if (!isDemo()) return null;
-  const codeId = verifySigned((await cookies()).get("escarla_pending")?.value, "pending-code");
+  const codeId = verifySigned((await cookies()).get(pendingCookie)?.value, "pending-code");
   if (!codeId) return null;
   const row = await asSystem((tx) =>
     tx

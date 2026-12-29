@@ -23,6 +23,27 @@ const Context = createContext<Channel>({ subscribe: () => () => undefined, join:
 const names = ["message", "typing", "read", "notification", "connection"] as const;
 
 /**
+ * Fetches the token that lets a page into its own channels. The library asks for it with every
+ * heartbeat, so one answer is kept for almost as long as it is good.
+ */
+function tokenKeeper(onSignedOut: () => void) {
+  let held: { token: string | null; until: number } = { token: null, until: 0 };
+  let asking: Promise<void> | null = null;
+  const ask = async () => {
+    const response = await fetch("/api/realtime/token");
+    if (response.ok) held = (await response.json()) as typeof held;
+    else if (response.status === 401) {
+      held = { token: null, until: Infinity };
+      onSignedOut();
+    }
+  };
+  return async () => {
+    if (held.until <= Date.now()) await (asking ??= ask().finally(() => (asking = null)));
+    return held.token;
+  };
+}
+
+/**
  * Keeps an open page up to date. Events only say that something changed; what changed is fetched
  * through the ordinary routes. If the connection drops, coming back to the page catches up.
  */
@@ -75,33 +96,42 @@ export function LiveProvider({ transport, userId, children }: { transport: Trans
       if (ended) return;
       const client = createClient(url, key, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-        accessToken: async () => {
-          const response = await fetch("/api/realtime/token");
-          return response.ok ? ((await response.json()) as { token: string }).token : null;
-        },
+        // Signed out from another device: the server takes this page away.
+        accessToken: tokenKeeper(() => {
+          ended = true;
+          router.refresh();
+        }),
       });
+      close = () => void client.removeAllChannels();
+      // A channel joined before the token is here would be refused, and tried again seconds later.
+      await client.realtime.setAuth();
+      if (ended) return;
+      const own = `user:${userId}`;
       const join = (topic: string) => {
         const channel = client.channel(topic, { config: { private: true } });
         for (const event of names) {
           channel.on("broadcast", { event }, ({ payload }) => emit({ topic, event, payload: (payload ?? {}) as LiveEvent["payload"] }));
         }
-        channel.subscribe();
+        let before = false;
+        channel.subscribe((status) => {
+          if (status !== "SUBSCRIBED") return;
+          // Catches up on what was said before anybody was listening, or while the connection was down.
+          if (topic !== own) emit({ topic, event: "message", payload: {} });
+          else if (before) emit({ topic, event: "notification", payload: {} });
+          before = true;
+        });
         return () => void client.removeChannel(channel);
       };
       joiner.current = join;
-      const leave = join(`user:${userId}`);
+      join(own);
       for (const topic of wanted.current.keys()) wanted.current.set(topic, join(topic));
-      close = () => {
-        leave();
-        void client.removeAllChannels();
-      };
     })();
     return () => {
       ended = true;
       joiner.current = () => () => undefined;
       close();
     };
-  }, [emit, key, url, userId]);
+  }, [emit, key, router, url, userId]);
 
   const value = useMemo<Channel>(
     () => ({

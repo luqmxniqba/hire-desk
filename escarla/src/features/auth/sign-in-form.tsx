@@ -13,20 +13,21 @@ import { ConfirmStage } from "./confirm-stage";
 export function SignInForm({ next, demo }: { next?: string; demo: boolean }) {
   const t = useTranslations("auth.signIn");
   const demoText = useTranslations("auth.demo");
-  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState<{ email: string; password: string } | null>(null);
   const emailField = useRef<HTMLInputElement>(null);
+  const passwordField = useRef<HTMLInputElement>(null);
   const resend = useAction(resendCode);
   const { onSubmit, pending, error, fields } = useAction(signIn, {
     onRefusal(code) {
       if (code !== "email_unconfirmed") return false;
       const address = emailField.current?.value.trim().toLowerCase() ?? "";
       resend.run({ email: address });
-      setUnconfirmed(address);
+      setUnconfirmed({ email: address, password: passwordField.current?.value ?? "" });
       return true;
     },
   });
 
-  if (unconfirmed) return <ConfirmStage email={unconfirmed} demo={demo} onChange={() => setUnconfirmed(null)} />;
+  if (unconfirmed) return <ConfirmStage {...unconfirmed} demo={demo} onChange={() => setUnconfirmed(null)} />;
   return (
     <>
       <h1 className="type-display">{t("title")}</h1>
@@ -50,7 +51,7 @@ export function SignInForm({ next, demo }: { next?: string; demo: boolean }) {
             </Link>
           }
         >
-          <PasswordInput name="password" autoComplete="current-password" maxLength={256} required />
+          <PasswordInput ref={passwordField} name="password" autoComplete="current-password" maxLength={256} required />
         </Field>
         <Button type="submit" size="lg" width="full" pending={pending}>
           {t("submit")}

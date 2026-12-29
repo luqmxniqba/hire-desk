@@ -1,8 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
 import { homeRegion, regions, type Locale } from "@/i18n/config";
-import { asSystem } from "@/server/db";
+import { visitorAddress } from "@/server/auth/visitor";
+import { asSystem, call, sql, type Tx } from "@/server/db";
 import { keyedHash } from "@/server/crypto";
+import { DomainError } from "@/server/errors";
 import { describeDevice } from "@/lib/device";
 
 export type ActivityKind =
@@ -34,6 +36,11 @@ export async function recordActivity(userId: string, kind: ActivityKind): Promis
  */
 export async function openAccount(userId: string, locale: Locale): Promise<void> {
   const opened = await asSystem(async (tx) => {
+    const known = await tx.selectFrom("accounts").select("id").where("id", "=", userId).executeTakeFirst();
+    // Registration has already turned these away. This is for an address confirmed by some other route.
+    if (!known && (await denied(tx, await call<string | null>(tx, sql`app.account_email(${userId}::uuid)`)))) {
+      throw new DomainError("account_unavailable");
+    }
     const created = await tx
       .insertInto("accounts")
       .values({ id: userId, locale, country: homeRegion, currency: regions[homeRegion].currency })
@@ -55,23 +62,19 @@ export async function openAccount(userId: string, locale: Locale): Promise<void>
   if (opened) await recordActivity(userId, "account_opened");
 }
 
-/** A ban outlives account deletion without anyone's address being kept. */
-export async function isDeniedEmail(email: string): Promise<boolean> {
-  const hash = keyedHash(email, "denied:email");
-  return asSystem(async (tx) =>
-    Boolean(
-      await tx
-        .selectFrom("denied_identifiers")
-        .select("identifier_hash")
-        .where("identifier_hash", "=", hash)
-        .where((eb) => eb.or([eb("expires_at", "is", null), eb("expires_at", ">", new Date())]))
-        .executeTakeFirst(),
-    ),
-  );
+async function denied(tx: Tx, email: string | null): Promise<boolean> {
+  if (!email) return false;
+  const row = await tx
+    .selectFrom("denied_identifiers")
+    .select("identifier_hash")
+    .where("identifier_hash", "=", keyedHash(email, "denied:email"))
+    .where((eb) => eb.or([eb("expires_at", "is", null), eb("expires_at", ">", new Date())]))
+    .executeTakeFirst();
+  return Boolean(row);
 }
 
+/** A ban outlives account deletion without anyone's address being kept. */
+export const isDeniedEmail = (email: string): Promise<boolean> => asSystem((tx) => denied(tx, email));
+
 /** For rate limits only. Hashed before it is ever stored. */
-export async function clientAddress(): Promise<string> {
-  const list = await headers();
-  return list.get("x-real-ip") ?? list.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-}
+export const clientAddress = async (): Promise<string> => visitorAddress(await headers()) ?? "unknown";

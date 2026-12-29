@@ -18,10 +18,13 @@ const jobs = {
   suspensions: async () => counted(await asSystem((tx) => call<number>(tx, sql`app.lift_expired_suspensions()`)), "suspension", "ended"),
   reminders: async () => counted(await sendReminders(), "reminder", "sent"),
   retention: async () => {
-    const removed = await asSystem((tx) => call<Record<string, number>>(tx, sql`app.run_retention(false)`));
+    const { removed, ended } = await asSystem(async (tx) => ({
+      removed: await call<Record<string, number>>(tx, sql`app.run_retention(false)`),
+      ended: await call<number>(tx, sql`app.clear_ended_sessions()`),
+    }));
     const files = await sweepDeletedMedia(1000);
     const total = Object.values(removed).reduce((sum, count) => sum + count, 0);
-    return `${counted(total, "record", "removed")}, ${counted(files, "file", "deleted")}`;
+    return `${counted(total, "record", "removed")}, ${counted(files, "file", "deleted")}, ${counted(ended, "old session", "cleared")}`;
   },
   figures: async () => {
     if (isDemo()) return "Skipped, because the demonstration keeps its sample figures";

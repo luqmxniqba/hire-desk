@@ -83,6 +83,34 @@ export function TwoStep({ on, codesLeft, demo, staff }: { on: boolean; codesLeft
   );
 }
 
+/**
+ * For staff, who are sent here from Administration and may have no settings of their own. The page
+ * is drawn again the moment the code is accepted, with the recovery codes still on screen, so this
+ * stays where it is until they have been put away.
+ */
+export function StaffTwoStep({ on }: { on: boolean }) {
+  const t = useTranslations();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const leave = () => router.push("/admin");
+  return (
+    <>
+      <Button size="lg" onClick={on ? leave : () => setOpen(true)}>
+        {on ? t("common.actions.continue") : t("settings.security.twoStep.setUp")}
+      </Button>
+      {open ? (
+        <SetUp
+          demo={null}
+          onClose={() => {
+            setOpen(false);
+            leave();
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
 function SetUp({ demo, onClose }: { demo: string | null; onClose: () => void }) {
   const t = useTranslations("settings.security.twoStep");
   const [stage, setStage] = useState<Stage>({ at: "password" });

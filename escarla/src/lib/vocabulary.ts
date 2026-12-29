@@ -156,5 +156,6 @@ export const limits = {
   interests: 12,
   languages: 8,
   intentions: 3,
-  password: { min: 12, max: 128 },
+  /** The most is counted in bytes, and is as long as the live sign-in service can check. */
+  password: { min: 12, max: 72 },
 } as const;

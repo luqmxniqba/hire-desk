@@ -13,6 +13,9 @@ create table app.accounts (
   paused_at timestamptz,
   -- Out of discovery as a precaution, from an emergency report until a person has looked at it.
   held_since timestamptz,
+  -- The second factor turned on through this application, in live use. The sign-in service also takes
+  -- factors from anybody holding a member's token, and those must count for nothing.
+  second_factor_id uuid,
   onboarded_at timestamptz,
   last_active_at timestamptz not null default now(),
   deletion_requested_at timestamptz,

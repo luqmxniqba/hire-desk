@@ -121,6 +121,9 @@ begin
   perform app.write_audit(case when p_approve then 'photo.approved' else 'photo.rejected' end, 'photo', p_photo::text, p_reason);
   if not p_approve then
     perform app.notify(target, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
+  else
+    -- Good news needs no notification, only a page that no longer says "waiting".
+    perform app.broadcast('user:' || target::text, 'notification', '{"kind":"photo"}'::jsonb);
   end if;
 end
 $$;
@@ -427,6 +430,33 @@ begin
   insert into app.staff (user_id, role, display_name, active, created_by) values (p_user, p_role, p_name, p_active, me)
   on conflict (user_id) do update set role = excluded.role, display_name = excluded.display_name, active = excluded.active;
   perform app.write_audit('staff.changed', 'staff', p_user::text, why, jsonb_build_object('role', p_role, 'active', p_active));
+end
+$$;
+
+-- The first owner of a new service, who then adds everybody else under Administration, Staff. Run by
+-- hand, once, by whoever can reach the database itself: see docs/DEPLOYMENT.md.
+create function app.make_first_owner(p_email text, p_name text) returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  person uuid;
+begin
+  if exists (select 1 from app.staff where role = 'owner' and active) then
+    raise exception 'There is already an owner. They can add staff under Administration, Staff.';
+  end if;
+  if length(btrim(p_name)) not between 2 and 60 then
+    raise exception 'Give the name colleagues should see, between 2 and 60 characters.';
+  end if;
+  select a.id into person from auth.users u join app.accounts a on a.id = u.id
+    where u.email = lower(btrim(p_email)) and u.email_confirmed_at is not null;
+  if person is null then
+    raise exception 'Nobody has registered with that address and confirmed it yet.';
+  end if;
+  insert into app.staff (user_id, role, display_name) values (person, 'owner', btrim(p_name))
+  on conflict (user_id) do update set role = excluded.role, display_name = excluded.display_name, active = true;
+  perform app.write_audit('staff.first_owner', 'staff', person::text, 'Set in the database itself', jsonb_build_object('role', 'owner'));
+  return btrim(p_name) || ' is the owner. Next: sign in, open /admin and turn on two-step sign-in.';
 end
 $$;
 

@@ -61,7 +61,7 @@ export function ForgotForm({ demo }: { demo: boolean }) {
             <CodeInput ref={codeField} name="code" />
           </Field>
           <Field label={t("newPassword")} hint={labels("join.passwordHint")} error={choose.fields.password}>
-            <PasswordInput name="password" autoComplete="new-password" minLength={limits.password.min} maxLength={limits.password.max} required />
+            <PasswordInput name="password" autoComplete="new-password" minLength={limits.password.min} required />
           </Field>
           <Button type="submit" size="lg" width="full" pending={choose.pending}>
             {t("save")}

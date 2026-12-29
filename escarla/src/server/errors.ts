@@ -40,6 +40,7 @@ export const domainErrorKeys = [
   "invalid_credentials",
   "code_invalid",
   "code_expired",
+  "code_unusable",
   "email_unconfirmed",
   "password_reused",
   "password_common",

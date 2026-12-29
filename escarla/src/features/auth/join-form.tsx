@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, PasswordInput } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -13,10 +13,13 @@ import { ConfirmStage } from "./confirm-stage";
 
 export function JoinForm({ demo }: { demo: boolean }) {
   const t = useTranslations("auth.join");
-  const [address, setAddress] = useState<string | null>(null);
-  const { onSubmit, pending, error, fields } = useAction(join, { onSuccess: ({ email }) => setAddress(email) });
+  const [chosen, setChosen] = useState<{ email: string; password: string } | null>(null);
+  const passwordField = useRef<HTMLInputElement>(null);
+  const { onSubmit, pending, error, fields } = useAction(join, {
+    onSuccess: ({ email }) => setChosen({ email, password: passwordField.current?.value ?? "" }),
+  });
 
-  if (address) return <ConfirmStage email={address} demo={demo} onChange={() => setAddress(null)} />;
+  if (chosen) return <ConfirmStage {...chosen} demo={demo} onChange={() => setChosen(null)} />;
   return (
     <>
       <h1 className="type-display">{t("title")}</h1>
@@ -31,7 +34,7 @@ export function JoinForm({ demo }: { demo: boolean }) {
           <Input name="email" type="email" inputMode="email" autoComplete="email" maxLength={254} required />
         </Field>
         <Field label={t("password")} hint={t("passwordHint")} error={fields.password}>
-          <PasswordInput name="password" autoComplete="new-password" minLength={limits.password.min} maxLength={limits.password.max} required />
+          <PasswordInput ref={passwordField} name="password" autoComplete="new-password" minLength={limits.password.min} required />
         </Field>
         <Button type="submit" size="lg" width="full" pending={pending}>
           {t("submit")}

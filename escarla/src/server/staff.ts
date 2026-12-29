@@ -23,6 +23,6 @@ export async function requireStaff(permission?: string): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect(await signInPath());
   if (!viewer.staff || (permission && !canStaff(viewer, permission))) notFound();
-  if (owesSecondStep(viewer)) redirect("/settings/security?staff=1");
+  if (owesSecondStep(viewer)) redirect("/admin/two-step");
   return viewer;
 }

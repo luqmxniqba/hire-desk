@@ -4,8 +4,9 @@ import { createHash } from "node:crypto";
 import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 import { Kysely, PostgresDialect, sql, type RawBuilder, type Transaction } from "kysely";
-import { env } from "@/server/env";
+import { ConfigurationError, env } from "@/server/env";
 import { fromDatabase } from "@/server/errors";
+import { connectionTo } from "./connection";
 import { readLocalBootstrap, readMigrations } from "./migrations";
 import { ExclusivePGliteDialect } from "./pglite-dialect";
 import type { Database } from "./types.generated";
@@ -25,11 +26,10 @@ async function openPool(url: string): Promise<Db> {
   types.setTypeParser(INT8, Number);
   types.setTypeParser(NUMERIC, Number);
   const pool = new Pool({
-    connectionString: url,
+    ...connectionTo(url),
     max: env().serverless ? 3 : 10,
     idleTimeoutMillis: 20_000,
     connectionTimeoutMillis: 8_000,
-    statement_timeout: 15_000,
   });
   pool.on("error", (error) => console.error("[db] idle connection failed", error.message));
   return new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
@@ -74,8 +74,22 @@ async function open(): Promise<Db> {
   if (mode === "demo") {
     const { prepareDemonstration } = await import("@/server/demo/prepare");
     await prepareDemonstration(db);
+  } else {
+    await checkLive(db);
   }
   return db;
+}
+
+/** The demonstration refuses a database with real people in it. This is the same promise the other way round. */
+async function checkLive(db: Db): Promise<void> {
+  const ready = await sql<{ ready: boolean }>`select to_regclass('app.settings') is not null as ready`.execute(db);
+  if (!ready.rows[0]?.ready) {
+    throw new ConfigurationError("This database has no Escarla tables yet. Run: npm run db:migrate");
+  }
+  const marked = await sql`select 1 from app.settings where key = 'demonstration_mode' and value = 'true'::jsonb`.execute(db);
+  if (marked.rows.length > 0) {
+    throw new ConfigurationError("This database holds the demonstration's fictional people, so it cannot be used for real members.");
+  }
 }
 
 // One connection pool per process, surviving hot reloads in development.
@@ -105,13 +119,13 @@ async function inContext<T>(role: Role, userId: string | null, run: (tx: Tx) => 
   const db = await database();
   const current: Scope = { after: [] };
   const claims = userId ? JSON.stringify({ sub: userId, role }) : "{}";
+  const limit = env().databaseUrl ? sql`, set_config('statement_timeout', '15s', true)` : sql``;
   let result: T;
   try {
     result = await scope.run(current, () =>
       db.transaction().execute(async (tx) => {
-        await sql`select set_config('role', ${role}, true), set_config('request.jwt.claims', ${claims}, true)`.execute(
-          tx,
-        );
+        // For this transaction only, so that it holds behind a pooler that hands connections round.
+        await sql`select set_config('role', ${role}, true), set_config('request.jwt.claims', ${claims}, true)${limit}`.execute(tx);
         // Unprefixed table names mean the "app" schema; "auth.users" and the like say so themselves.
         return run(tx.withSchema("app"));
       }),

@@ -3,10 +3,11 @@ import { cookies, headers } from "next/headers";
 import { asSystem, sql, type Tx } from "@/server/db";
 import { keyedHash, randomDigits, safeEqual, seal, sign, unseal, verifySigned } from "@/server/crypto";
 import { queueEmail } from "@/server/email";
-import { env } from "@/server/env";
+import { isDemo } from "@/server/env";
 import { DomainError } from "@/server/errors";
 import { hashPassword, verifyPassword, wasteTime } from "./password";
-import { localSessionCookie } from "./cookie-names";
+import { pendingCookie, sessionDays } from "./cookie-names";
+import { cookieOptions, forgetSession, rememberedSession, rememberSession } from "./session-cookie";
 import { currentStep, matchTotp, newTotpSecret, totpUri } from "./totp";
 import type { AuthProvider, Session } from "./types";
 
@@ -16,23 +17,13 @@ import type { AuthProvider, Session } from "./types";
  * revocable sessions) but it is not the live path: see docs/DEPLOYMENT.md.
  */
 
-const sessionCookie = localSessionCookie;
-const pendingCookie = "escarla_pending";
-const sessionDays = 30;
 const codeMinutes = 15;
 
 type Purpose = "signup" | "recovery" | "email_change";
 
-const cookieOptions = () => ({
-  httpOnly: true,
-  sameSite: "lax" as const,
-  secure: env().siteUrl.startsWith("https://"),
-  path: "/",
-});
-
-async function openSession(userId: string, aal: "aal1" | "aal2"): Promise<string> {
+async function openSession(userId: string, aal: "aal1" | "aal2"): Promise<void> {
   const agent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
-  const id = await asSystem(async (tx) => {
+  const sessionId = await asSystem(async (tx) => {
     await tx.updateTable("auth.users").set({ last_sign_in_at: new Date() }).where("id", "=", userId).execute();
     const row = await tx
       .insertInto("auth_local.sessions")
@@ -41,17 +32,7 @@ async function openSession(userId: string, aal: "aal1" | "aal2"): Promise<string
       .executeTakeFirstOrThrow();
     return row.id;
   });
-  (await cookies()).set(sessionCookie, sign(`${id}~${userId}`, "session"), {
-    ...cookieOptions(),
-    maxAge: sessionDays * 86400,
-  });
-  return id;
-}
-
-async function readCookie(): Promise<{ sessionId: string; userId: string } | null> {
-  const payload = verifySigned((await cookies()).get(sessionCookie)?.value, "session");
-  const [sessionId, userId] = payload?.split("~") ?? [];
-  return sessionId && userId ? { sessionId, userId } : null;
+  await rememberSession({ sessionId, userId });
 }
 
 /** Ties a code to the browser that asked for it, so a code triggered by someone else is useless. */
@@ -143,7 +124,7 @@ async function requireSession(): Promise<Session> {
 
 export const localAuth: AuthProvider = {
   async session() {
-    const cookie = await readCookie();
+    const cookie = await rememberedSession();
     if (!cookie) return null;
     const row = await asSystem(async (tx) => {
       const found = await tx
@@ -200,11 +181,14 @@ export const localAuth: AuthProvider = {
     if (codeId) await rememberCode(codeId);
   },
 
-  async confirmSignUp({ email, code }) {
+  async confirmSignUp({ email, code, password }) {
     const { userId } = await redeemCode("signup", email, code);
-    await asSystem((tx) =>
-      tx.updateTable("auth.users").set({ email_confirmed_at: new Date() }).where("id", "=", userId).execute(),
-    );
+    const hash = await hashPassword(password);
+    await asSystem(async (tx) => {
+      await tx.updateTable("auth.users").set({ email_confirmed_at: new Date() }).where("id", "=", userId).execute();
+      // Whoever can read the email decides, not whoever registered the address first.
+      await tx.updateTable("auth_local.credentials").set({ password_hash: hash, updated_at: new Date() }).where("user_id", "=", userId).execute();
+    });
     await openSession(userId, "aal1");
     return { userId };
   },
@@ -280,11 +264,11 @@ export const localAuth: AuthProvider = {
   },
 
   async signOut() {
-    const cookie = await readCookie();
+    const cookie = await rememberedSession();
     if (cookie) {
       await asSystem((tx) => tx.deleteFrom("auth_local.sessions").where("id", "=", cookie.sessionId).execute());
     }
-    (await cookies()).delete(sessionCookie);
+    await forgetSession();
   },
 
   async signOutEverywhereElse() {
@@ -335,7 +319,7 @@ export const localAuth: AuthProvider = {
     return row ? verifyPassword(password, row.password_hash) : false;
   },
 
-  async changePassword(password) {
+  async changePassword({ password }) {
     const session = await requireSession();
     const hash = await hashPassword(password);
     await asSystem(async (tx) => {
@@ -355,7 +339,7 @@ export const localAuth: AuthProvider = {
   async requestEmailChange({ email, locale }) {
     const session = await requireSession();
     const codeId = await asSystem(async (tx) => {
-      if (await findUser(tx, email)) return null;
+      if ((await findUser(tx, email))?.email_confirmed_at) return null;
       const { id, code } = await issueCode(tx, session.userId, "email_change", email);
       await queueEmail(tx, { template: "change_email", userId: session.userId, to: email, locale, code });
       return id;
@@ -365,7 +349,11 @@ export const localAuth: AuthProvider = {
 
   async confirmEmailChange({ email, code }) {
     const { userId } = await redeemCode("email_change", email, code);
-    await asSystem((tx) => tx.updateTable("auth.users").set({ email }).where("id", "=", userId).execute());
+    await asSystem(async (tx) => {
+      // A registration nobody ever confirmed does not keep an address from the person who can read its mail.
+      await tx.deleteFrom("auth.users").where("email", "=", email).where("email_confirmed_at", "is", null).execute();
+      await tx.updateTable("auth.users").set({ email }).where("id", "=", userId).execute();
+    });
   },
 
   async startSecondFactor() {
@@ -419,7 +407,7 @@ export const localAuth: AuthProvider = {
 
 /** Demonstration only: opens a session as one of the fictional people without a password. */
 export async function openDemonstrationSession(userId: string): Promise<void> {
-  if (env().mode !== "demo") throw new Error("Demonstration sessions exist only in demonstration mode");
+  if (!isDemo()) throw new Error("Demonstration sessions exist only in demonstration mode");
   const allowed = await asSystem((tx) =>
     tx.selectFrom("accounts").select("id").where("id", "=", userId).where("is_demo", "=", true).executeTakeFirst(),
   );

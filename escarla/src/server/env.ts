@@ -20,6 +20,8 @@ const schema = z.object({
   ESCARLA_DATA_DIR: optional,
   SITE_URL: optional,
   DATABASE_URL: optional,
+  /** Read by src/server/db/connection.ts, which the scripts share. */
+  DATABASE_CA_CERT: optional,
   SUPABASE_URL: optional,
   SUPABASE_PUBLISHABLE_KEY: optional,
   SUPABASE_SECRET_KEY: optional,
@@ -33,6 +35,7 @@ const schema = z.object({
   ASSIST_MODEL: optional,
   RESEND_API_KEY: optional,
   EMAIL_FROM: optional,
+  EMAIL_API_URL: optional,
 });
 
 export class ConfigurationError extends Error {
@@ -103,7 +106,10 @@ function load() {
       raw.ANTHROPIC_API_KEY && raw.ASSIST_MODEL
         ? { apiKey: raw.ANTHROPIC_API_KEY, model: raw.ASSIST_MODEL }
         : null,
-    email: raw.RESEND_API_KEY && raw.EMAIL_FROM ? { apiKey: raw.RESEND_API_KEY, from: raw.EMAIL_FROM } : null,
+    email:
+      raw.RESEND_API_KEY && raw.EMAIL_FROM
+        ? { apiKey: raw.RESEND_API_KEY, from: raw.EMAIL_FROM, url: raw.EMAIL_API_URL ?? "https://api.resend.com/emails" }
+        : null,
   };
 
   if (mode === "demo") {
@@ -122,6 +128,8 @@ function load() {
     };
   }
 
+  // On somebody's own machine there is nobody to write to: the server prints each email instead.
+  const local = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(siteUrl);
   const required = [
     "SITE_URL",
     "DATABASE_URL",
@@ -131,12 +139,23 @@ function load() {
     "APP_SECRET",
     "APP_ENCRYPTION_KEYS",
     "CRON_SECRET",
+    ...(local ? [] : (["RESEND_API_KEY", "EMAIL_FROM"] as const)),
   ] as const;
   const missing = required.filter((key) => !raw[key]);
   if (missing.length > 0) {
     throw new ConfigurationError(
       `Escarla is configured for live use but is missing: ${missing.join(", ")}. ` +
         "Remove every live credential to run the demonstration instead.",
+    );
+  }
+  if (!local && !siteUrl.startsWith("https://")) {
+    throw new ConfigurationError("SITE_URL must begin with https://, or members' sign-in would travel in the clear.");
+  }
+  // One of these is sent to every browser, so a mix-up would hand out full access to everything.
+  if (!raw.SUPABASE_PUBLISHABLE_KEY!.startsWith("sb_publishable_") || !raw.SUPABASE_SECRET_KEY!.startsWith("sb_secret_")) {
+    throw new ConfigurationError(
+      "SUPABASE_PUBLISHABLE_KEY must begin with sb_publishable_ and SUPABASE_SECRET_KEY with sb_secret_. " +
+        "The older anon and service_role keys are not accepted.",
     );
   }
   if (raw.APP_SECRET!.length < 32) {

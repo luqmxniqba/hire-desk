@@ -111,6 +111,7 @@ export interface AccountsTable {
   suspended_until: Timestamp | null;
   paused_at: Timestamp | null;
   held_since: Timestamp | null;
+  second_factor_id: string | null;
   onboarded_at: Timestamp | null;
   last_active_at: Generated<Timestamp>;
   deletion_requested_at: Timestamp | null;

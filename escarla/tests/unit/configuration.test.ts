@@ -5,13 +5,15 @@ const live = {
   SITE_URL: "https://escarla.test/",
   DATABASE_URL: "postgresql://localhost/escarla",
   SUPABASE_URL: "https://project.supabase.test",
-  SUPABASE_PUBLISHABLE_KEY: "publishable",
-  SUPABASE_SECRET_KEY: "secret",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example",
+  SUPABASE_SECRET_KEY: "sb_secret_example",
   APP_SECRET: "0123456789abcdef0123456789abcdef",
   APP_ENCRYPTION_KEYS: `v1:${Buffer.alloc(32, 7).toString("base64")}`,
   CRON_SECRET: "0123456789abcdef",
+  RESEND_API_KEY: "re_example",
+  EMAIL_FROM: "Escarla <hello@escarla.test>",
 };
-const names = [...Object.keys(live), "VERIFICATION_PROVIDER", "BILLING_PROVIDER", "ALLOW_SIMULATED_PROVIDERS", "ANTHROPIC_API_KEY", "ASSIST_MODEL", "RESEND_API_KEY", "EMAIL_FROM"];
+const names = [...Object.keys(live), "VERIFICATION_PROVIDER", "BILLING_PROVIDER", "ALLOW_SIMULATED_PROVIDERS", "ANTHROPIC_API_KEY", "ASSIST_MODEL", "EMAIL_API_URL"];
 
 function start(settings: Partial<Record<string, string>>) {
   vi.resetModules();
@@ -23,7 +25,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe("a live service", () => {
   it("starts with everything it needs, and without a simulated provider", async () => {
     start(live);
-    expect(await read()).toMatchObject({ mode: "live", siteUrl: "https://escarla.test", verificationProvider: "none", billingProvider: "none", assist: null, email: null });
+    expect(await read()).toMatchObject({ mode: "live", siteUrl: "https://escarla.test", verificationProvider: "none", billingProvider: "none", assist: null });
   });
 
   it("refuses to start half configured, and names what is missing", async () => {
@@ -32,6 +34,23 @@ describe("a live service", () => {
     // One live credential is enough to mean it.
     start({ SUPABASE_URL: live.SUPABASE_URL });
     await expect(read()).rejects.toThrow(/configured for live use but is missing/);
+  });
+
+  it("can write to its members, unless it runs on somebody's own machine", async () => {
+    start({ ...live, RESEND_API_KEY: "", EMAIL_FROM: "" });
+    await expect(read()).rejects.toThrow(/missing: RESEND_API_KEY, EMAIL_FROM/);
+    start({ ...live, RESEND_API_KEY: "", EMAIL_FROM: "", SITE_URL: "http://localhost:3000" });
+    expect(await read()).toMatchObject({ mode: "live", email: null });
+  });
+
+  it("never sends the key that opens everything to a browser, and never travels in the clear", async () => {
+    // The two keys pasted the wrong way round.
+    start({ ...live, SUPABASE_PUBLISHABLE_KEY: live.SUPABASE_SECRET_KEY, SUPABASE_SECRET_KEY: live.SUPABASE_PUBLISHABLE_KEY });
+    await expect(read()).rejects.toThrow(/must begin with sb_publishable_/);
+    start({ ...live, SUPABASE_PUBLISHABLE_KEY: "eyJhbGciOiJIUzI1NiJ9.an.old-key" });
+    await expect(read()).rejects.toThrow(/older anon and service_role keys/);
+    start({ ...live, SITE_URL: "http://escarla.test" });
+    await expect(read()).rejects.toThrow(/must begin with https/);
   });
 
   it("refuses weak secrets and keys", async () => {

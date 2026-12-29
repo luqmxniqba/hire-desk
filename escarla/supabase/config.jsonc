@@ -1,0 +1,46 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // The Supabase settings Escarla relies on. `npx supabase start` uses them on your own machine and
+  // `npx supabase config push` applies them to a hosted project. docs/DEPLOYMENT.md says why each matters.
+  "project_id": "escarla",
+
+  "api": {
+    // The application reads its data through its own server, never through this API. The "app" schema
+    // must not be listed here.
+    "schemas": ["public"],
+    "extra_search_path": ["public"],
+    "max_rows": 100
+  },
+
+  "db": {
+    "major_version": 17,
+    // The transaction pooler is what a serverless deployment connects to.
+    "pooler": { "enabled": true, "pool_mode": "transaction" },
+    "migrations": { "enabled": true },
+    // Sample members belong to the demonstration and never to a Supabase project.
+    "seed": { "enabled": false }
+  },
+
+  "auth": {
+    "site_url": "http://localhost:3000",
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    // Only the application's server may create accounts, after its own checks. This closes the public door.
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 12,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      // Emailed codes: six digits that work for fifteen minutes, as every email says.
+      "otp_length": 6,
+      "otp_expiry": 900,
+      // A stolen access token must not be enough to take an account over.
+      "require_current_password": true,
+      "double_confirm_changes": true
+    },
+    "mfa": {
+      "totp": { "enroll_enabled": true, "verify_enabled": true }
+    }
+  }
+}

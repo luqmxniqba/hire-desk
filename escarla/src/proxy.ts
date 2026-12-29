@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import createIntlMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
-import { localSessionCookie, supabaseCookieName } from "@/server/auth/cookie-names";
+import { sessionCookie, supabaseCookieName, withinSession } from "@/server/auth/cookie-names";
+import { visitorHeaders } from "@/server/auth/visitor";
 
 /**
  * Runs before every page: picks the language, refreshes sign-in tokens, turns away signed-out
@@ -19,8 +20,9 @@ const unlocalised = /^\/(admin|demo|api)(\/|$)/;
 const memberArea =
   /^(\/es)?\/(home|discover|members|connections|messages|notifications|profile|settings|support|places|welcome|account)(\/|$)/;
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+// The same choice src/server/env.ts makes, which this file cannot import.
+const supabaseUrl = process.env.ESCARLA_MODE === "demo" ? undefined : process.env.SUPABASE_URL?.replace(/\/$/, "");
+const supabaseKey = process.env.SUPABASE_SECRET_KEY;
 const live = Boolean(supabaseUrl && supabaseKey);
 
 function contentSecurityPolicy(nonce: string, secure: boolean): string {
@@ -67,6 +69,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   if (live && request.cookies.getAll().some((cookie) => cookie.name.startsWith(supabaseCookieName))) {
     const jar = new Map(request.cookies.getAll().map(({ name, value }) => [name, value]));
     const supabase = createServerClient(supabaseUrl!, supabaseKey!, {
+      global: { headers: visitorHeaders(request.headers) },
       cookieOptions: {
         name: supabaseCookieName,
         httpOnly: true,
@@ -80,7 +83,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
           for (const { name, value, options } of values) {
             if (value) jar.set(name, value);
             else jar.delete(name);
-            refreshed.push({ name, value, options });
+            refreshed.push({ name, value, options: withinSession(options) });
           }
         },
       },
@@ -91,9 +94,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     }
   }
 
-  const hasSession = live
-    ? /(^|;\s*)escarla-auth[^=]*=./.test(headers.get("cookie") ?? "")
-    : request.cookies.has(localSessionCookie);
+  const hasSession =
+    request.cookies.has(sessionCookie) && (!live || /(^|;\s*)escarla-auth[^=]*=./.test(headers.get("cookie") ?? ""));
 
   let response: NextResponse;
   if (!hasSession && (memberArea.test(pathname) || /^\/admin(\/|$)/.test(pathname))) {

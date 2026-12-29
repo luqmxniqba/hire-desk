@@ -19,6 +19,7 @@ import { cancelMembership } from "@/server/billing/service";
 import { keyedHash, randomToken } from "@/server/crypto";
 import { asMember, asSystem, call, sql } from "@/server/db";
 import { queueEmail } from "@/server/email";
+import type { AccountStatus } from "@/server/db/types.generated";
 import { DomainError } from "@/server/errors";
 import { enforceLimit } from "@/server/rate-limit";
 import type { Viewer } from "@/server/viewer";
@@ -93,7 +94,7 @@ export const changePassword = memberAction(
     if (input.current === input.password) throw new DomainError("password_reused");
     if (isCommonPassword(input.password, viewer.email)) throw new DomainError("password_common");
     const service = await auth();
-    await service.changePassword(input.password);
+    await service.changePassword(input);
     await service.signOutEverywhereElse();
     await recordActivity(viewer.userId, "password_changed");
     await tell(viewer, "password");
@@ -101,7 +102,10 @@ export const changePassword = memberAction(
   },
 );
 
-export const beginTwoStep = memberAction({ input: z.object({ password: currentPassword }) }, async ({ viewer, input }) => {
+/** Staff accounts need no profile, so they are never finished in the sense that a member's is. */
+const unfinished: AccountStatus[] = ["onboarding"];
+
+export const beginTwoStep = memberAction({ input: z.object({ password: currentPassword }), allow: unfinished }, async ({ viewer, input }) => {
   await confirmPassword(viewer, input.password);
   const { uri, secret } = await (await auth()).startSecondFactor();
   return { picture: `data:image/svg+xml;base64,${Buffer.from(renderSVG(uri, { border: 1 })).toString("base64")}`, secret };
@@ -120,7 +124,7 @@ async function issueRecoveryCodes(viewer: Viewer): Promise<string[]> {
   return codes.map((code) => `${code.slice(0, 5)}-${code.slice(5)}`);
 }
 
-export const confirmTwoStep = memberAction({ input: z.object({ code: sixDigits }) }, async ({ viewer, input }) => {
+export const confirmTwoStep = memberAction({ input: z.object({ code: sixDigits }), allow: unfinished }, async ({ viewer, input }) => {
   await enforceLimit("code:check", viewer.userId);
   await (await auth()).confirmSecondFactor(input.code);
   const codes = await issueRecoveryCodes(viewer);

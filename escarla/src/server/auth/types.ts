@@ -20,7 +20,8 @@ export interface AuthProvider {
   session(): Promise<Session | null>;
 
   signUp(input: { email: string; password: string; locale: Locale }): Promise<void>;
-  confirmSignUp(input: { email: string; code: string }): Promise<{ userId: string }>;
+  /** The password becomes the account's, whoever chose one for this address before. */
+  confirmSignUp(input: { email: string; code: string; password: string }): Promise<{ userId: string }>;
   resendSignUpCode(input: { email: string; locale: Locale }): Promise<void>;
 
   signIn(input: { email: string; password: string }): Promise<{ userId: string; needsSecondFactor: boolean }>;
@@ -32,7 +33,7 @@ export interface AuthProvider {
   reset(input: { email: string; code: string; password: string }): Promise<{ userId: string }>;
 
   checkPassword(password: string): Promise<boolean>;
-  changePassword(password: string): Promise<void>;
+  changePassword(input: { current: string; password: string }): Promise<void>;
   requestEmailChange(input: { email: string; locale: Locale }): Promise<void>;
   confirmEmailChange(input: { email: string; code: string }): Promise<void>;
 

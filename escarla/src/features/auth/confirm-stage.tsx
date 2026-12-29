@@ -11,8 +11,11 @@ import { confirmJoin, resendCode } from "./actions";
 import { CodeInput } from "./code-input";
 import { DemoInbox } from "./demo-inbox";
 
-/** Confirms an email address. Shown after registering, and to anyone who signs in before confirming. */
-export function ConfirmStage({ email, demo, onChange }: { email: string; demo: boolean; onChange: () => void }) {
+/**
+ * Confirms an email address. Shown after registering, and to anyone who signs in before confirming.
+ * The password goes with the code, so the account opens with the one typed here and no other.
+ */
+export function ConfirmStage({ email, password, demo, onChange }: { email: string; password: string; demo: boolean; onChange: () => void }) {
   const t = useTranslations("auth.verify");
   const show = useToast();
   const [round, setRound] = useState(0);
@@ -35,7 +38,17 @@ export function ConfirmStage({ email, demo, onChange }: { email: string; demo: b
         {t("title")}
       </h1>
       <p className="mt-5 text-ink-soft">{t("body", { email })}</p>
-      <form ref={form} onSubmit={confirm.onSubmit} noValidate className="mt-10 grid gap-7">
+      <form
+        ref={form}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const answers = new FormData(event.currentTarget);
+          answers.set("password", password);
+          confirm.run(answers);
+        }}
+        noValidate
+        className="mt-10 grid gap-7"
+      >
         {confirm.error && !confirm.fields.code ? (
           <Notice tone="danger" role="alert">
             {confirm.error}

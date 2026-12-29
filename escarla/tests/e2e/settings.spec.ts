@@ -1,34 +1,9 @@
-import { createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { Page } from "@playwright/test";
-import { addressOf, answered, expect, password, signIn, test } from "./support";
-
-/** What an authenticator app would show, `ahead` half-minutes from now. */
-function code(secret: string, ahead = 0): string {
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const bits = [...secret].map((letter) => letters.indexOf(letter).toString(2).padStart(5, "0")).join("");
-  const key = Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + ahead));
-  const digest = createHmac("sha1", key).update(counter).digest();
-  const at = digest[19]! & 15;
-  return String((digest.readUInt32BE(at) & 0x7fffffff) % 1_000_000).padStart(6, "0");
-}
+import { addressOf, answered, authenticatorCode as code, expect, finishSetUp, password, signIn, test } from "./support";
 
 const saved = (page: Page, text: string | RegExp) => expect(page.getByRole("status").filter({ hasText: text }).first()).toBeVisible();
 
-/** The rest of setting up two-step sign-in, from the dialog that is showing the key to scan. */
-async function finishSetUp(page: Page) {
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Scan this with an authenticator app" })).toBeVisible();
-  const secret = (await dialog.locator("p.font-mono").textContent())!.replace(/\s/g, "");
-  await dialog.getByLabel("Code from the app").fill(code(secret));
-  await dialog.getByRole("button", { name: "Turn on" }).click();
-  await expect(dialog.getByRole("heading", { name: "Your recovery codes" })).toBeVisible();
-  const recovery = await dialog.getByRole("listitem").allTextContents();
-  await dialog.getByRole("button", { name: "I’ve saved them" }).click();
-  return { secret, recovery };
-}
 /** As far as the second step, with the password only. */
 async function halfway(page: Page, key: string) {
   await page.goto("/sign-in");

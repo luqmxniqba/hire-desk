@@ -155,6 +155,7 @@ export const auditActions: Record<string, string> = {
   "signal.open": "Alert reopened",
   "spend.saved": "Marketing spending saved",
   "staff.changed": "Staff access changed",
+  "staff.first_owner": "First owner set",
   "support.replied": "Support reply sent",
   "verification.approved": "Identity confirmed",
   "verification.declined": "Identity check declined",

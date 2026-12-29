@@ -4,17 +4,26 @@
  *
  *   npm run db:migrate              apply what is missing
  *   npm run db:migrate -- --plan    list what would be applied
+ *
+ * On plain PostgreSQL, which suits the demonstration, it first adds the roles and sign-in tables
+ * that Supabase would have provided.
  */
 import { Client } from "pg";
-import { readMigrations } from "../src/server/db/migrations";
+import { connectionTo } from "../src/server/db/connection";
+import { readLocalBootstrap, readMigrations } from "../src/server/db/migrations";
 
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Set DATABASE_URL to the database to migrate. The demonstration needs no migration step.");
   const planOnly = process.argv.includes("--plan");
-  const client = new Client({ connectionString: url });
+  const client = new Client(connectionTo(url));
   await client.connect();
   try {
+    const { rows: places } = await client.query<{ supabase: boolean }>("select to_regclass('auth.users') is not null as supabase");
+    if (!places[0]?.supabase) {
+      console.warn(`${planOnly ? "Would add" : "Adding"} the sign-in tables, because this is not a Supabase database`);
+      if (!planOnly) await client.query(await readLocalBootstrap());
+    }
     await client.query(
       `create schema if not exists supabase_migrations;
        create table if not exists supabase_migrations.schema_migrations (

@@ -11,7 +11,7 @@ export const currentPassword = z.string({ error: "required" }).min(1, "required"
 export const newPassword = z
   .string({ error: "required" })
   .min(limits.password.min, "password_length")
-  .max(limits.password.max, "password_long");
+  .refine((value) => new TextEncoder().encode(value).length <= limits.password.max, "password_long");
 export const sixDigits = z
   .string({ error: "code" })
   .transform((value) => value.replace(/\D/g, ""))
