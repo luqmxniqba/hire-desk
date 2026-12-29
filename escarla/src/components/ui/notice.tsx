@@ -20,7 +20,7 @@ export function Notice({
   action?: ReactNode;
 }) {
   return (
-    <div role={role} className={cn("border-s-2 px-5 py-4 text-ink", tones[tone], className)}>
+    <div role={role} data-notice="" className={cn("border-s-2 px-5 py-4 text-ink", tones[tone], className)}>
       {title ? <p className="font-medium">{title}</p> : null}
       {children ? <div className={cn("type-small text-ink-soft", title && "mt-1")}>{children}</div> : null}
       {action ? <div className="mt-3">{action}</div> : null}

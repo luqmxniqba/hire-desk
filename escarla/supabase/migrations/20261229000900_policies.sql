@@ -7,10 +7,16 @@
 -- A table with row security enabled and no policy for a role is simply empty to it.
 
 do $$
-declare t record;
+declare
+  t record;
+  bypasses boolean := (select rolbypassrls from pg_roles where rolname = 'service_role');
 begin
   for t in select tablename from pg_tables where schemaname = 'app' loop
     execute format('alter table app.%I enable row level security', t.tablename);
+    -- On Supabase the role ignores policies. Where the host does not allow that, it needs its own.
+    if not bypasses then
+      execute format('create policy "background work" on app.%I to service_role using (true) with check (true)', t.tablename);
+    end if;
   end loop;
 end
 $$;

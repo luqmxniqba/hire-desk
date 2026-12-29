@@ -88,8 +88,13 @@ test("somebody new can join, step by step, and leave off and come back", async (
   await next(page);
   await step(page, "standards");
   await page.getByRole("button", { name: "Agree and finish" }).click();
+  // Whoever misses something is taken to it.
   await expect(page.locator("input[name=terms]")).toHaveAttribute("aria-invalid", "true");
-  for (const name of ["terms", "community", "privacy"]) await page.locator(`input[name=${name}]`).check({ force: true });
+  await expect(page.locator("input[name=terms]")).toBeFocused();
+  for (const name of ["terms", "community", "privacy"]) {
+    await page.locator("label").filter({ has: page.locator(`input[name=${name}]`) }).locator("[aria-hidden]").click();
+    await expect(page.locator(`input[name=${name}]`)).toBeChecked();
+  }
   await page.getByRole("button", { name: "Agree and finish" }).click();
 
   // The simulated identity check says what it is, and keeps only the outcome.

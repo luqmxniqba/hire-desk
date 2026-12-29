@@ -1,4 +1,5 @@
 /** Shared with src/proxy.ts, which must stay free of server-only imports. */
+
 /** Which session this browser opened, signed by us. See session-cookie.ts. */
 export const sessionCookie = "escarla_session";
 /** Supabase's tokens, in live use only. */

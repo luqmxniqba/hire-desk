@@ -1,11 +1,9 @@
 "use client";
 
 import { setNonce } from "get-nonce";
-import { LazyMotion, MotionConfig } from "motion/react";
+import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { ToastProvider } from "./ui/toast";
-
-const loadFeatures = () => import("./motion-features").then((module) => module.default);
 
 let first: string | undefined;
 
@@ -25,9 +23,7 @@ function pageNonce(nonce: string | undefined): string | undefined {
 export function Providers({ nonce, children }: { nonce: string | undefined; children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user" nonce={pageNonce(nonce)}>
-      <LazyMotion strict features={loadFeatures}>
-        <ToastProvider>{children}</ToastProvider>
-      </LazyMotion>
+      <ToastProvider>{children}</ToastProvider>
     </MotionConfig>
   );
 }

@@ -1,5 +1,5 @@
--- Local bootstrap: only for plain PostgreSQL (the embedded demonstration database and the test
--- suite). Supabase already provides everything in this file, so it is never run there.
+-- Only for plain PostgreSQL: the embedded demonstration database, a hosted demonstration, and the
+-- test suite. Supabase already provides everything in this file, so it is never run there.
 
 do $$
 begin
@@ -10,8 +10,15 @@ begin
     create role authenticated nologin noinherit;
   end if;
   if not exists (select 1 from pg_roles where rolname = 'service_role') then
-    create role service_role nologin noinherit bypassrls;
+    begin
+      create role service_role nologin noinherit bypassrls;
+    exception when insufficient_privilege then
+      -- Most hosts keep that to themselves. The policies migration makes up for it.
+      create role service_role nologin noinherit;
+    end;
   end if;
+  -- The server changes into one of these for the length of each transaction.
+  execute format('grant anon, authenticated, service_role to %I', current_user);
 end
 $$;
 

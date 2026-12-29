@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { useToast } from "@/components/ui/toast";
@@ -28,7 +28,6 @@ function EditorForm({ action, children }: {
   const c = useTranslations("common.actions");
   const router = useRouter();
   const show = useToast();
-  const form = useRef<HTMLFormElement>(null);
   const { onSubmit, pending, error, fields } = useAction(action, {
     onSuccess: () => {
       show(t("saved"));
@@ -36,14 +35,8 @@ function EditorForm({ action, children }: {
       router.refresh();
     },
   });
-  useEffect(() => {
-    if (!error) return;
-    const target = form.current?.querySelector<HTMLElement>("[aria-invalid=true], [role=alert]");
-    target?.scrollIntoView({ block: "center", behavior: "smooth" });
-    if (target?.matches("input, textarea, select")) target.focus({ preventScroll: true });
-  }, [error, fields]);
   return (
-    <form ref={form} onSubmit={onSubmit} noValidate>
+    <form onSubmit={onSubmit} noValidate>
       {error ? <Notice tone="danger" role="alert" className="mb-9">{error}</Notice> : null}
       {children(fields)}
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 mt-12 flex items-center gap-7 border-t border-line bg-canvas py-4 lg:bottom-0">

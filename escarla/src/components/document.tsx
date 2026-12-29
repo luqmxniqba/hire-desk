@@ -28,7 +28,7 @@ export type SurfaceTone = "paper" | "ink" | "wine";
 /** The html and body shared by the public site, the member app, administration and the demo tools. */
 export function Document({ lang, tone = "paper", children }: { lang: string; tone?: SurfaceTone; children: ReactNode }) {
   return (
-    <html lang={lang} className={`${editorial.variable} ${interfaceFont.variable}`} data-scroll-behavior="smooth">
+    <html lang={lang} className={`${editorial.variable} ${interfaceFont.variable}`}>
       <body data-tone={tone}>{children}</body>
     </html>
   );

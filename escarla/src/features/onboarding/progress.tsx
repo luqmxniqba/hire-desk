@@ -3,6 +3,7 @@
 import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useSelectedLayoutSegment } from "next/navigation";
+import { Moving } from "@/components/moving";
 import { stepIndex, steps } from "./steps";
 
 /** Lives in the layout, so the line grows from one step to the next instead of starting again. */
@@ -20,12 +21,14 @@ export function Progress() {
       aria-valuetext={t("progress", { current: done, total: steps.length })}
       className="fixed inset-x-0 top-0 z-30 h-[3px] bg-obsidian/40"
     >
-      <m.div
-        className="h-full origin-left bg-champagne"
-        initial={false}
-        animate={{ scaleX: done / steps.length }}
-        transition={{ duration: 0.7, ease: [0.2, 0.7, 0.1, 1] }}
-      />
+      <Moving>
+        <m.div
+          className="h-full origin-left bg-champagne"
+          initial={false}
+          animate={{ scaleX: done / steps.length }}
+          transition={{ duration: 0.7, ease: [0.2, 0.7, 0.1, 1] }}
+        />
+      </Moving>
     </div>
   );
 }

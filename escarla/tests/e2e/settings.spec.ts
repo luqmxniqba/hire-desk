@@ -194,6 +194,8 @@ test.describe("only once", () => {
     await saved(page, "Two-step sign-in is off.");
     const another = await cast.visitor();
     await signIn(another, addressOf("mateo"), password);
+    // From the moment it is signed out it is refused everything, pictures included, so nothing may still be loading.
+    await another.goto("about:blank");
 
     await page.reload();
     await page.getByRole("button", { name: "Sign out everywhere else" }).click();

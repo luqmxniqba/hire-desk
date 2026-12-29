@@ -12,7 +12,7 @@ Cookies are small files a website keeps on your device. We use a handful that Es
 
 | Name | What it does | How long it lasts |
 | --- | --- | --- |
-| escarla_session or escarla-auth | Keeps you signed in. Scripts can’t read it. | Until you sign out, or 30 days |
+| escarla_session and escarla-auth | Keep you signed in. Scripts can’t read them. | Until you sign out, or 30 days |
 | escarla_pending | Ties a code we email you to this browser, so nobody else can use it | 15 minutes |
 | escarla_locale | Remembers the language you chose | One year |
 
