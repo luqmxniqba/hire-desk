@@ -963,6 +963,7 @@ grant execute on function
   app.send_message(uuid, uuid, app.message_kind, text, app.message_state, text, jsonb, text),
   app.mark_read(uuid), app.signal_typing(uuid), app.other_read_at(uuid), app.reveal_attachment(uuid),
   app.submit_report(uuid, app.report_category, text, text, uuid, uuid, text, boolean),
+  app.report_priority(app.report_category), -- how soon we aim to look, told to whoever reports
   app.remove_photo(uuid), app.submit_appeal(uuid, text), app.viewer(), app.touch_activity(), app.member_card(uuid), app.my_connections(),
   app.my_favourites(), app.my_sent_likes(), app.my_blocks(), app.my_notifications(integer), app.find_member(text)
 to authenticated;

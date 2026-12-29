@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { asMember, asStaff, asSystem, database, sql } from "@/server/db";
 import { colleague, newColleague, refusal, sample } from "../support/people";
@@ -57,6 +58,29 @@ describe("every table and function", () => {
   });
 });
 
+describe("the site", () => {
+  it("calls only functions that whoever is asking may call", async () => {
+    const roles = { Member: "authenticated", Staff: "escarla_staff", System: "service_role" };
+    const calls = new Set<string>();
+    for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).filter((name) => /\.tsx?$/.test(name) && !name.includes("demo"))) {
+      const code = readFileSync(`src/${file}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      // Each call belongs to the nearest asMember, asStaff or asSystem above it. A function that is handed
+      // its transaction starts a new scope, and who calls that one is not known here.
+      let role: keyof typeof roles | null = null;
+      for (const [text, context, name] of code.matchAll(/\bas(Member|Staff|System)\(|\(\s*tx: \w+|function \w+\([^)]*\btx\b|\bapp\.([a-z_]+)\(/g)) {
+        if (name) {
+          if (role) calls.add(`${roles[role]} ${name}`);
+        } else role = context ? (context as keyof typeof roles) : text ? null : role;
+      }
+    }
+    expect(calls.size).toBeGreaterThan(60);
+    const may = new Set(
+      (await Promise.all(Object.values(roles).map(async (role) => (await functionsFor(role)).map((name) => `${role} ${name}`)))).flat(),
+    );
+    expect([...calls].filter((call) => !may.has(call))).toEqual([]);
+  });
+});
+
 describe("somebody who has not signed in", () => {
   it("reads prices and the lists that forms are built from, and nothing else", async () => {
     expect(await tablesFor("anon")).toEqual(["areas: select", "interests: select", "plan_prices: select", "plans: select"]);
@@ -70,7 +94,7 @@ describe("a member", () => {
       "add_to_ticket", "block_member", "can_join_topic", "can_view_profile", "complete_onboarding", "discovery_candidates", "end_match", "end_session",
       "entitled", "find_member", "has_match", "in_conversation", "incoming_likes", "is_staff", "likes_left", "mark_read", "member_card", "my_blocks",
       "my_connections", "my_favourites", "my_notifications", "my_past_connections", "my_reports", "my_sent_likes", "my_sessions", "open_ticket",
-      "other_member", "other_read_at", "pass_member", "photo_access", "public_id_of", "remove_photo", "reveal_attachment", "send_like", "send_message",
+      "other_member", "other_read_at", "pass_member", "photo_access", "public_id_of", "remove_photo", "report_priority", "reveal_attachment", "send_like", "send_message",
       "setting", "short_id", "signal_typing", "staff_can", "submit_appeal", "submit_report", "touch_activity", "uid", "unblock_member", "valid_interests",
       "view_profile", "viewer", "withdraw_like",
     ]);

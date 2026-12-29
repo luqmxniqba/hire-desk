@@ -1,6 +1,7 @@
 "use server";
 
 import { getLocale } from "next-intl/server";
+import { cookies } from "next/headers";
 import { renderSVG } from "uqr";
 import { z } from "zod";
 import { currentPassword, email, newPassword, sixDigits } from "@/features/auth/schema";
@@ -8,6 +9,7 @@ import { recordConsent } from "@/features/profile/save";
 import { currencies, locales } from "@/i18n/config";
 import { regionalFormat } from "@/i18n/format";
 import { getPathname, redirect } from "@/i18n/navigation";
+import { localeCookie } from "@/i18n/routing";
 import { locationPrecisions, messageRetention } from "@/lib/vocabulary";
 import { recordActivity } from "@/server/account";
 import { memberAction } from "@/server/action";
@@ -159,6 +161,9 @@ export const endOtherDevices = memberAction({ input: nothing }, async ({ viewer 
 
 export const chooseLanguage = memberAction({ input: z.object({ locale: z.enum(locales) }) }, async ({ viewer, input }) => {
   await asMember(viewer.userId, (tx) => tx.updateTable("accounts").set({ locale: input.locale }).where("id", "=", viewer.userId).execute());
+  // Addresses without a language in them go by this cookie, so it has to change first.
+  const { name, ...options } = localeCookie;
+  (await cookies()).set(name, input.locale, { ...options, path: "/" });
   return { path: getPathname({ href: "/settings/account", locale: input.locale }) };
 });
 
