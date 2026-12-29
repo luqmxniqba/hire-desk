@@ -1,1 +1,217 @@
-{}
+{
+  "footer": "This message was sent by {site} because of an account or a request made with this address.",
+  "confirm_email": {
+    "subject": "{code} is your Escarla code",
+    "title": "Confirm your email address",
+    "body": "Enter this code to finish creating your account. It works for fifteen minutes.\nIf you didn’t ask for it, you can ignore this email."
+  },
+  "already_registered": {
+    "subject": "You already have an account",
+    "title": "You already have an account",
+    "body": "Someone, probably you, tried to create an account with this address. There’s one here already, so nothing has changed.\nSign in as usual, or reset your password if you’ve forgotten it.",
+    "action": "Sign in"
+  },
+  "reset_password": {
+    "subject": "{code} is your Escarla code",
+    "title": "Reset your password",
+    "body": "Enter this code to choose a new password. It works for fifteen minutes.\nIf you didn’t ask for it, your password is still safe and you can ignore this email."
+  },
+  "change_email": {
+    "subject": "{code} is your Escarla code",
+    "title": "Confirm your new address",
+    "body": "Enter this code to use this address with your account. It works for fifteen minutes.\nIf you didn’t ask for it, you can ignore this email."
+  },
+  "security_change": {
+    "password": {
+      "subject": "Your password was changed",
+      "title": "Your password was changed",
+      "body": "If this was you, there’s nothing to do.\nIf it wasn’t, reset your password now and check which devices are signed in.",
+      "action": "Review your account"
+    },
+    "email": {
+      "subject": "Your email address was changed",
+      "title": "Your email address was changed",
+      "body": "Your account now uses a different address, and we’ll write to you there from now on.\nIf this wasn’t you, reply to our support team from this address straight away.",
+      "action": "Contact us"
+    },
+    "two_step_on": {
+      "subject": "Two-step sign-in is on",
+      "title": "Two-step sign-in is on",
+      "body": "From now on you’ll need a code from your app as well as your password.\nKeep your recovery codes somewhere safe. They’re the way back in if you lose your phone.",
+      "action": "Review your account"
+    },
+    "two_step_off": {
+      "subject": "Two-step sign-in is off",
+      "title": "Two-step sign-in is off",
+      "body": "Your account now needs only your password.\nIf this wasn’t you, change your password and switch two-step sign-in back on.",
+      "action": "Review your account"
+    }
+  },
+  "new_connection": {
+    "subject": "You have something new",
+    "title": "You have something new",
+    "body": "Sign in to see it.",
+    "action": "Open Escarla",
+    "named": {
+      "subject": "You’ve connected with {name}",
+      "title": "You’ve connected with {name}",
+      "body": "You chose each other. The conversation is open whenever you’re ready.",
+      "action": "Say hello"
+    }
+  },
+  "new_message": {
+    "subject": "You have something new",
+    "title": "You have something new",
+    "body": "Sign in to see it.",
+    "action": "Open Escarla",
+    "named": {
+      "subject": "A message from {name}",
+      "title": "{name} has written to you",
+      "body": "We don’t include messages in emails, so it’s waiting for you inside.",
+      "action": "Read it"
+    }
+  },
+  "new_like": {
+    "subject": "You have something new",
+    "title": "You have something new",
+    "body": "Sign in to see it.",
+    "action": "Open Escarla",
+    "named": {
+      "subject": "Someone would like to meet you",
+      "title": "Someone would like to meet you",
+      "body": "They’ve liked your profile. If you like them too, you’ll be connected.",
+      "action": "See your introductions"
+    }
+  },
+  "verification_result": {
+    "verified": {
+      "subject": "Your identity check is complete",
+      "title": "Your identity is confirmed",
+      "body": "Thank you. The mark now appears on your profile, and you can start conversations.",
+      "action": "Open Escarla"
+    },
+    "failed": {
+      "subject": "About your identity check",
+      "title": "We couldn’t confirm your identity",
+      "body": "It’s often something simple, such as poor light or a document that has expired. You can try again whenever you like.",
+      "action": "Try again"
+    }
+  },
+  "safety_decision": {
+    "subject": "A decision about your account",
+    "title": "We’ve made a decision about your account",
+    "body": "Sign in to read what we decided and why. If you think we’re wrong you can appeal, and somebody else will look at it.",
+    "action": "Read the decision"
+  },
+  "appeal_decision": {
+    "subject": "The outcome of your appeal",
+    "title": "We’ve finished looking at your appeal",
+    "body": "Someone who wasn’t part of the first decision has reviewed it. Sign in to read the outcome.",
+    "action": "Read the outcome"
+  },
+  "support_reply": {
+    "subject": "A reply from Escarla",
+    "title": "We’ve replied to your request",
+    "body": "Sign in to read our answer. You can write back from the same page.",
+    "action": "Read the reply"
+  },
+  "contact_received": {
+    "subject": "We have your message ({reference})",
+    "title": "We have your message",
+    "body": "Your reference is {reference}. A person will read it and reply to this address.\nIf it’s about how we’ve used your personal information, this email also confirms that we’ve received your complaint. We’ll look into it and tell you what we find.\nIf anyone is in danger, please call the emergency services."
+  },
+  "contact_reply": {
+    "subject": "About your message ({reference})",
+    "title": "About your message",
+    "body": "{reply}\nTo add something, use our contact form and quote {reference}.",
+    "action": "Contact us"
+  },
+  "membership_started": {
+    "subject": "Your membership has started",
+    "title": "Your {plan} membership has started",
+    "body": "You paid {amount} today. It renews at {renewal} every {interval, select, month {month} other {year}}, next on {date}, until you cancel.\n{promotion}\nYou can cancel online at any time in Settings, Membership. It takes two steps.\nYou can also change your mind until {cooling_off} and have your money back, less a fair share for the days you’ve used, because you asked to start straight away.",
+    "action": "Manage membership"
+  },
+  "membership_reminder": {
+    "month": {
+      "subject": "Your membership renews every month",
+      "title": "A reminder about your membership",
+      "body": "Your {plan} membership costs {renewal} a month. The next payment is on {date}, and it carries on until you cancel.\nIf you’d rather stop, cancel before then in Settings, Membership. You won’t be charged again.",
+      "action": "Manage or cancel"
+    },
+    "year": {
+      "subject": "Your membership renews on {date}",
+      "title": "Your membership renews soon",
+      "body": "Your {plan} membership will renew on {date} for another year, at {renewal}.\nIf you’d rather stop, cancel before then in Settings, Membership. You won’t be charged. You’ll also have 14 days after it renews to change your mind.",
+      "action": "Manage or cancel"
+    },
+    "promotion": {
+      "subject": "Your introductory price is ending",
+      "title": "Your introductory price is ending",
+      "body": "From {date} your {plan} membership will cost {renewal} a {interval, select, month {month} other {year}}, the full price.\nIf you’d rather stop, cancel before then in Settings, Membership. You won’t be charged again.",
+      "action": "Manage or cancel"
+    }
+  },
+  "membership_renewed": {
+    "subject": "Your membership has renewed",
+    "title": "Your {plan} membership has renewed",
+    "body": "You paid {amount} today. The next payment is {renewal} on {date}, unless you cancel first.",
+    "action": "See your payments",
+    "year": {
+      "subject": "Your membership has renewed: you have 14 days to change your mind",
+      "title": "You can still change your mind",
+      "body": "Your {plan} membership renewed today for a year, at {amount}.\nIf you don’t want it, cancel by {cooling_off} in Settings, Membership. We’ll return what you paid, less a fair share for the days you’ve used.",
+      "action": "Manage or cancel"
+    },
+    "failed": {
+      "subject": "Your payment didn’t go through",
+      "title": "Your payment didn’t go through",
+      "body": "We couldn’t take {amount} for your {plan} membership. Nothing has changed yet, and we’ll try again over the next two weeks.\nIf it still doesn’t work, you’ll move to Standard, which is free. Nothing in your profile will be deleted.",
+      "action": "Manage membership"
+    }
+  },
+  "membership_cancelled": {
+    "subject": "Your membership is cancelled",
+    "title": "Your membership is cancelled",
+    "body": "You won’t be charged again. Your {plan} membership carries on until {date}, and then you’ll move to Standard, which is free.\nYour profile, connections and messages stay as they are.",
+    "action": "See your membership",
+    "refunded": {
+      "subject": "Your membership is cancelled and refunded",
+      "title": "Your membership is cancelled",
+      "body": "Your {plan} membership has ended today and you won’t be charged again.\nWe’re returning {amount} to the way you paid. It should reach you within 14 days.",
+      "action": "See your payments"
+    },
+    "ended": {
+      "subject": "Your membership has ended",
+      "title": "Your {plan} membership has ended",
+      "body": "You’re now on Standard, which is free. Your profile, connections and messages are as you left them.",
+      "action": "Open Escarla"
+    }
+  },
+  "refund_update": {
+    "received": {
+      "subject": "We have your refund request",
+      "title": "We have your refund request",
+      "body": "A person will read it and reply by {date}.",
+      "action": "See your payments"
+    },
+    "approved": {
+      "subject": "Your refund is on its way",
+      "title": "Your refund is on its way",
+      "body": "We’re returning {amount} to the way you paid. It should reach you within 14 days.\n{note}",
+      "action": "See your payments"
+    },
+    "declined": {
+      "subject": "About your refund request",
+      "title": "We can’t refund this payment",
+      "body": "{note}\nIf you think we’ve missed something, write to us and somebody else will look at it.",
+      "action": "Contact support"
+    }
+  },
+  "deletion_scheduled": {
+    "subject": "Your account will be deleted on {date}",
+    "title": "Your account will be deleted",
+    "body": "Your profile is hidden now. On {date} we’ll erase your account and everything in it, apart from what the law asks us to keep.\nIf you change your mind, sign in before then.",
+    "action": "Keep my account"
+  }
+}

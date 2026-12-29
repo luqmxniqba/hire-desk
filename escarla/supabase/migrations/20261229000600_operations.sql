@@ -1,5 +1,26 @@
 -- Operations: support, retention, rate limits, email, data requests and aggregate metrics.
 
+-- Files live outside the database, so deleting a row cannot delete them. However a row goes
+-- (a member's choice, retention, erasure), its file's key is left here for the application to act on.
+create table app.media_deletions (
+  storage_key text primary key,
+  queued_at timestamptz not null default now()
+);
+
+create function app.queue_media_deletion() returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  insert into app.media_deletions (storage_key) values (old.storage_key) on conflict do nothing;
+  return null;
+end
+$$;
+create trigger photos_queue_file after delete on app.photos
+  for each row execute function app.queue_media_deletion();
+create trigger attachments_queue_file after delete on app.message_attachments
+  for each row execute function app.queue_media_deletion();
+
 create sequence app.ticket_ref_seq start 2001;
 
 create table app.support_tickets (

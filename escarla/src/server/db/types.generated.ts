@@ -286,6 +286,11 @@ export interface MatchesTable {
   ended_by: string | null;
 }
 
+export interface MediaDeletionsTable {
+  storage_key: string;
+  queued_at: Generated<Timestamp>;
+}
+
 export interface MemberPrivateTable {
   user_id: string;
   birth_date: DateOnly;
@@ -422,6 +427,7 @@ export interface PhotosTable {
   content_hash: string;
   perceptual_hash: string | null;
   created_at: Generated<Timestamp>;
+  removed_at: Timestamp | null;
 }
 
 export interface PlanPricesTable {
@@ -476,10 +482,10 @@ export interface ProfilesTable {
   user_id: string;
   public_id: Generated<string>;
   display_name: string;
-  gender: Gender;
+  gender: Gender | null;
   gender_detail: string | null;
   pronouns: string | null;
-  area_id: string;
+  area_id: string | null;
   headline: Generated<string>;
   introduction: Generated<string>;
   occupation: Generated<string>;
@@ -743,6 +749,7 @@ export interface Database {
   likes: LikesTable;
   marketing_spend: MarketingSpendTable;
   matches: MatchesTable;
+  media_deletions: MediaDeletionsTable;
   member_private: MemberPrivateTable;
   message_attachments: MessageAttachmentsTable;
   messages: MessagesTable;

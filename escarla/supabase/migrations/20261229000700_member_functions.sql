@@ -78,14 +78,19 @@ set search_path = ''
 as $$
   select array_remove(array[
     case when not exists (select 1 from app.member_private where user_id = p_user) then 'birth_date' end,
-    case when not exists (select 1 from app.profiles where user_id = p_user) then 'profile' end,
+    case when not exists (
+      select 1 from app.profiles where user_id = p_user and gender is not null and area_id is not null
+    ) then 'profile' end,
     case when not exists (select 1 from app.profiles where user_id = p_user and cardinality(intentions) > 0)
       then 'intentions' end,
     case when not exists (select 1 from app.dating_preferences where user_id = p_user) then 'preferences' end,
+    -- The latest answer counts, so a consent that has been withdrawn is a missing one.
     case when (
-      select count(distinct document) from app.consents
-      where user_id = p_user and granted
-        and document in ('terms', 'privacy', 'community', 'sensitive_data')
+      select count(*) from (
+        select distinct on (document) document, granted from app.consents
+        where user_id = p_user and document in ('terms', 'privacy', 'community', 'sensitive_data')
+        order by document, recorded_at desc, id desc
+      ) latest where latest.granted
     ) < 4 then 'consents' end
   ], null)
 $$;
@@ -640,14 +645,32 @@ begin
   values (v_case.id, me, p_subject, p_category, coalesce(p_details, ''), p_source, p_message, p_photo, p_evidence_cipher)
   returning id into v_report;
 
-  -- Safety first for the gravest categories: out of discovery until a person has looked.
-  if v_priority = 'emergency' then
+  -- Safety first for the gravest categories: out of discovery until a person has looked. An account
+  -- nobody has checked, with no connection to this person, raises the case but cannot do that.
+  if v_priority = 'emergency' and (app.is_verified(me) or app.has_match(me, p_subject)) then
     update app.accounts set status = 'restricted' where id = p_subject and status = 'active';
   end if;
 
   perform app.write_audit('report.submitted', 'case', v_case.id::text, null, jsonb_build_object('category', p_category));
   if p_block then perform app.block_member(p_subject); end if;
   return v_case.reference;
+end
+$$;
+
+-- Gone at once, unless somebody has reported it. Then it disappears for everyone but the reviewer.
+create function app.remove_photo(p_photo uuid) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare me uuid := app.uid();
+begin
+  if exists (select 1 from app.reports where photo_id = p_photo and status in ('open', 'in_review')) then
+    update app.photos set removed_at = now(), status = 'rejected', audience = 'hidden', position = 999
+      where id = p_photo and user_id = me and removed_at is null;
+  else
+    delete from app.photos where id = p_photo and user_id = me;
+  end if;
+  if not found then perform app.refuse('not_found'); end if;
 end
 $$;
 
@@ -825,6 +848,6 @@ grant execute on function
   app.send_message(uuid, uuid, app.message_kind, text, app.message_state, text, jsonb, text),
   app.mark_read(uuid), app.signal_typing(uuid), app.other_read_at(uuid), app.reveal_attachment(uuid),
   app.submit_report(uuid, app.report_category, text, text, uuid, uuid, text, boolean),
-  app.submit_appeal(uuid, text), app.viewer(), app.touch_activity(), app.member_card(uuid), app.my_connections(),
+  app.remove_photo(uuid), app.submit_appeal(uuid, text), app.viewer(), app.touch_activity(), app.member_card(uuid), app.my_connections(),
   app.my_favourites(), app.my_sent_likes(), app.my_blocks(), app.my_notifications(integer)
 to authenticated;

@@ -59,7 +59,7 @@ async function seedCases(tx: Tx) {
             details: r.details,
             source: r.source,
             evidence_cipher: r.evidence
-              ? seal(JSON.stringify({ at: hoursAgo(r.hours + 1).toISOString(), text: r.evidence }), "evidence", demoId(c.subject))
+              ? seal(JSON.stringify({ at: hoursAgo(r.hours + 1).toISOString(), text: r.evidence }), "evidence", "report")
               : null,
             status: c.status === "closed" ? ("resolved" as const) : c.status === "open" ? ("open" as const) : ("in_review" as const),
             created_at: hoursAgo(r.hours),

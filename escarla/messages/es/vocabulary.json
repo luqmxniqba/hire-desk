@@ -226,5 +226,8 @@
     "strong": "Mucho en común",
     "promising": "Algunos puntos en común",
     "open": "Diferentes, y eso puede ser bueno"
+  },
+  "languageName": {
+    "bfi": "Lengua de signos británica"
   }
 }

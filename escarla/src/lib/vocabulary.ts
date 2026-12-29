@@ -140,6 +140,7 @@ export const limits = {
   introduction: 900,
   occupation: 60,
   prompt: 280,
+  photoDescription: 160,
   likeNote: 240,
   message: 2000,
   reportDetails: 2000,

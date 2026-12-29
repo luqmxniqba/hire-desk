@@ -13,7 +13,7 @@ Las cookies son pequeños archivos que un sitio web guarda en tu dispositivo. Us
 | Nombre | Para qué sirve | Cuánto dura |
 | --- | --- | --- |
 | escarla_session o escarla-auth | Mantiene tu sesión iniciada. Los scripts no pueden leerla. | Hasta que cierres sesión, o 30 días |
-| escarla_pending | Recuerda que ya has escrito tu contraseña mientras introduces el código en dos pasos | 10 minutos |
+| escarla_pending | Vincula a este navegador el código que te enviamos por correo, para que nadie más pueda usarlo | 15 minutos |
 | escarla_locale | Recuerda el idioma que has elegido | Un año |
 
 ## Otras cosas en tu dispositivo

@@ -206,7 +206,8 @@ begin
       when 'restriction' then 'restricted'::app.account_status
       when 'suspension' then 'suspended'::app.account_status
       when 'ban' then 'banned'::app.account_status
-      when 'reinstatement' then 'active'::app.account_status
+      -- Someone who never finished registering goes back to finishing, not straight into the app.
+      when 'reinstatement' then case when onboarded_at is null then 'onboarding' else 'active' end::app.account_status
       else status end,
     suspended_until = case when p_kind = 'suspension' then ends when p_kind = 'reinstatement' then null else suspended_until end
     where id = p_user;
@@ -249,7 +250,9 @@ begin
       where user_id = item.user_id and revoked_at is null and kind in ('restriction', 'suspension', 'ban')
         and (ends_at is null or ends_at > now())
     ) then
-      update app.accounts set status = 'active', suspended_until = null where id = item.user_id and status in ('restricted', 'suspended', 'banned');
+      update app.accounts set suspended_until = null,
+        status = case when onboarded_at is null then 'onboarding' else 'active' end::app.account_status
+        where id = item.user_id and status in ('restricted', 'suspended', 'banned');
     end if;
   end if;
   perform app.write_audit(case when p_overturn then 'appeal.overturned' else 'appeal.upheld' end, 'member', item.user_id::text, why);
@@ -567,6 +570,10 @@ begin
   results := results || jsonb_build_object('audit_log', n);
 
   if not p_dry_run then
+    -- Reported photographs their owner removed, once nobody needs to look at them again.
+    delete from app.photos p where p.removed_at is not null and not exists (
+      select 1 from app.reports r where r.photo_id = p.id and r.status in ('open', 'in_review')
+    );
     delete from app.rate_limits where window_start < now() - interval '2 days';
     delete from app.passes where created_at < now() - interval '180 days';
     delete from app.denied_identifiers where expires_at < now();
@@ -585,7 +592,8 @@ set search_path = ''
 as $$
 declare n integer;
 begin
-  update app.accounts set status = 'active', suspended_until = null
+  update app.accounts set suspended_until = null,
+    status = case when onboarded_at is null then 'onboarding' else 'active' end::app.account_status
     where status = 'suspended' and suspended_until is not null and suspended_until <= now();
   get diagnostics n = row_count;
   return n;

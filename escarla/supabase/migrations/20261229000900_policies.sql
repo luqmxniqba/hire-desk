@@ -51,12 +51,12 @@ create policy "own prompts" on app.profile_prompts for all to authenticated
   using (user_id = app.uid()) with check (user_id = app.uid());
 
 -- Storage keys and hashes are not readable, even by the photograph's owner.
-grant select (id, user_id, position, width, height, veil_data, alt_text, audience, status, rejection_reason, created_at)
+grant select (id, user_id, position, width, height, veil_data, alt_text, audience, status, rejection_reason, created_at, removed_at)
   on app.photos to authenticated;
 grant update (position, alt_text, audience) on app.photos to authenticated;
-create policy "own photographs" on app.photos for select to authenticated using (user_id = app.uid());
+create policy "own photographs" on app.photos for select to authenticated using (user_id = app.uid() and removed_at is null);
 create policy "arrange own photographs" on app.photos for update to authenticated
-  using (user_id = app.uid()) with check (user_id = app.uid());
+  using (user_id = app.uid() and removed_at is null) with check (user_id = app.uid());
 
 grant select, insert, update on app.dating_preferences to authenticated;
 create policy "own preferences" on app.dating_preferences for all to authenticated
@@ -181,7 +181,7 @@ create policy "staff read accounts" on app.accounts for select to escarla_staff 
 create policy "staff read profiles" on app.profiles for select to escarla_staff using (app.staff_can('members.read'));
 create policy "staff read activity counts" on app.active_days for select to escarla_staff using (app.staff_can('analytics.read'));
 
-grant select (id, user_id, position, width, height, veil_data, alt_text, audience, status, rejection_reason, created_at, perceptual_hash)
+grant select (id, user_id, position, width, height, veil_data, alt_text, audience, status, rejection_reason, created_at, removed_at, perceptual_hash)
   on app.photos to escarla_staff;
 create policy "staff read photographs" on app.photos for select to escarla_staff using (app.staff_can('members.read'));
 
@@ -302,7 +302,7 @@ set search_path = ''
 as $$
 begin
   perform pg_advisory_xact_lock(hashtextextended('photos:' || new.user_id::text, 0));
-  if (select count(*) from app.photos where user_id = new.user_id)
+  if (select count(*) from app.photos where user_id = new.user_id and removed_at is null)
      >= coalesce((app.entitlement(new.user_id, 'photo_limit'))::integer, 6) then
     perform app.refuse('photo_limit');
   end if;

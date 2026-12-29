@@ -10,7 +10,7 @@ Start with a clear picture of your face, in daylight, without sunglasses. After 
 
 - The first photograph should show only you.
 - Pictures should be recent, and at least 480 pixels on the shorter side.
-- JPEG, PNG, WebP and HEIC all work, up to 10 MB.
+- JPEG, PNG and WebP all work, up to 10 MB. Pictures from an iPhone are converted for you.
 
 We remove hidden details, such as where a picture was taken, before anyone sees it.
 

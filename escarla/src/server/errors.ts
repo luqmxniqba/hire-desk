@@ -51,6 +51,7 @@ export const domainErrorKeys = [
   "promotion_invalid",
   "already_subscribed",
   "already_verified",
+  "verification_waiting",
   "two_step_required",
   "assistance_off",
   "invalid_request",

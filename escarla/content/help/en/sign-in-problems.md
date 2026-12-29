@@ -6,7 +6,7 @@ order: 1
 keywords: password forgot reset login locked code email
 ---
 
-**Forgotten your password?** Choose “Forgotten your password?” on the sign-in page. We’ll email a six-digit code that works for ten minutes.
+**Forgotten your password?** Choose “Forgotten your password?” on the sign-in page. We’ll email a six-digit code that works for fifteen minutes.
 
 **No email?** Look in your junk folder and check the address for typing mistakes. We always say an email has been sent, even if there’s no account at that address, so that nobody can find out who’s a member.
 

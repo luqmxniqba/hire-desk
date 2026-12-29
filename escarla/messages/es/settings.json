@@ -1,1 +1,208 @@
-{}
+{
+  "title": "Ajustes",
+  "saved": "Guardado.",
+  "back": "Todos los ajustes",
+  "sections": {
+    "profile": {
+      "title": "Perfil",
+      "body": "Fotografías, palabras y quién ve cada parte"
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "body": "Quién puede encontrarte, qué ve y a quién has bloqueado"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "body": "Sobre qué te escribimos y con cuánta discreción"
+    },
+    "security": {
+      "title": "Seguridad",
+      "body": "Contraseña, verificación en dos pasos, dispositivos y actividad"
+    },
+    "membership": {
+      "title": "Suscripción",
+      "body": "Tu plan, pagos, cancelación y reembolsos"
+    },
+    "data": {
+      "title": "Tus datos",
+      "body": "Descárgalo todo y consulta lo que has aceptado"
+    },
+    "account": {
+      "title": "Cuenta",
+      "body": "Idioma, correo electrónico, pausar y eliminar"
+    }
+  },
+  "privacy": {
+    "who": "Quién puede encontrarte",
+    "discoverable": "Mostrarme en Descubrir",
+    "discoverableDetail": "Pueden encontrarte los miembros que encajan con tus preferencias. Si lo desactivas, solo tus conexiones verán tu perfil.",
+    "incognito": "Incógnito",
+    "incognitoDetail": "Solo te ven las personas a las que has dado «me gusta» y tus conexiones. Nadie más sabrá que estás aquí.",
+    "incognitoLocked": "Incógnito forma parte de Elite. Ocultarte por completo de Descubrir es gratis para todos.",
+    "sees": "Qué ven",
+    "precision": "Tu ubicación",
+    "precisionDetail": "Los miembros nunca ven más que esto. Tampoco nosotros sabemos tu posición exacta.",
+    "distance": "Mostrar la distancia aproximada",
+    "distanceDetail": "Redondeada y medida entre ciudades, no entre personas.",
+    "active": "Mostrar cuándo he estado activo",
+    "activeDetail": "Como mucho, «activo esta semana». Nunca una hora.",
+    "conversations": "En las conversaciones",
+    "receipts": "Confirmaciones de lectura",
+    "receiptsDetail": "Solo verás las suyas mientras puedan ver las tuyas.",
+    "typing": "Mostrar cuándo estoy escribiendo",
+    "typingDetail": "También funciona en ambos sentidos.",
+    "retention": "Eliminar mensajes automáticamente",
+    "retentionDetail": "Se aplica a los dos lados de tus conversaciones. Si ambos habéis elegido un plazo, vale el más corto.",
+    "retentionKeep": "Conservarlos",
+    "retentionDays": "Tras {days, plural, =30 {30 días} =90 {90 días} =180 {seis meses} =365 {un año} other {# días}}",
+    "retentionLocked": "Elegir un plazo forma parte de Premium y Elite. Puedes eliminar una conversación terminando la conexión cuando quieras.",
+    "help": "Sugerencias y ayuda",
+    "ranking": "Ordenar las presentaciones para mí",
+    "rankingDetail": "Usa lo que habéis escrito tú y los demás para poner primero a quien mejor encaja. Si lo desactivas, verás primero a quien haya estado activo más recientemente.",
+    "assistance": "Ayuda para escribir",
+    "assistanceDetail": "Sugerencias para tu perfil y tus primeros mensajes, solo cuando las pidas. Nunca se envía nada por ti.",
+    "blocked": "Miembros bloqueados",
+    "blockedBody": "No pueden verte ni tú a ellos. No se les ha avisado.",
+    "blockedNone": "No has bloqueado a nadie.",
+    "blockedOn": "Bloqueado el {date}",
+    "unblock": "Desbloquear",
+    "unblocked": "Has desbloqueado a {name}. No volveréis a conectar salvo que los dos queráis.",
+    "consent": "Información sensible",
+    "consentBody": "Aceptaste que usemos tu género y a quién quieres conocer para presentarte a personas. Sin eso no podemos ofrecer un servicio de citas, así que retirarlo cierra tu cuenta.",
+    "consentAction": "Retirarlo y cerrar mi cuenta"
+  },
+  "notifications": {
+    "email": "Correo electrónico",
+    "discreet": "Correos discretos",
+    "discreetDetail": "Sin nombres y sin mencionar las citas, ni en el asunto ni en el mensaje. Quien mire tu bandeja de entrada no descubrirá nada.",
+    "matches": "Cuando tenga una nueva conexión",
+    "messages": "Cuando alguien me escriba",
+    "likes": "Cuando le guste a alguien",
+    "news": "Noticias ocasionales de Escarla",
+    "always": "Siempre te escribiremos sobre seguridad, pagos, renovaciones y decisiones de protección, porque querrías saberlo o porque la ley nos obliga."
+  },
+  "security": {
+    "staff": "Tu función en el equipo exige la verificación en dos pasos. Actívala aquí y se abrirá Administración.",
+    "password": {
+      "title": "Contraseña",
+      "current": "Contraseña actual",
+      "next": "Contraseña nueva",
+      "nextHint": "Al menos 12 caracteres. Una frase corta funciona muy bien.",
+      "submit": "Cambiar la contraseña",
+      "done": "Contraseña cambiada. Hemos cerrado la sesión en tus otros dispositivos."
+    },
+    "twoStep": {
+      "title": "Verificación en dos pasos",
+      "on": "Activada",
+      "off": "Desactivada",
+      "body": "Un código de una aplicación de tu teléfono, además de la contraseña. Es la mejor protección que puede tener tu cuenta.",
+      "setUp": "Configurar la verificación en dos pasos",
+      "password": "Escribe tu contraseña para empezar",
+      "scan": "Escanéalo con una aplicación de autenticación",
+      "scanBody": "Sirven Google Authenticator, 1Password, Contraseñas de Apple y casi todas las demás.",
+      "manual": "O escribe esta clave",
+      "code": "Código de la aplicación",
+      "confirm": "Activar",
+      "codesTitle": "Tus códigos de recuperación",
+      "codesBody": "Si pierdes el teléfono, uno de estos códigos te permitirá volver a entrar. Cada uno sirve una vez. No podemos volver a mostrarlos, así que guárdalos ahora.",
+      "codesSaved": "Los he guardado",
+      "codesLeft": "{count, plural, =0 {No te quedan códigos de recuperación} one {Queda # código de recuperación} other {Quedan # códigos de recuperación}}",
+      "codesNew": "Obtener códigos nuevos",
+      "remove": "Desactivar",
+      "removeTitle": "¿Desactivar la verificación en dos pasos?",
+      "removeBody": "Bastará con tu contraseña para iniciar sesión. Escríbela para confirmar.",
+      "removed": "La verificación en dos pasos está desactivada."
+    },
+    "devices": {
+      "title": "Dispositivos con la sesión iniciada",
+      "body": "¿No reconoces alguno? Cierra su sesión y cambia la contraseña.",
+      "current": "Este dispositivo",
+      "seen": "Último uso: {when}",
+      "end": "Cerrar sesión",
+      "ended": "Sesión cerrada.",
+      "endOthers": "Cerrar sesión en todos los demás",
+      "endedOthers": "Hemos cerrado la sesión en todos los demás dispositivos."
+    },
+    "activity": {
+      "title": "Actividad de la cuenta",
+      "body": "Se conserva durante {days} días. El tipo de dispositivo, nunca tu ubicación.",
+      "none": "Todavía no hay nada registrado.",
+      "kinds": {
+        "account_opened": "Cuenta creada",
+        "signed_in": "Inicio de sesión",
+        "signed_in_demo": "Abierta desde las herramientas de demostración",
+        "password_changed": "Contraseña cambiada",
+        "password_reset": "Contraseña restablecida por correo",
+        "email_changed": "Correo electrónico cambiado",
+        "two_step_on": "Verificación en dos pasos activada",
+        "two_step_off": "Verificación en dos pasos desactivada",
+        "recovery_code_used": "Inicio de sesión con un código de recuperación",
+        "session_ended": "Sesión cerrada en un dispositivo",
+        "data_exported": "Datos descargados",
+        "account_paused": "Cuenta pausada",
+        "account_resumed": "Cuenta reabierta",
+        "deletion_requested": "Eliminación solicitada",
+        "deletion_cancelled": "Eliminación cancelada"
+      }
+    }
+  },
+  "data": {
+    "export": {
+      "title": "Descargar mis datos",
+      "body": "Todo lo que tenemos sobre ti: tu perfil, preferencias, «me gusta», mensajes, pagos y consentimientos, con la lista de tus fotografías. El archivo es JSON, que cualquier ordenador puede abrir y otros servicios pueden leer.",
+      "password": "Escribe tu contraseña para continuar",
+      "submit": "Descargar",
+      "done": "La descarga ha empezado. Guárdala en un lugar seguro: contiene tus mensajes."
+    },
+    "consents": {
+      "title": "Lo que has aceptado",
+      "documents": {
+        "terms": "Términos del servicio",
+        "privacy": "Política de privacidad, leída",
+        "community": "Normas de la comunidad",
+        "sensitive_data": "Uso de información sensible para las presentaciones",
+        "marketing": "Noticias por correo",
+        "immediate_service": "Suscripción de pago con inicio inmediato"
+      },
+      "granted": "Aceptado el {date}",
+      "declined": "Rechazado el {date}",
+      "version": "Versión {version}"
+    },
+    "keep": {
+      "title": "Cuánto tiempo guardamos las cosas",
+      "body": "La lista completa, con los motivos, está en nuestra <link>política de privacidad</link>."
+    }
+  },
+  "account": {
+    "language": "Idioma",
+    "currency": "Moneda de los precios",
+    "currencyDetail": "Se aplica a las suscripciones nuevas. La que ya tengas mantiene su moneda.",
+    "email": {
+      "title": "Correo electrónico",
+      "current": "Inicias sesión con {email}.",
+      "next": "Correo electrónico nuevo",
+      "password": "Tu contraseña",
+      "submit": "Enviar un código",
+      "sent": "Hemos enviado un código a {email}.",
+      "code": "Código de seis cifras",
+      "confirm": "Cambiar la dirección",
+      "done": "Tu correo electrónico ha cambiado."
+    },
+    "pause": {
+      "title": "Pausar tu cuenta",
+      "body": "Tu perfil desaparece y tus conversaciones te esperan. Vuelve cuando quieras iniciando sesión.",
+      "membership": "Una suscripción de pago sigue activa mientras no estás, así que cancélala antes si prefieres no pagar.",
+      "submit": "Pausar mi cuenta",
+      "confirmTitle": "¿Pausar tu cuenta?"
+    },
+    "delete": {
+      "title": "Eliminar tu cuenta",
+      "body": "Tu perfil se oculta de inmediato. A los {days} días borramos para siempre tu cuenta, tus fotografías y tus mensajes. Inicia sesión antes si cambias de idea.",
+      "membership": "Cualquier suscripción de pago se cancela al mismo tiempo.",
+      "submit": "Eliminar mi cuenta",
+      "confirmTitle": "¿Eliminar tu cuenta?",
+      "confirmBody": "Te escribiremos con la fecha. Quizá quieras descargar antes tus datos.",
+      "password": "Escribe tu contraseña para confirmar"
+    }
+  }
+}

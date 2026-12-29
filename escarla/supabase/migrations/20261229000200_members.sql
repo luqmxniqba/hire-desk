@@ -85,10 +85,11 @@ create table app.profiles (
   user_id uuid primary key references app.accounts (id) on delete cascade,
   public_id text not null unique default app.short_id(12),
   display_name text not null check (char_length(display_name) between 2 and 32),
-  gender app.gender not null,
+  -- Gender and place arrive a step at a time during onboarding, and are required before publishing.
+  gender app.gender,
   gender_detail text check (char_length(gender_detail) <= 40),
   pronouns text check (char_length(pronouns) <= 24),
-  area_id text not null references app.areas (id),
+  area_id text references app.areas (id),
   headline text not null default '' check (char_length(headline) <= 90),
   introduction text not null default '' check (char_length(introduction) <= 900),
   occupation text not null default '' check (char_length(occupation) <= 60),
@@ -106,7 +107,8 @@ create table app.profiles (
   tone text not null default 'ivory' check (tone in ('ivory', 'obsidian', 'burgundy')),
   published_at timestamptz,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint profiles_published_complete check (published_at is null or (gender is not null and area_id is not null))
 );
 create index profiles_area_idx on app.profiles (area_id);
 create index profiles_interests_idx on app.profiles using gin (interests);
@@ -155,7 +157,10 @@ create table app.photos (
   rejection_reason text,
   content_hash text not null,
   perceptual_hash bit(64),
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- Set when a member removes a photograph that somebody has reported: gone for everyone except
+  -- the reviewer, and deleted when the report is closed.
+  removed_at timestamptz
 );
 create index photos_user_idx on app.photos (user_id, position);
 create index photos_hash_idx on app.photos (content_hash);

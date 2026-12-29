@@ -1,18 +1,48 @@
 {
+  "arches": {
+    "width": 832,
+    "height": 1216,
+    "blur": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoLABAAA4BaJQBOgBujmN4BMkAA/qy+GJFF4KZ4Xvgd6GXSkwSrvIMueW8vBqmO+m7TnsQxspo2wWPcbUvyo22xCwPG6DAAAAA="
+  },
   "bar": {
     "width": 896,
     "height": 1152,
     "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoMABAAA4BaJZQCw7ELZSxI+cWAAP7xng/LJBgALc7Ax8eiownn/nD96CGAB2o+eX5umwE/eQMRw/CWo9rTzwAuHsJAAA=="
+  },
+  "coast": {
+    "width": 1216,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAAAQAgCdASoQAAsAA4BaJQBdgCLY9F4c5RhMAP7wCO5uT7GJi+8UtKUnrCk3Y4LehFuPh0+razwpNTRhdmbprb9Fj2dUyDmi2ky+eZMNtBmc/JH0I+QAAAAA"
+  },
+  "curtain": {
+    "width": 832,
+    "height": 1040,
+    "blur": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAADwAQCdASoNABAAA4BaJYgCdADHSdiRUPgA+TFwYed0Ckg6wtgr6R97kHFw3t5VTeocBgruHj0ReRxZvd3yfhqBuKAVKZ/2mIY0Wo0n4Rl91tiHZccOwAAA"
   },
   "gallery": {
     "width": 1216,
     "height": 832,
     "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAABwAgCdASoQAAsAA4BaJZwCdAEWz8dvZuAOzMkAAPhXrQNQLMFNu8uctD+A+3kS9kyU3V5PuNk5llkmQgZD/slVI/1A8N1nF1O21lDaHsmgAA=="
   },
+  "key": {
+    "width": 1040,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoQAA0AA4BaJZQCdAD0iBocAAD+4wRNtFlT27FQWYIa7ME/cUx5X0xOiSmMOrrsGIsYFjSQ0n4sJJvZksy03Vt9cVbS6AAA"
+  },
+  "lobby": {
+    "width": 1216,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAsAA4BaJQBOgBk2yW8DAAD+8QTu6sOjsHTHqSGXlPdN7wlJqb6Z/52HXo8oGBSGigy93eePdpEIITfQsAAA"
+  },
   "portrait": {
     "width": 832,
     "height": 1040,
     "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoNABAAA4BaJZQCw7C8eXM2zwAA/u6vIqMyndPj34eiKfYunECRRThKaZLZnfoNkG3yupkvAtPpbqGEsEZX6tYxD62MPP1wGKfpwAAA"
+  },
+  "rail": {
+    "width": 1216,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACQAQCdASoQAAsAA4BaJQBOgBBiwYAA/mbfecZfveFo57PZSREVWyM5oS4E7bEtd/oyNg0PkZ3gemG6W69BT5YOCMaMoRcOT3GouS1VDs20516thHhQUwe5O+BXmH2k+JllAAAA"
   },
   "street": {
     "width": 1152,

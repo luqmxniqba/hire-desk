@@ -35,7 +35,8 @@ export async function processImage(input: Buffer, folder: "photos" | "attachment
   let shortest = 0;
   try {
     const metadata = await source.metadata();
-    format = metadata.format;
+    // AVIF arrives as "heif" too. HEIC proper needs a licensed decoder, so browsers convert it first.
+    format = metadata.format === "heif" && metadata.compression !== "av1" ? "heic" : metadata.format;
     shortest = Math.min(metadata.width ?? 0, metadata.height ?? 0);
   } catch {
     throw new DomainError("photo_unreadable");

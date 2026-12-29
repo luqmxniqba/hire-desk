@@ -188,6 +188,7 @@ language sql stable security definer
 set search_path = ''
 as $$
   select case
+    when ph.removed_at is not null then null
     when ph.user_id = p_viewer then 'clear'
     when ph.status <> 'approved' or ph.audience = 'hidden' then null
     when not app.can_view_profile(p_viewer, ph.user_id) then null

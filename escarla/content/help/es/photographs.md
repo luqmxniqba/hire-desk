@@ -10,7 +10,7 @@ Empieza con una imagen clara de tu cara, con luz de día y sin gafas de sol. Des
 
 - En la primera fotografía deberías salir solo tú.
 - Las fotos deben ser recientes y tener al menos 480 píxeles en el lado más corto.
-- Valen JPEG, PNG, WebP y HEIC, de hasta 10 MB.
+- Valen JPEG, PNG y WebP, de hasta 10 MB. Las fotos de un iPhone se convierten solas.
 
 Eliminamos datos ocultos, como el lugar donde se tomó la imagen, antes de que nadie la vea.
 

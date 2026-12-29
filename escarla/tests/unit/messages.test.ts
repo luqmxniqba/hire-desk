@@ -16,9 +16,18 @@ function flatten(value: unknown, prefix = ""): Map<string, string> {
   return result;
 }
 const load = (locale: string, file: string) => flatten(JSON.parse(readFileSync(path.join(folder, locale, file), "utf8")));
-/** The names of the values a message expects, ignoring the words around them. */
-const placeholders = (text: string) =>
-  [...new Set([...text.matchAll(/\{(\w+)(?=[,}])/g)].map((match) => match[1]))].sort().join(",");
+/** The names of the values a message expects. Words inside a plural or select branch don't count. */
+const placeholders = (text: string) => {
+  const names = new Set<string>();
+  let depth = 0;
+  for (let index = 0; index < text.length; index += 1) {
+    if (text[index] === "}") depth -= 1;
+    if (text[index] !== "{") continue;
+    if (depth === 0) names.add(/^\{\s*(\w+)/.exec(text.slice(index))?.[1] ?? "?");
+    depth += 1;
+  }
+  return [...names].sort().join(",");
+};
 const tags = (text: string) => [...new Set([...text.matchAll(/<(\w+)>/g)].map((match) => match[1]))].sort().join(",");
 
 describe("interface text", () => {

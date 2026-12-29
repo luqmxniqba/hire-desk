@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type InputProps = Omit<ComponentProps<"input">, "type" | "children">;
+type InputProps = Omit<ComponentProps<"input">, "type" | "children" | "title">;
 
 /** A checkbox or radio that looks like a chip. The native input does the work. */
 export function ChoiceChip({
