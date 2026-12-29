@@ -1,0 +1,135 @@
+{
+  "meta": {
+    "title": "Escarla",
+    "template": "%s | Escarla",
+    "description": "Un lugar privado y con identidad verificada para que personas adultas conozcan a alguien compatible. Tú decides quién te ve, y las conversaciones se abren solo cuando ambas personas se eligen."
+  },
+  "nav": {
+    "label": "Principal",
+    "experience": "La experiencia",
+    "membership": "Suscripción",
+    "safety": "Seguridad",
+    "help": "Ayuda",
+    "signIn": "Iniciar sesión",
+    "join": "Unirse",
+    "account": "Abrir Escarla",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
+  },
+  "footer": {
+    "label": "Pie de página",
+    "line": "Para personas adultas que prefieren conocerse a mirar escaparates.",
+    "groups": {
+      "escarla": "Escarla",
+      "safety": "Seguridad",
+      "help": "Ayuda",
+      "legal": "Legal"
+    },
+    "links": {
+      "experience": "La experiencia",
+      "membership": "Suscripción y precios",
+      "questions": "Preguntas",
+      "join": "Crear tu perfil",
+      "safety": "Centro de seguridad",
+      "report": "Denunciar algo",
+      "guidelines": "Normas de la comunidad",
+      "meeting": "Quedar con seguridad",
+      "helplines": "Teléfonos de ayuda",
+      "help": "Artículos de ayuda",
+      "contact": "Contacto",
+      "cancel": "Cancelar una suscripción",
+      "terms": "Términos del servicio",
+      "privacy": "Política de privacidad",
+      "cookies": "Política de cookies",
+      "subscriptions": "Suscripciones y cancelación",
+      "reporting": "Procedimiento de denuncias"
+    },
+    "emergency": "¿Peligro inmediato? Llama al {number}.",
+    "imagery": "Las fotografías de este sitio son ilustraciones generadas por ordenador. Ninguna muestra a un miembro.",
+    "draft": "Nuestros documentos legales son borradores pendientes de revisión por un abogado cualificado.",
+    "adults": "© {year} Escarla. Solo para mayores de 18 años."
+  },
+  "contact": {
+    "title": "Contacto",
+    "lead": "Si ya eres miembro, la respuesta más rápida está dentro de la aplicación, donde podemos ver la cuenta por la que preguntas.",
+    "memberTitle": "Ya soy miembro",
+    "memberBody": "Abre Soporte para escribirnos, seguir una consulta o encontrar una respuesta.",
+    "memberAction": "Ir a Soporte",
+    "formTitle": "No soy miembro o no puedo entrar",
+    "name": "Tu nombre",
+    "email": "Correo electrónico",
+    "topic": "De qué se trata",
+    "topics": {
+      "access": "No puedo entrar en mi cuenta",
+      "report": "Quiero denunciar algo y no tengo cuenta",
+      "images": "Alguien usa mi fotografía o mi nombre",
+      "privacy": "Privacidad o protección de datos",
+      "press": "Prensa",
+      "other": "Otra cosa"
+    },
+    "message": "Mensaje",
+    "messageHint": "No incluyas contraseñas, documentos de identidad ni datos de pago.",
+    "send": "Enviar mensaje",
+    "sentTitle": "Gracias. Hemos recibido tu mensaje.",
+    "sentBody": "Responderemos a la dirección que nos has dado. Si alguien corre peligro ahora, llama al {number}.",
+    "urgentTitle": "Si alguien está en peligro",
+    "urgentBody": "Llama primero al {number}. Después cuéntanoslo y actuaremos sobre la cuenta.",
+    "category": "¿Qué está pasando?",
+    "reference": "Tu referencia es {reference}."
+  },
+  "help": {
+    "title": "Ayuda",
+    "lead": "Respuestas breves sobre cómo usar Escarla.",
+    "search": "Buscar en la ayuda",
+    "none": "Todavía no hay nada que coincida. Prueba con menos palabras o escríbenos.",
+    "topics": {
+      "start": "Primeros pasos",
+      "privacy": "Privacidad",
+      "membership": "Suscripción",
+      "safety": "Seguridad",
+      "account": "Tu cuenta"
+    },
+    "still": "¿Sigues con dudas?",
+    "contact": "Contacto",
+    "back": "Todos los artículos",
+    "searchAction": "Buscar"
+  },
+  "legal": {
+    "draftTitle": "Borrador pendiente de revisión legal",
+    "draftBody": "Este documento se ha escrito junto con el producto para mostrar lo que debe cubrir. No lo ha revisado un abogado cualificado, y debe hacerlo antes de que Escarla se abra al público.",
+    "updated": "Borrador del {date}",
+    "contents": "En esta página",
+    "documents": "Documentos legales",
+    "hours": "{count, plural, one {# hora} other {# horas}}",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "years": "{count, plural, one {# año} other {# años}}",
+    "retention": {
+      "what": "Qué",
+      "long": "Cuánto tiempo",
+      "items": {
+        "abandoned_registrations": "Registros que no se terminaron",
+        "ended_conversations": "Conversaciones tras terminar una conexión, para que cualquiera de los dos pueda denunciarlas",
+        "notifications": "Avisos",
+        "account_activity": "Tu historial de accesos y seguridad",
+        "active_days": "Qué días se usó tu cuenta",
+        "email_outbox": "Un registro de los correos que te enviamos",
+        "unsuccessful_verifications": "Resultados de verificaciones que no se superaron",
+        "closed_reports": "Casos de seguridad cerrados, con sus pruebas",
+        "support_requests": "Consultas a soporte, una vez resueltas",
+        "payment_records": "Facturas y pagos",
+        "audit_log": "El registro de lo que hizo nuestro equipo"
+      }
+    },
+    "missing": {
+      "company": "nombre de la empresa por confirmar",
+      "company_number": "número por confirmar",
+      "address": "domicilio social por confirmar",
+      "ico_number": "número de registro por confirmar",
+      "privacy_email": "dirección de protección de datos por confirmar",
+      "legal_email": "dirección para solicitudes legales por confirmar",
+      "data_region": "región de alojamiento por confirmar",
+      "verification_provider": "proveedor de verificación por designar",
+      "payment_provider": "proveedor de pagos por designar"
+    }
+  }
+}

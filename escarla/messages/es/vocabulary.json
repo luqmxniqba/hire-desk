@@ -1,0 +1,230 @@
+{
+  "gender": {
+    "woman": "Mujer",
+    "man": "Hombre",
+    "non_binary": "No binario",
+    "self_described": "Prefiero describirlo"
+  },
+  "seeking": {
+    "woman": "Mujeres",
+    "man": "Hombres",
+    "non_binary": "Personas no binarias",
+    "self_described": "Personas que describen su género con sus palabras"
+  },
+  "intention": {
+    "lasting_partnership": "Una relación duradera",
+    "companionship": "Compañía",
+    "shared_adventures": "Aventuras compartidas",
+    "friendship_first": "Amistad primero",
+    "open_to_see": "Ver qué surge"
+  },
+  "intentionDetail": {
+    "lasting_partnership": "Alguien con quien construir una vida",
+    "companionship": "Buena compañía, a menudo, sin guion",
+    "shared_adventures": "Viajes, noches fuera, cosas nuevas",
+    "friendship_first": "Conocernos y ver qué pasa",
+    "open_to_see": "Todavía sin una idea fija"
+  },
+  "pace": {
+    "unhurried": "Sin prisa",
+    "steady": "Paso a paso",
+    "spontaneous": "Espontáneo"
+  },
+  "paceDetail": {
+    "unhurried": "Prefiero tomarme mi tiempo",
+    "steady": "Una cita, luego otra, y ya veremos",
+    "spontaneous": "Esta noche es tan buena como cualquiera"
+  },
+  "tone": {
+    "ivory": "Marfil",
+    "obsidian": "Obsidiana",
+    "burgundy": "Burdeos"
+  },
+  "interestCategory": {
+    "culture": "Cultura",
+    "table": "La mesa",
+    "travel": "Viajes",
+    "outdoors": "Aire libre",
+    "movement": "Movimiento",
+    "mind": "Mente",
+    "home": "Hogar"
+  },
+  "interest": {
+    "contemporary_art": "Arte contemporáneo",
+    "architecture": "Arquitectura",
+    "theatre": "Teatro",
+    "opera": "Ópera",
+    "ballet": "Ballet",
+    "cinema": "Cine",
+    "literature": "Literatura",
+    "photography": "Fotografía",
+    "live_music": "Música en directo",
+    "jazz": "Jazz",
+    "museums": "Museos",
+    "design": "Diseño",
+    "fashion": "Moda",
+    "antiques": "Antigüedades",
+    "fine_dining": "Restaurantes",
+    "cooking": "Cocinar",
+    "wine": "Vino",
+    "cocktails": "Cócteles",
+    "coffee": "Café",
+    "baking": "Repostería",
+    "markets": "Mercados",
+    "slow_travel": "Viajar despacio",
+    "city_breaks": "Escapadas urbanas",
+    "rail_journeys": "Viajes en tren",
+    "islands": "Islas",
+    "road_trips": "Viajes por carretera",
+    "mountains": "Montaña",
+    "sailing": "Vela",
+    "hiking": "Senderismo",
+    "skiing": "Esquí",
+    "riding": "Equitación",
+    "gardens": "Jardines",
+    "wild_swimming": "Nadar al aire libre",
+    "cycling": "Ciclismo",
+    "golf": "Golf",
+    "tennis": "Tenis",
+    "yoga": "Yoga",
+    "pilates": "Pilates",
+    "running": "Correr",
+    "strength": "Entrenamiento de fuerza",
+    "dance": "Baile",
+    "climbing": "Escalada",
+    "entrepreneurship": "Crear empresas",
+    "philanthropy": "Filantropía",
+    "philosophy": "Filosofía",
+    "history": "Historia",
+    "science": "Ciencia",
+    "technology": "Tecnología",
+    "economics": "Economía",
+    "languages": "Idiomas",
+    "meditation": "Meditación",
+    "interiors": "Interiorismo",
+    "dogs": "Perros",
+    "cats": "Gatos",
+    "vinyl": "Vinilos",
+    "ceramics": "Cerámica",
+    "classic_cars": "Coches clásicos",
+    "board_games": "Juegos de mesa"
+  },
+  "lifestyle": {
+    "rhythm": "Ritmo",
+    "travel": "Viajes",
+    "drinks": "Alcohol",
+    "smokes": "Tabaco",
+    "family": "Hijos"
+  },
+  "lifestyleOption": {
+    "rhythm": {
+      "early": "Madruga",
+      "late": "Trasnocha",
+      "varies": "Depende"
+    },
+    "travel": {
+      "often": "Viaja a menudo",
+      "sometimes": "Viaja de vez en cuando",
+      "rarely": "Mejor en casa"
+    },
+    "drinks": {
+      "yes": "Bebe",
+      "socially": "Bebe en ocasiones",
+      "no": "No bebe"
+    },
+    "smokes": {
+      "no": "No fuma",
+      "sometimes": "Fuma de vez en cuando",
+      "yes": "Fuma"
+    },
+    "family": {
+      "have_children": "Tiene hijos",
+      "want_children": "Le gustaría tener hijos",
+      "no_children": "Sin hijos",
+      "open": "Abierto a hablar de hijos"
+    }
+  },
+  "prompt": {
+    "a_perfect_evening": "Una noche perfecta",
+    "im_drawn_to": "Me atrae",
+    "lately_learning": "Últimamente estoy aprendiendo",
+    "a_place_i_return_to": "Un lugar al que vuelvo",
+    "i_make_time_for": "Siempre encuentro tiempo para",
+    "ask_me_about": "Pregúntame por",
+    "the_table_i_book": "La mesa que reservo",
+    "an_opinion_i_hold": "Una opinión que defiendo"
+  },
+  "audience": {
+    "everyone": "Miembros",
+    "connections": "Conexiones",
+    "hidden": "Solo yo"
+  },
+  "audienceDetail": {
+    "everyone": "Cualquier miembro que pueda ver tu perfil",
+    "connections": "Solo las personas con las que has conectado",
+    "hidden": "Nadie más"
+  },
+  "audienceField": {
+    "occupation": "Trabajo",
+    "intentions": "Lo que busco",
+    "interests": "Intereses",
+    "languages": "Idiomas",
+    "lifestyle": "Estilo de vida",
+    "prompts": "Frases"
+  },
+  "precision": {
+    "area": "Ciudad o zona",
+    "region": "Solo la región",
+    "country": "Solo el país"
+  },
+  "reportCategory": {
+    "immediate_danger": "Alguien está en peligro",
+    "underage": "Podría ser menor de 18 años",
+    "coercion_or_trafficking": "Coacción o trata de personas",
+    "intimate_image_abuse": "Imágenes íntimas difundidas o usadas como amenaza",
+    "soliciting_payment": "Pide u ofrece dinero",
+    "scam_or_fraud": "Estafa o fraude",
+    "unwanted_images": "Imágenes sexuales no deseadas",
+    "harassment": "Acoso o amenazas",
+    "hate": "Odio o discriminación",
+    "impersonation": "Se hace pasar por otra persona",
+    "stolen_photographs": "Fotografías robadas",
+    "other": "Otra cosa"
+  },
+  "reportCategoryDetail": {
+    "immediate_danger": "Tú u otra persona corréis peligro ahora mismo",
+    "underage": "Cualquier indicio de que esta persona es menor",
+    "coercion_or_trafficking": "Alguien está siendo controlado, forzado o vendido",
+    "intimate_image_abuse": "Imágenes privadas difundidas o usadas para amenazar",
+    "soliciting_payment": "Dinero o regalos a cambio de tiempo o de sexo",
+    "scam_or_fraud": "Peticiones de dinero, inversiones, enlaces sospechosos",
+    "unwanted_images": "Imágenes sexuales que no has pedido",
+    "harassment": "Insultos, amenazas o no aceptar un no",
+    "hate": "Ataques por ser quien se es",
+    "impersonation": "Una identidad falsa o un nombre prestado",
+    "stolen_photographs": "Fotos que pertenecen a otra persona",
+    "other": "Cuéntanoslo con tus palabras"
+  },
+  "supportTopic": {
+    "account": "Mi cuenta",
+    "membership": "Suscripción y pagos",
+    "verification": "Verificación de identidad",
+    "safety": "Seguridad",
+    "privacy": "Privacidad y mis datos",
+    "other": "Otra cosa"
+  },
+  "plan": {
+    "standard": "Standard",
+    "premium": "Premium",
+    "elite": "Elite"
+  },
+  "interval": {
+    "month": "Mensual",
+    "year": "Anual"
+  },
+  "level": {
+    "strong": "Mucho en común",
+    "promising": "Algunos puntos en común",
+    "open": "Diferentes, y eso puede ser bueno"
+  }
+}

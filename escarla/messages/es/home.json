@@ -1,0 +1,153 @@
+{
+  "hero": {
+    "title": "Conexiones fuera de lo común.",
+    "body": "Escarla es un lugar privado para que personas con una vida plena conozcan a alguien que encaje en ella. Todo el mundo tiene la identidad verificada, y tú decides quién te ve.",
+    "join": "Crear tu perfil",
+    "signIn": "Iniciar sesión",
+    "imageAlt": "Dos personas riendo juntas de noche en una calle iluminada por farolas",
+    "facts": {
+      "adults": "Solo para adultos",
+      "checked": "Identidad verificada antes de poder escribir",
+      "adverts": "Sin publicidad"
+    }
+  },
+  "experience": {
+    "title": "Cómo es estar aquí",
+    "lead": "La mayoría de las aplicaciones de citas están hechas para deslizar el dedo. Esta está hecha para cerrarla, porque tienes un sitio al que ir y alguien a quien conocer.",
+    "items": {
+      "selection": {
+        "title": "Una selección pequeña, con motivos",
+        "body": "Te presentamos a personas cuyas respuestas encajan con las tuyas y te decimos por qué con palabras sencillas: buscáis algo duradero, los dos cogeríais el tren nocturno."
+      },
+      "profiles": {
+        "title": "Perfiles que da gusto leer",
+        "body": "Una presentación de verdad, unas cuantas buenas preguntas y fotografías en el orden que elijas. Lo suficiente para empezar una conversación."
+      },
+      "mutual": {
+        "title": "Primero os elegís",
+        "body": "Nadie puede escribirte hasta que los dos hayáis dicho que sí. Hasta entonces no hay nada que contestar ni nadie a quien dar largas."
+      }
+    },
+    "imageOneAlt": "Dos personas conversando en el bar en penumbra de un hotel",
+    "imageTwoAlt": "Tres personas ante un gran cuadro rojo oscuro en una galería"
+  },
+  "veil": {
+    "title": "Tú decides quién ve qué",
+    "body": "Cada fotografía y cada parte de tu perfil tiene su propio ajuste. Muéstrala a los miembros, resérvala para tus conexiones o guárdala para ti. Lo que te reservas queda tras el velo.",
+    "legend": "Ver el mismo perfil como",
+    "member": "Otro miembro",
+    "connection": "Una conexión",
+    "sampleName": "Clara, 36",
+    "sampleLine": "Recordaré el cuadro, y desde dónde lo mirabas.",
+    "sampleNote": "Una ilustración, no un miembro.",
+    "photoAlt": "Una mujer con un abrigo largo gris oscuro junto a un ventanal",
+    "covered": "Compartida con conexiones",
+    "points": {
+      "incognito": {
+        "title": "Incógnito",
+        "body": "Te ven solo las personas a las que ya has dado «me gusta». Incluido en Elite."
+      },
+      "places": {
+        "title": "Lugares aproximados",
+        "body": "Tu ciudad, tu región o solo tu país. Nunca un punto en un mapa."
+      },
+      "discreet": {
+        "title": "Discreción de serie",
+        "body": "Fuera de la aplicación, los avisos nunca nombran a nadie ni citan un mensaje."
+      }
+    }
+  },
+  "assurance": {
+    "title": "Quien puede escribirte ha pasado una verificación",
+    "body": "Antes de dar «me gusta» o escribir a nadie, cada miembro confirma su edad y su identidad con un proveedor especializado. Nosotros guardamos el resultado. Nunca tenemos el documento.",
+    "honest": "Una identidad verificada te dice que alguien es quien dice ser. No te dice cómo es, así que queda como lo harías con cualquier desconocido: en un lugar público y con una amistad que sepa dónde estás.",
+    "items": {
+      "identity": {
+        "title": "Identidad y edad",
+        "body": "Se comprueban una vez, se renuevan cada dos años y son gratis en todas las suscripciones."
+      },
+      "people": {
+        "title": "Denuncias leídas por personas",
+        "body": "Las decisiones las toman revisores formados, y las denuncias más graves van primero."
+      },
+      "scams": {
+        "title": "Estafas, en pausa",
+        "body": "Un mensaje que pide dinero o suena a inversión se retiene o llega con una advertencia."
+      },
+      "money": {
+        "title": "Sin acuerdos de pago",
+        "body": "Aquí no hay lugar para el dinero a cambio de tiempo, citas o intimidad. No hay forma de enviarlo, y pedirlo cuesta la cuenta."
+      },
+      "data": {
+        "title": "Tus datos, tu decisión",
+        "body": "Descárgalos, elige cuánto duran los mensajes o cierra tu cuenta y haz que se borren."
+      }
+    },
+    "action": "Visitar el centro de seguridad"
+  },
+  "steps": {
+    "title": "Cómo empieza",
+    "items": {
+      "profile": {
+        "title": "Cuéntanos quién eres",
+        "body": "Unos diez minutos. Se guarda sobre la marcha, así que no hace falta terminar de una vez."
+      },
+      "verify": {
+        "title": "Confirma tu identidad",
+        "body": "Un documento y una fotografía en vivo, en manos de un especialista. Casi todo el mundo acaba en tres minutos."
+      },
+      "meet": {
+        "title": "Conoce a unas pocas personas",
+        "body": "Mira las presentaciones de hoy o busca por lo que te importa."
+      },
+      "connect": {
+        "title": "Di que sí, y a ver",
+        "body": "Cuando os habéis elegido, se abre la conversación."
+      }
+    }
+  },
+  "pricing": {
+    "title": "Suscripción",
+    "body": "Empieza gratis, y quédate gratis si te va bien. Las suscripciones de pago añaden espacio y privacidad. La seguridad es igual para todo el mundo.",
+    "action": "Comparar al detalle"
+  },
+  "faq": {
+    "title": "Lo primero que se pregunta",
+    "items": {
+      "who": {
+        "q": "¿Para quién es Escarla?",
+        "a": "Para personas adultas de cualquier género que quieren conocer a alguien compatible, ya sea para una relación duradera, buena compañía, viajar o sin una idea fija todavía. Hay que tener 18 años o más."
+      },
+      "sugar": {
+        "q": "¿Es un sitio de «sugar dating»?",
+        "a": "No. Aquí hay muchas personas con éxito, generosas y que disfrutan de vivir bien, y pueden decirlo. Lo que nadie puede hacer es ofrecer o pedir dinero, regalos o favores a cambio de tiempo, citas o intimidad. Las cuentas que lo hacen se eliminan."
+      },
+      "check": {
+        "q": "¿Cómo funciona la verificación de identidad?",
+        "a": "Muestras un documento y te haces una fotografía en vivo con un proveedor especializado, que confirma que tienes más de 18 años, que el documento es auténtico y que eres tú. Nos comunica el resultado. Las imágenes se quedan con él y se eliminan según sus plazos."
+      },
+      "seen": {
+        "q": "¿Quién puede ver mi perfil?",
+        "a": "Solo miembros con la sesión iniciada cuyas preferencias coinciden con las tuyas. Los perfiles nunca aparecen en buscadores. Puedes ocultar cualquier fotografía o sección, pausar tu perfil o, con Elite, dejar que te vean solo las personas a las que has dado «me gusta»."
+      },
+      "ai": {
+        "q": "¿Cómo usáis la inteligencia artificial?",
+        "a": "Para ayudar cuando lo pides: una sugerencia para tu perfil, una idea para un primer mensaje, una traducción. Nunca escribe ni envía nada en tu nombre, y nunca decide sobre una cuenta. Puedes desactivarla."
+      },
+      "cancel": {
+        "q": "¿Es fácil cancelar?",
+        "a": "Sí. Dos pasos, en línea y sin hablar con nadie, y conservas lo que has pagado hasta el final del periodo. Además, puedes cambiar de idea en los 14 días siguientes al inicio."
+      },
+      "where": {
+        "q": "¿Dónde puedo usarla?",
+        "a": "La suscripción se abre primero en el Reino Unido. La aplicación está disponible en inglés y en español."
+      }
+    },
+    "more": "Más respuestas en Ayuda"
+  },
+  "closing": {
+    "title": "Se cena mejor con alguien que hace una segunda pregunta.",
+    "action": "Crear tu perfil",
+    "imageAlt": "Dos personas conversando en una mesa con velas junto a una ventana con lluvia"
+  }
+}

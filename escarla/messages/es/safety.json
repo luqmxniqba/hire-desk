@@ -1,0 +1,158 @@
+{
+  "title": "Centro de seguridad",
+  "description": "Cómo denunciar algo, cómo quedar con seguridad, cómo reconocer una estafa y a quién llamar.",
+  "lead": "Cómo denunciar algo, cómo cuidarte cuando quedas con alguien y a quién llamar si necesitas más ayuda de la que podemos darte.",
+  "emergency": {
+    "title": "Si alguien está en peligro ahora",
+    "body": "Llama al {number}. En el Reino Unido, si llamas desde un móvil y no puedes hablar, pulsa 55 cuando te lo pidan.",
+    "call": "Llamar al {number}",
+    "leave": "Salir rápido de esta página"
+  },
+  "contents": "En el centro de seguridad",
+  "sections": {
+    "report": "Denunciar algo",
+    "verified": "Qué significa la verificación",
+    "meeting": "Quedar con seguridad",
+    "money": "Dinero y estafas",
+    "images": "Imágenes privadas",
+    "helplines": "Teléfonos de ayuda"
+  },
+  "report": {
+    "title": "Denunciar algo",
+    "body": "Cada perfil, conversación y fotografía tiene un menú con la opción Denunciar. Una persona formada lee todas las denuncias, y el otro miembro nunca sabrá quién la envió.",
+    "member": "Denunciar como miembro",
+    "memberAction": "Abrir Escarla",
+    "visitor": "¿No tienes cuenta o no puedes entrar?",
+    "visitorAction": "Usar el formulario de contacto",
+    "procedures": "Leer el procedimiento completo",
+    "steps": {
+      "title": "Qué pasa después",
+      "receive": {
+        "title": "Primero protegemos",
+        "body": "Las denuncias sobre peligro, menores o coacción limitan la cuenta al momento, mientras la mira una persona."
+      },
+      "review": {
+        "title": "Alguien la lee",
+        "body": "Guardamos una copia sellada de los mensajes o la fotografía que has denunciado, para que no se pueda borrar."
+      },
+      "decide": {
+        "title": "Decidimos y te avisamos",
+        "body": "Verás en Soporte cuándo se cierra el caso. Cualquiera sobre quien actuemos puede recurrir ante otra persona."
+      }
+    }
+  },
+  "verified": {
+    "title": "Qué significa la verificación y qué no",
+    "body": "«Identidad verificada» aparece en un perfil cuando un especialista ha confirmado que su dueño tiene más de 18 años y es la persona de su documento.",
+    "does": {
+      "title": "Te dice",
+      "items": {
+        "document": "Que mostró un documento de identidad auténtico",
+        "face": "Que su cara coincidía, en vivo",
+        "age": "Que tiene 18 años o más"
+      }
+    },
+    "doesnt": {
+      "title": "No puede decirte",
+      "items": {
+        "kind": "Si es amable o si es seguro estar a solas con esa persona",
+        "single": "Si tiene pareja",
+        "record": "Si tiene antecedentes penales",
+        "truth": "Si todo lo que dice su perfil es verdad"
+      }
+    }
+  },
+  "meeting": {
+    "title": "Quedar con seguridad",
+    "body": "Casi todas las primeras citas salen bien. Estas costumbres no cuestan nada y hacen que las demás sean fáciles de dejar.",
+    "items": {
+      "video": {
+        "title": "Veos antes",
+        "body": "Una videollamada corta resuelve casi todas las dudas. Cualquiera de buena fe entenderá por qué lo pides."
+      },
+      "public": {
+        "title": "Elige un sitio con gente",
+        "body": "Un café, una galería, un bar que conozcas. Ni su casa, ni la tuya, ni un paseo solitario."
+      },
+      "tell": {
+        "title": "Díselo a alguien",
+        "body": "Con quién quedas, dónde y cuándo volverás. Si puedes, comparte tu ubicación en directo con una amistad."
+      },
+      "travel": {
+        "title": "Ve por tu cuenta",
+        "body": "A la ida y a la vuelta, para poder marcharte cuando quieras y que nadie sepa tu dirección."
+      },
+      "drink": {
+        "title": "No pierdas de vista tu bebida",
+        "body": "Si de pronto te encuentras mal, avisa enseguida al personal."
+      },
+      "angela": {
+        "title": "Pregunta por Angela",
+        "body": "En muchos locales del Reino Unido, preguntar por «Angela» indica al personal que necesitas ayuda para marcharte."
+      },
+      "leave": {
+        "title": "Siempre puedes irte",
+        "body": "Nunca le debes a nadie más tiempo, una explicación ni una segunda cita, pague quien pague."
+      }
+    }
+  },
+  "money": {
+    "title": "Dinero y estafas",
+    "body": "Aquí nadie debería pedirte dinero. Si alguien lo hace, no es mala suerte: es el motivo por el que te escribió.",
+    "signs": {
+      "fast": "Se enamora en unos días",
+      "app": "Quiere pasar a otra aplicación enseguida",
+      "video": "Nunca puede quedar ni hablar por vídeo",
+      "crisis": "Hay una emergencia y solo tú puedes ayudar",
+      "invest": "Tiene un consejo de inversión, a menudo en criptomonedas",
+      "parcel": "Quiere que recibas dinero o un paquete en su nombre"
+    },
+    "arrangements": "Lo mismo vale para las ofertas. Aquí no se permite dinero, una asignación ni regalos a cambio de tu tiempo o de sexo, y una oferta así suele ser la primera frase de una estafa. Denúnciala.",
+    "already": {
+      "title": "Si ya has enviado dinero",
+      "body": "Llama a tu banco cuanto antes; en el Reino Unido puedes hablar con muchos marcando el 159. Después denúncialo a Report Fraud o, en España, llama al 017, y denuncia aquí a la persona. Has sido víctima de un delito, no de tu ingenuidad."
+    },
+    "action": "Más sobre cómo reconocer una estafa"
+  },
+  "images": {
+    "title": "Imágenes privadas",
+    "body": "Difundir imágenes íntimas de alguien sin su consentimiento es delito, y amenazar con hacerlo también. En Inglaterra y Gales también lo es enviar una imagen no deseada de genitales.",
+    "steps": {
+      "stop": "No pagues ni envíes más. Pagar casi siempre lleva a otra exigencia.",
+      "keep": "Guarda los mensajes. Haz capturas antes de bloquear.",
+      "tell": "Denúncialo aquí. Lo tratamos como urgente.",
+      "hash": "StopNCII.org puede ayudar a frenar la difusión de una imagen sin que esta salga de tu dispositivo."
+    }
+  },
+  "helplines": {
+    "title": "Teléfonos de ayuda",
+    "body": "Independientes, confidenciales y acostumbrados a conversaciones difíciles. Consulta sus horarios en sus páginas web.",
+    "region": {
+      "GB": "Reino Unido",
+      "ES": "España"
+    },
+    "always": "24 horas",
+    "website": "Página web",
+    "items": {
+      "emergency": "Peligro de muerte o un delito en curso",
+      "police": "La policía, cuando no es una emergencia",
+      "domestic": "Maltrato en la pareja, para mujeres",
+      "men": "Maltrato en la pareja, para hombres",
+      "galop": "Maltrato en la pareja, para personas LGBT+",
+      "rape": "Violación y abuso sexual, en cualquier momento de tu vida",
+      "stalking": "Acoso persistente",
+      "images": "Imágenes íntimas difundidas sin consentimiento",
+      "stopncii": "Frenar la difusión de imágenes íntimas",
+      "slavery": "Trata y explotación",
+      "fraud": "Fraude, en Inglaterra, Gales e Irlanda del Norte",
+      "samaritans": "Cuando necesitas hablar con alguien",
+      "es016": "Violencia de género. WhatsApp 600 000 016",
+      "es017": "Fraude y seguridad en internet. WhatsApp 900 116 117"
+    }
+  },
+  "guidelines": {
+    "title": "Cómo nos tratamos",
+    "body": "Sé tú, sé amable, pregunta antes y deja el dinero fuera.",
+    "action": "Leer las normas de la comunidad"
+  }
+}

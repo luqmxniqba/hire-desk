@@ -1,0 +1,238 @@
+-- Trust and safety: staff, reports, cases, enforcement, appeals, risk signals and the audit log.
+
+create table app.staff (
+  user_id uuid primary key references app.accounts (id) on delete cascade,
+  role app.staff_role not null,
+  display_name text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  created_by uuid
+);
+
+create table app.role_permissions (
+  role app.staff_role not null,
+  permission text not null check (permission ~ '^[a-z]+\.[a-z_]+$'),
+  primary key (role, permission)
+);
+
+create function app.staff_can(p_permission text) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from app.staff s
+    join app.role_permissions rp on rp.role = s.role
+    where s.user_id = app.uid() and s.active and rp.permission = p_permission
+  )
+$$;
+
+create function app.is_staff() returns boolean
+language sql stable security definer
+set search_path = ''
+as $$ select exists (select 1 from app.staff where user_id = app.uid() and active) $$;
+
+-- Tamper-evident, append-only record of anything consequential. Each row's hash covers the one
+-- before it, so removing or editing history breaks the chain and app.verify_audit_chain() says so.
+create table app.audit_log (
+  id bigint generated always as identity primary key,
+  occurred_at timestamptz not null default clock_timestamp(),
+  actor_id uuid,
+  actor_kind app.actor_kind not null,
+  action text not null,
+  target_type text,
+  target_id text,
+  reason text,
+  metadata jsonb not null default '{}'::jsonb,
+  previous_hash text not null default '',
+  hash text not null default ''
+);
+create index audit_log_time_idx on app.audit_log (occurred_at desc);
+create index audit_log_target_idx on app.audit_log (target_type, target_id);
+create index audit_log_actor_idx on app.audit_log (actor_id, occurred_at desc);
+
+create function app.audit_row_hash(
+  p_previous text, p_at timestamptz, p_actor uuid, p_kind app.actor_kind, p_action text,
+  p_target_type text, p_target_id text, p_reason text, p_metadata jsonb
+) returns text
+language sql immutable
+set search_path = ''
+as $$
+  select encode(sha256(convert_to(concat_ws('|',
+    p_previous, extract(epoch from p_at)::text, coalesce(p_actor::text, ''), p_kind::text, p_action,
+    coalesce(p_target_type, ''), coalesce(p_target_id, ''), coalesce(p_reason, ''), p_metadata::text
+  ), 'UTF8')), 'hex')
+$$;
+
+create function app.chain_audit_row() returns trigger
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('app.audit_log'));
+  select hash into new.previous_hash from app.audit_log order by id desc limit 1;
+  new.previous_hash := coalesce(new.previous_hash, '');
+  new.hash := app.audit_row_hash(new.previous_hash, new.occurred_at, new.actor_id, new.actor_kind,
+    new.action, new.target_type, new.target_id, new.reason, new.metadata);
+  return new;
+end
+$$;
+create trigger audit_log_chain before insert on app.audit_log
+  for each row execute function app.chain_audit_row();
+
+create function app.refuse_audit_change() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_setting('app.retention_run', true) = 'on' and tg_op = 'DELETE' then
+    return old;
+  end if;
+  raise exception 'The audit log is append-only' using errcode = 'insufficient_privilege';
+end
+$$;
+create trigger audit_log_immutable before update or delete on app.audit_log
+  for each row execute function app.refuse_audit_change();
+
+create function app.verify_audit_chain() returns table (checked bigint, first_broken bigint)
+language sql stable security definer
+set search_path = ''
+as $$
+  with rows as (
+    select id, hash, previous_hash,
+      lag(hash) over (order by id) as actual_previous,
+      app.audit_row_hash(previous_hash, occurred_at, actor_id, actor_kind, action, target_type,
+        target_id, reason, metadata) as expected
+    from app.audit_log
+  )
+  select count(*),
+    min(id) filter (
+      where hash <> expected or (actual_previous is not null and previous_hash <> actual_previous)
+    )
+  from rows
+$$;
+
+create function app.write_audit(
+  p_action text, p_target_type text default null, p_target_id text default null,
+  p_reason text default null, p_metadata jsonb default '{}'::jsonb
+) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.uid();
+  kind app.actor_kind := 'system';
+begin
+  if me is not null then
+    kind := case when app.is_staff() then 'staff'::app.actor_kind else 'member'::app.actor_kind end;
+  end if;
+  insert into app.audit_log (actor_id, actor_kind, action, target_type, target_id, reason, metadata)
+  values (me, kind, p_action, p_target_type, p_target_id, p_reason, coalesce(p_metadata, '{}'::jsonb));
+end
+$$;
+
+create sequence app.case_ref_seq start 1001;
+
+create table app.moderation_cases (
+  id uuid primary key default gen_random_uuid(),
+  reference text not null unique default ('EC-' || nextval('app.case_ref_seq')::text),
+  subject_id uuid references app.accounts (id) on delete set null,
+  category app.report_category not null,
+  priority app.priority not null default 'routine',
+  status app.case_status not null default 'open',
+  assigned_to uuid references app.staff (user_id) on delete set null,
+  -- Drafted by the assistance provider to save reading time. Never a decision.
+  suggested_summary text,
+  outcome text,
+  opened_at timestamptz not null default now(),
+  first_response_at timestamptz,
+  due_at timestamptz not null,
+  closed_at timestamptz,
+  closed_by uuid
+);
+create index moderation_cases_queue_idx on app.moderation_cases (status, priority, due_at);
+create index moderation_cases_subject_idx on app.moderation_cases (subject_id);
+
+create table app.reports (
+  id uuid primary key default gen_random_uuid(),
+  case_id uuid references app.moderation_cases (id) on delete set null,
+  reporter_id uuid references app.accounts (id) on delete set null,
+  subject_id uuid references app.accounts (id) on delete set null,
+  category app.report_category not null,
+  details text not null default '' check (char_length(details) <= 2000),
+  source text not null default 'profile' check (source in ('profile', 'message', 'photo', 'support')),
+  message_id uuid references app.messages (id) on delete set null,
+  photo_id uuid references app.photos (id) on delete set null,
+  -- Encrypted snapshot of what was reported, so evidence survives an unsend or a deleted account.
+  evidence_cipher text,
+  status app.report_status not null default 'open',
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz
+);
+create index reports_case_idx on app.reports (case_id);
+create index reports_subject_idx on app.reports (subject_id);
+create index reports_reporter_idx on app.reports (reporter_id, created_at desc);
+
+create table app.case_events (
+  id bigint generated always as identity primary key,
+  case_id uuid not null references app.moderation_cases (id) on delete cascade,
+  actor_id uuid,
+  kind text not null check (kind in ('opened', 'note', 'assigned', 'escalated', 'action', 'closed', 'reopened')),
+  body text not null default '',
+  created_at timestamptz not null default now()
+);
+create index case_events_case_idx on app.case_events (case_id, created_at);
+
+create table app.enforcement_actions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references app.accounts (id) on delete cascade,
+  case_id uuid references app.moderation_cases (id) on delete set null,
+  kind app.enforcement_kind not null,
+  category app.report_category not null,
+  member_message text not null default '',
+  starts_at timestamptz not null default now(),
+  ends_at timestamptz,
+  created_by uuid not null,
+  created_at timestamptz not null default now(),
+  revoked_at timestamptz
+);
+create index enforcement_user_idx on app.enforcement_actions (user_id, created_at desc);
+
+create table app.appeals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references app.accounts (id) on delete cascade,
+  action_id uuid not null unique references app.enforcement_actions (id) on delete cascade,
+  statement text not null check (char_length(statement) between 10 and 3000),
+  status app.appeal_status not null default 'submitted',
+  created_at timestamptz not null default now(),
+  decided_at timestamptz,
+  decided_by uuid,
+  decision_note text
+);
+create index appeals_queue_idx on app.appeals (status, created_at);
+
+create table app.risk_signals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references app.accounts (id) on delete cascade,
+  kind app.signal_kind not null,
+  score smallint not null check (score between 1 and 100),
+  detail jsonb not null default '{}'::jsonb,
+  status app.signal_status not null default 'open',
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  reviewed_by uuid
+);
+create index risk_signals_queue_idx on app.risk_signals (status, score desc, created_at desc);
+create index risk_signals_user_idx on app.risk_signals (user_id);
+
+-- Keyed hashes of identifiers belonging to banned people, so a ban survives account deletion
+-- without keeping the address itself.
+create table app.denied_identifiers (
+  identifier_hash text primary key,
+  kind text not null check (kind in ('email', 'identity')),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz
+);
+
+grant execute on function app.staff_can(text), app.is_staff() to authenticated, escarla_staff;
+grant execute on function app.write_audit(text, text, text, text, jsonb) to escarla_staff;
+grant execute on function app.verify_audit_chain() to escarla_staff;

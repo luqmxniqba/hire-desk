@@ -1,0 +1,6 @@
+.next
+node_modules
+src/server/db/types.generated.ts
+package-lock.json
+public
+supabase/migrations

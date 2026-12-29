@@ -1,0 +1,84 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Notice } from "@/components/ui/notice";
+import { useAction } from "@/components/ui/use-action";
+import { reportCategories } from "@/lib/vocabulary";
+import { sendContactMessage } from "./actions";
+import { contactTopics, type ContactTopic } from "./topics";
+
+export function ContactForm({ topic: initial, emergency }: { topic?: ContactTopic; emergency: string }) {
+  const t = useTranslations("site.contact");
+  const categories = useTranslations("vocabulary.reportCategory");
+  const [topic, setTopic] = useState<ContactTopic | "">(initial ?? "");
+  const [reference, setReference] = useState<string | null>(null);
+  const done = useRef<HTMLDivElement>(null);
+  const { onSubmit, pending, error, fields } = useAction(sendContactMessage, { onSuccess: (sent) => setReference(sent.reference) });
+
+  useEffect(() => {
+    if (reference) done.current?.focus();
+  }, [reference]);
+
+  if (reference) {
+    return (
+      <div ref={done} tabIndex={-1} className="border-t border-line-strong pt-8 outline-none">
+        <h2 className="type-heading">{t("sentTitle")}</h2>
+        <p className="mt-4 text-ink-soft">{t("sentBody", { number: emergency })}</p>
+        <p className="figures-tabular mt-4 font-medium">{t("reference", { reference })}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="grid gap-7">
+      {error && Object.keys(fields).length === 0 ? (
+        <Notice tone="danger" role="alert">
+          {error}
+        </Notice>
+      ) : null}
+      <Field label={t("topic")} error={fields.topic}>
+        <Select name="topic" value={topic} onChange={(event) => setTopic(event.target.value as ContactTopic)} required>
+          <option value="" disabled hidden />
+          {contactTopics.map((value) => (
+            <option key={value} value={value}>
+              {t(`topics.${value}`)}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      {topic === "report" ? (
+        <>
+          <Notice tone="danger" title={t("urgentTitle")}>
+            {t("urgentBody", { number: emergency })}
+          </Notice>
+          <Field label={t("category")} error={fields.category}>
+            <Select name="category" defaultValue="other">
+              {reportCategories.map((value) => (
+                <option key={value} value={value}>
+                  {categories(value)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </>
+      ) : null}
+      <div className="grid gap-7 sm:grid-cols-2">
+        <Field label={t("name")} error={fields.name}>
+          <Input name="name" autoComplete="name" maxLength={80} required />
+        </Field>
+        <Field label={t("email")} error={fields.email}>
+          <Input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required />
+        </Field>
+      </div>
+      <Field label={t("message")} hint={t("messageHint")} error={fields.message}>
+        <Textarea name="message" rows={7} limit={4000} required />
+      </Field>
+      <Button type="submit" size="lg" pending={pending} className="justify-self-start">
+        {t("send")}
+      </Button>
+    </form>
+  );
+}

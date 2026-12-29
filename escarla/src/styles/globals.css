@@ -1,0 +1,551 @@
+@import "tailwindcss";
+
+/*
+ * Escarla design tokens.
+ *
+ * Colour is organised by *tone*, not by light/dark mode. Every surface declares the tone it lives
+ * in (paper, ink or wine) and the semantic tokens below resolve accordingly, so a component never
+ * needs to know what it is sitting on. Set one with data-tone="ink" on any element.
+ */
+
+@layer base {
+  :root,
+  [data-tone="paper"] {
+    --canvas: #f7f3ed; /* warm ivory */
+    --raised: #fdfbf8;
+    --sunk: #efe8de;
+    --ink: #101010; /* obsidian */
+    --ink-soft: #242424; /* charcoal */
+    --muted: #625a52; /* taupe, darkened until it clears 4.5:1 on ivory */
+    --line: rgb(16 16 16 / 0.13);
+    --line-strong: #887e74; /* 3:1 against ivory, for control boundaries */
+    --accent: #591c2b; /* deep burgundy */
+    --accent-hover: #451420;
+    --on-accent: #f7f3ed;
+    --ornament: #c4a77d; /* champagne: decorative only on ivory */
+    --ornament-text: #7a5f35; /* champagne, darkened for text on ivory */
+    --danger: #97271f;
+    --danger-soft: #f6e4df;
+    --positive: #2c5a47;
+    --positive-soft: #e3ece5;
+    --caution: #74500f;
+    --caution-soft: #f5ebd3;
+    --focus: #591c2b;
+    --scrim: rgb(16 16 16 / 0.55);
+    color-scheme: light;
+  }
+
+  [data-tone="ink"] {
+    --canvas: #101010;
+    --raised: #1b1a19;
+    --sunk: #0a0a0a;
+    --ink: #f7f3ed;
+    --ink-soft: #e6dfd5;
+    --muted: #a49a91; /* muted taupe */
+    --line: rgb(247 243 237 / 0.16);
+    --line-strong: #7d746c;
+    --accent: #f7f3ed;
+    --accent-hover: #e6dccd;
+    --on-accent: #101010;
+    --ornament: #c4a77d;
+    --ornament-text: #c4a77d;
+    --danger: #f0a79c;
+    --danger-soft: #3a1b18;
+    --positive: #a5cdb8;
+    --positive-soft: #1a2b23;
+    --caution: #e3bf7c;
+    --caution-soft: #2f2511;
+    --focus: #c4a77d;
+    --scrim: rgb(0 0 0 / 0.7);
+    color-scheme: dark;
+  }
+
+  [data-tone="wine"] {
+    --canvas: #591c2b;
+    --raised: #692838;
+    --sunk: #4a1522;
+    --ink: #f7f3ed;
+    --ink-soft: #efe4d9;
+    --muted: #dcc6c0;
+    --line: rgb(247 243 237 / 0.22);
+    --line-strong: #b98f92;
+    --accent: #f7f3ed;
+    --accent-hover: #ecdfd0;
+    --on-accent: #591c2b;
+    --ornament: #c4a77d;
+    --ornament-text: #d9bf99;
+    --danger: #ffc9bf;
+    --danger-soft: #7c2a2a;
+    --positive: #c4e2d1;
+    --positive-soft: #41302f;
+    --caution: #f2d59e;
+    --caution-soft: #6a3a2c;
+    --focus: #f7f3ed;
+    --scrim: rgb(16 16 16 / 0.6);
+    color-scheme: dark;
+  }
+
+  [data-tone] {
+    color: var(--ink);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+    background: var(--canvas);
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  button,
+  [role="button"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: #591c2b;
+    color: #f7f3ed;
+  }
+
+  [data-tone="wine"] ::selection {
+    background: #f7f3ed;
+    color: #591c2b;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  /* Sixteen pixels stops iOS zooming the page when a field takes focus. */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: max(1rem, 16px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-ornament: var(--ornament);
+  --color-ornament-text: var(--ornament-text);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-caution: var(--caution);
+  --color-caution-soft: var(--caution-soft);
+  --color-scrim: var(--scrim);
+
+  --font-sans: var(--font-interface), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-editorial), "Times New Roman", serif;
+}
+
+@theme {
+  /* Fixed brand colours, for the rare moment something must not follow its tone. */
+  --color-obsidian: #101010;
+  --color-charcoal: #242424;
+  --color-burgundy: #591c2b;
+  --color-ivory: #f7f3ed;
+  --color-champagne: #c4a77d;
+  --color-taupe: #a49a91;
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+
+  --shadow-lift: 0 1px 0 rgb(16 16 16 / 0.03), 0 14px 34px -22px rgb(16 16 16 / 0.38);
+  --shadow-float: 0 2px 6px rgb(16 16 16 / 0.06), 0 28px 64px -28px rgb(16 16 16 / 0.45);
+
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-leave: cubic-bezier(0.5, 0, 0.8, 0.4);
+
+  --breakpoint-xs: 26rem;
+
+  --animate-fade-in: fade-in 320ms var(--ease-settle) both;
+  --animate-fade-out: fade-out 160ms var(--ease-leave) both;
+  --animate-rise-in: rise-in 420ms var(--ease-settle) both;
+  --animate-sheet-in: sheet-in 380ms var(--ease-settle) both;
+  --animate-sheet-out: sheet-out 200ms var(--ease-leave) both;
+  --animate-breathe: breathe 2.2s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes sheet-out {
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.85;
+    }
+  }
+}
+
+/* Editorial type. The display face is drawn for size: never use it below about 20px. */
+@utility type-hero {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.85rem, 1.55rem + 5.6vw, 6.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+}
+
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(2.25rem, 1.55rem + 3vw, 4.4rem);
+  line-height: 1.03;
+  letter-spacing: -0.018em;
+}
+
+@utility type-heading {
+  font-family: var(--font-display);
+  font-weight: 330;
+  font-size: clamp(1.75rem, 1.45rem + 1.25vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-weight: 380;
+  font-size: clamp(1.375rem, 1.28rem + 0.4vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.006em;
+}
+
+@utility type-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.58;
+}
+
+@utility type-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@utility type-caption {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+@utility figures-tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Page frame shared by every public and member page. */
+@utility page-gutter {
+  padding-inline: max(clamp(1.25rem, 4.2vw, 3.75rem), env(safe-area-inset-left));
+}
+
+@utility page-width {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+}
+
+@utility section-space {
+  padding-block: clamp(4.5rem, 3rem + 7vw, 9.5rem);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility tap-target {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+/* The veil: Escarla's signature treatment for a photograph the viewer may not see yet. */
+@utility veil-surface {
+  background-color: #2a1119;
+  background-image:
+    linear-gradient(180deg, rgb(89 28 43 / 0.28), rgb(16 16 16 / 0.34)),
+    var(--veil-image, none);
+  background-size: cover;
+  background-position: center;
+}
+
+.skeleton {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  animation: var(--animate-breathe);
+}
+
+/* Long-form documents: legal pages, guidelines, help. */
+.prose-escarla {
+  max-width: 44rem;
+  color: var(--ink-soft);
+}
+.prose-escarla > * + * {
+  margin-top: 1rem;
+}
+.prose-escarla h2 {
+  font-family: var(--font-display);
+  font-weight: 380;
+  font-size: 1.625rem;
+  line-height: 1.2;
+  color: var(--ink);
+  margin-top: 3.25rem;
+  scroll-margin-top: 7rem;
+}
+.prose-escarla h3 {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--ink);
+  margin-top: 1.75rem;
+}
+.prose-escarla ul,
+.prose-escarla ol {
+  padding-inline-start: 1.15rem;
+}
+.prose-escarla ul {
+  list-style: disc;
+}
+.prose-escarla ol {
+  list-style: decimal;
+}
+.prose-escarla li + li {
+  margin-top: 0.45rem;
+}
+.prose-escarla li::marker {
+  color: var(--muted);
+}
+.prose-escarla a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.prose-table {
+  overflow-x: auto;
+}
+.prose-escarla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.prose-escarla th,
+.prose-escarla td {
+  text-align: start;
+  vertical-align: top;
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.prose-escarla th {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Public site ------------------------------------------------------------------------------- */
+
+/* On a phone the photograph fades down into the headline; on a desk it fades towards it. */
+.site-hero-image {
+  mask-image: linear-gradient(to bottom, #000 52%, transparent 100%);
+}
+.site-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(16 16 16 / 0.5), transparent 22%);
+}
+@media (width >= 64rem) {
+  .site-hero-image {
+    mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.55) 22%, #000 46%);
+  }
+  .site-hero::before {
+    background:
+      linear-gradient(to bottom, rgb(16 16 16 / 0.55), transparent 20%),
+      linear-gradient(to top, rgb(16 16 16 / 0.92), rgb(16 16 16 / 0.2) 34%, transparent 55%);
+  }
+}
+
+.site-closing-image {
+  height: 64svh;
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+}
+@media (width >= 64rem) {
+  .site-closing-image {
+    height: 100%;
+    inset-inline-start: 26%;
+    mask-image: linear-gradient(to right, transparent, #000 45%);
+  }
+}
+
+/* The header starts clear over the photograph and settles to black as the page moves. */
+.site-header-over-image {
+  margin-bottom: calc(-4.5rem - 1px);
+  border-color: transparent;
+  background: #101010;
+}
+@media (width >= 64rem) {
+  .site-header-over-image {
+    margin-bottom: calc(-5rem - 1px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .site-header-over-image {
+    animation: header-settle linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 14rem;
+  }
+}
+@keyframes header-settle {
+  from {
+    background: transparent;
+    border-color: transparent;
+  }
+  to {
+    background: #101010;
+    border-color: rgb(247 243 237 / 0.16);
+  }
+}
+
+.site-menu::backdrop {
+  background: #101010;
+}
+.site-menu[open] {
+  animation: fade-in 260ms cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+/* Photographs settle into place as they arrive. Browsers without view timelines just show them. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      overflow: hidden;
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% cover 32%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(14% 0 0 0);
+    opacity: 0.35;
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+  }
+}
+
+/* Questions and other disclosures. The mark is a line that loses its upright when opened. */
+.disclosure > summary {
+  list-style: none;
+}
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.disclosure > summary::after {
+  content: "";
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: 0.6rem;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  transition: background-size 220ms cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.disclosure[open] > summary::after {
+  background-size:
+    100% 1px,
+    1px 0%;
+}

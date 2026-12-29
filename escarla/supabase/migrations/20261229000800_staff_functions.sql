@@ -1,0 +1,675 @@
+-- Staff-facing operations. Every function checks a named permission, writes to the audit log and
+-- does one thing. Staff never query contact details, dates of birth or message content directly:
+-- the escarla_staff role has no privilege to, and the functions that reveal them demand a reason.
+
+create function app.require_permission(p_permission text) returns uuid
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  if not app.staff_can(p_permission) then perform app.refuse('not_permitted', p_permission); end if;
+  return app.uid();
+end
+$$;
+
+create function app.require_reason(p_reason text) returns text
+language plpgsql immutable
+set search_path = ''
+as $$
+begin
+  if char_length(btrim(coalesce(p_reason, ''))) < 8 then
+    raise exception 'reason_required' using errcode = 'ES000';
+  end if;
+  return btrim(p_reason);
+end
+$$;
+
+-- Members ----------------------------------------------------------------------------------------
+
+create function app.reveal_contact(p_user uuid, p_reason text)
+returns table (email text, birth_date date)
+language plpgsql security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare why text := app.require_reason(p_reason);
+begin
+  perform app.require_permission('members.contact_reveal');
+  perform app.write_audit('member.contact_revealed', 'member', p_user::text, why);
+  return query select u.email::text, mp.birth_date
+    from auth.users u left join app.member_private mp on mp.user_id = u.id where u.id = p_user;
+end
+$$;
+
+create function app.staff_member_overview(p_user uuid) returns jsonb
+language plpgsql stable security definer
+set search_path = ''
+as $$
+begin
+  perform app.require_permission('members.read');
+  return (
+    select jsonb_build_object(
+      'id', a.id, 'status', a.status, 'is_demo', a.is_demo, 'locale', a.locale, 'country', a.country,
+      'created_at', a.created_at, 'onboarded_at', a.onboarded_at, 'last_active_at', a.last_active_at,
+      'suspended_until', a.suspended_until, 'deletion_due_at', a.deletion_due_at,
+      'display_name', p.display_name, 'public_id', p.public_id, 'headline', p.headline,
+      'introduction', p.introduction, 'occupation', p.occupation, 'area_id', p.area_id,
+      'age', app.age_of(a.id), 'verified', app.is_verified(a.id), 'plan', app.plan_of(a.id),
+      'likes_sent', (select count(*) from app.likes where from_user = a.id),
+      'matches', (select count(*) from app.matches where a.id in (user_a, user_b)),
+      'messages_sent', (select count(*) from app.messages where sender_id = a.id),
+      'reports_received', (select count(*) from app.reports where subject_id = a.id),
+      'reports_made', (select count(*) from app.reports where reporter_id = a.id),
+      'blocked_by', (select count(*) from app.blocks where blocked_id = a.id)
+    )
+    from app.accounts a left join app.profiles p on p.user_id = a.id where a.id = p_user
+  );
+end
+$$;
+
+-- Verification -----------------------------------------------------------------------------------
+
+create function app.decide_verification(p_verification uuid, p_approve boolean, p_note text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('verification.decide');
+  target uuid;
+begin
+  update app.verifications set
+    status = case when p_approve then 'verified'::app.verification_status else 'failed'::app.verification_status end,
+    over_18 = p_approve, decided_at = now(), decided_by = me,
+    failure_code = case when p_approve then null else 'manual_review' end,
+    expires_at = case when p_approve then now() + interval '2 years' end
+    where id = p_verification and status = 'needs_review' returning user_id into target;
+  if target is null then perform app.refuse('not_found'); end if;
+  perform app.write_audit(case when p_approve then 'verification.approved' else 'verification.declined' end,
+    'member', target::text, p_note);
+  perform app.notify(target, 'verification', null, null, jsonb_build_object('approved', p_approve));
+end
+$$;
+
+-- Photographs ------------------------------------------------------------------------------------
+
+create function app.review_photo(p_photo uuid, p_approve boolean, p_reason text default null) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare target uuid;
+begin
+  perform app.require_permission('cases.manage');
+  update app.photos set status = case when p_approve then 'approved'::app.photo_status else 'rejected'::app.photo_status end,
+    rejection_reason = case when p_approve then null else p_reason end
+    where id = p_photo returning user_id into target;
+  if target is null then perform app.refuse('not_found'); end if;
+  perform app.write_audit(case when p_approve then 'photo.approved' else 'photo.rejected' end, 'photo', p_photo::text, p_reason);
+  if not p_approve then
+    perform app.notify(target, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
+  end if;
+end
+$$;
+
+-- Cases ------------------------------------------------------------------------------------------
+
+create function app.update_case(p_case uuid, p_action text, p_note text default '', p_assignee uuid default null) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('cases.manage');
+  current_case app.moderation_cases;
+begin
+  select * into current_case from app.moderation_cases where id = p_case for update;
+  if not found then perform app.refuse('not_found'); end if;
+  if current_case.status = 'closed' and p_action not in ('note', 'reopen') then perform app.refuse('case_closed'); end if;
+
+  if p_action = 'assign' then
+    update app.moderation_cases set assigned_to = coalesce(p_assignee, me), status = 'in_review',
+      first_response_at = coalesce(first_response_at, now()) where id = p_case;
+    update app.reports set status = 'in_review' where case_id = p_case and status = 'open';
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'assigned', p_note);
+  elsif p_action = 'note' then
+    perform app.require_reason(p_note);
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'note', p_note);
+  elsif p_action = 'escalate' then
+    perform app.require_reason(p_note);
+    update app.moderation_cases set status = 'escalated', priority = 'emergency',
+      first_response_at = coalesce(first_response_at, now()),
+      due_at = least(due_at, now() + app.report_deadline('emergency')) where id = p_case;
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'escalated', p_note);
+  elsif p_action = 'close' then
+    perform app.require_reason(p_note);
+    update app.moderation_cases set status = 'closed', outcome = p_note, closed_at = now(), closed_by = me,
+      first_response_at = coalesce(first_response_at, now()) where id = p_case;
+    update app.reports set status = 'resolved', resolved_at = now() where case_id = p_case and status in ('open', 'in_review');
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'closed', p_note);
+    -- Lift the automatic precaution if nobody imposed anything stronger.
+    update app.accounts a set status = 'active' where a.id = current_case.subject_id and a.status = 'restricted'
+      and not exists (
+        select 1 from app.enforcement_actions e
+        where e.user_id = a.id and e.kind = 'restriction' and e.revoked_at is null and (e.ends_at is null or e.ends_at > now())
+      )
+      and not exists (
+        select 1 from app.moderation_cases c
+        where c.subject_id = a.id and c.id <> p_case and c.status <> 'closed' and c.priority = 'emergency'
+      );
+    perform app.notify(r.reporter_id, 'safety', null, p_case, '{"outcome":"reviewed"}'::jsonb)
+      from (select distinct reporter_id from app.reports where case_id = p_case and reporter_id is not null) r;
+  elsif p_action = 'reopen' then
+    update app.moderation_cases set status = 'in_review', closed_at = null, closed_by = null, outcome = null where id = p_case;
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'reopened', p_note);
+  else
+    perform app.refuse('not_found');
+  end if;
+  perform app.write_audit('case.' || p_action, 'case', p_case::text, nullif(p_note, ''));
+end
+$$;
+
+create function app.read_evidence(p_report uuid, p_reason text) returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  why text := app.require_reason(p_reason);
+  sealed text;
+begin
+  perform app.require_permission('evidence.read');
+  select evidence_cipher into sealed from app.reports where id = p_report;
+  perform app.write_audit('evidence.opened', 'report', p_report::text, why);
+  return sealed;
+end
+$$;
+
+create function app.enforce(
+  p_user uuid, p_kind app.enforcement_kind, p_category app.report_category, p_message text,
+  p_reason text, p_case uuid default null, p_days integer default null
+) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission(case when p_kind = 'warning' then 'cases.manage' else 'members.suspend' end);
+  why text := app.require_reason(p_reason);
+  ends timestamptz := case when p_days is not null then now() + make_interval(days => p_days) end;
+  v_action uuid;
+begin
+  if p_user = me then perform app.refuse('not_permitted'); end if;
+  if exists (select 1 from app.staff where user_id = p_user and active) and not app.staff_can('staff.manage') then
+    perform app.refuse('not_permitted');
+  end if;
+  insert into app.enforcement_actions (user_id, case_id, kind, category, member_message, ends_at, created_by)
+  values (p_user, p_case, p_kind, p_category, coalesce(p_message, ''), ends, me) returning id into v_action;
+
+  update app.accounts set
+    status = case p_kind
+      when 'restriction' then 'restricted'::app.account_status
+      when 'suspension' then 'suspended'::app.account_status
+      when 'ban' then 'banned'::app.account_status
+      when 'reinstatement' then 'active'::app.account_status
+      else status end,
+    suspended_until = case when p_kind = 'suspension' then ends when p_kind = 'reinstatement' then null else suspended_until end
+    where id = p_user;
+
+  if p_kind = 'reinstatement' then
+    update app.enforcement_actions set revoked_at = now()
+      where user_id = p_user and revoked_at is null and id <> v_action and kind in ('restriction', 'suspension', 'ban');
+  end if;
+  if p_case is not null then
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'action', p_kind::text || ': ' || why);
+  end if;
+  perform app.write_audit('member.' || p_kind::text, 'member', p_user::text, why,
+    jsonb_build_object('category', p_category, 'days', p_days));
+  perform app.notify(p_user, 'safety', null, v_action, jsonb_build_object('action', p_kind));
+  return v_action;
+end
+$$;
+
+-- Appeals are always decided by someone who did not make the original decision.
+create function app.decide_appeal(p_appeal uuid, p_overturn boolean, p_note text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('appeals.decide');
+  why text := app.require_reason(p_note);
+  item record;
+begin
+  select ap.id, ap.user_id, ap.action_id, ap.status, e.created_by into item
+    from app.appeals ap join app.enforcement_actions e on e.id = ap.action_id where ap.id = p_appeal for update of ap;
+  if not found or item.status in ('upheld', 'overturned') then perform app.refuse('not_found'); end if;
+  if item.created_by = me then perform app.refuse('appeal_needs_second_person'); end if;
+
+  update app.appeals set status = case when p_overturn then 'overturned'::app.appeal_status else 'upheld'::app.appeal_status end,
+    decided_at = now(), decided_by = me, decision_note = why where id = p_appeal;
+  if p_overturn then
+    update app.enforcement_actions set revoked_at = now() where id = item.action_id;
+    if not exists (
+      select 1 from app.enforcement_actions
+      where user_id = item.user_id and revoked_at is null and kind in ('restriction', 'suspension', 'ban')
+        and (ends_at is null or ends_at > now())
+    ) then
+      update app.accounts set status = 'active', suspended_until = null where id = item.user_id and status in ('restricted', 'suspended', 'banned');
+    end if;
+  end if;
+  perform app.write_audit(case when p_overturn then 'appeal.overturned' else 'appeal.upheld' end, 'member', item.user_id::text, why);
+  perform app.notify(item.user_id, 'safety', null, p_appeal, jsonb_build_object('appeal', case when p_overturn then 'overturned' else 'upheld' end));
+end
+$$;
+
+create function app.review_signal(p_signal uuid, p_status app.signal_status, p_note text default null) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare me uuid := app.require_permission('risk.manage');
+begin
+  update app.risk_signals set status = p_status, reviewed_at = now(), reviewed_by = me where id = p_signal;
+  if not found then perform app.refuse('not_found'); end if;
+  perform app.write_audit('signal.' || p_status::text, 'signal', p_signal::text, p_note);
+end
+$$;
+
+create function app.release_message(p_message uuid, p_deliver boolean, p_reason text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  why text := app.require_reason(p_reason);
+  item app.messages;
+  other uuid;
+begin
+  perform app.require_permission('cases.manage');
+  update app.messages set state = case when p_deliver then 'delivered'::app.message_state else 'removed'::app.message_state end,
+    created_at = case when p_deliver then clock_timestamp() else created_at end
+    where id = p_message and state = 'held' returning * into item;
+  if not found then perform app.refuse('not_found'); end if;
+  if p_deliver then
+    select user_id into other from app.conversation_members where conversation_id = item.conversation_id and user_id <> item.sender_id;
+    update app.conversations set last_message_at = item.created_at where id = item.conversation_id;
+    perform app.notify(other, 'message', item.sender_id, item.conversation_id);
+    perform app.broadcast('conversation:' || item.conversation_id::text, 'message', jsonb_build_object('id', item.id));
+  end if;
+  perform app.write_audit(case when p_deliver then 'message.released' else 'message.withheld' end, 'message', p_message::text, why);
+end
+$$;
+
+-- Support ----------------------------------------------------------------------------------------
+
+-- Returns who to tell: a member's id, or nothing when the reply has to go to a visitor by email.
+create function app.reply_to_ticket(p_ticket uuid, p_body text, p_resolve boolean default false) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('support.reply');
+  target uuid;
+begin
+  update app.support_tickets set
+    status = case when p_resolve then 'resolved'::app.ticket_status else 'waiting_on_member'::app.ticket_status end,
+    assigned_to = coalesce(assigned_to, me), first_response_at = coalesce(first_response_at, now()),
+    resolved_at = case when p_resolve then now() end
+    where id = p_ticket returning user_id into target;
+  if not found then perform app.refuse('not_found'); end if;
+  insert into app.support_messages (ticket_id, author_kind, author_id, body) values (p_ticket, 'staff', me, p_body);
+  if target is not null then perform app.notify(target, 'support', null, p_ticket); end if;
+  perform app.write_audit('support.replied', 'ticket', p_ticket::text);
+  return target;
+end
+$$;
+
+-- Commercial -------------------------------------------------------------------------------------
+
+create function app.set_price(p_plan text, p_interval app.billing_interval, p_currency char(3), p_amount integer, p_reason text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('pricing.manage');
+  why text := app.require_reason(p_reason);
+  previous integer;
+begin
+  if p_plan = 'standard' then perform app.refuse('standard_is_free'); end if;
+  update app.plan_prices set active = false
+    where plan_slug = p_plan and billing_interval = p_interval and currency = p_currency and active
+    returning amount_minor into previous;
+  insert into app.plan_prices (plan_slug, billing_interval, currency, amount_minor, created_by)
+  values (p_plan, p_interval, p_currency, p_amount, me);
+  perform app.write_audit('pricing.changed', 'plan', p_plan, why, jsonb_build_object(
+    'interval', p_interval, 'currency', p_currency, 'from', previous, 'to', p_amount));
+end
+$$;
+
+create function app.save_promotion(
+  p_code text, p_percent smallint, p_periods smallint, p_plan text, p_interval app.billing_interval,
+  p_ends timestamptz, p_max integer, p_active boolean
+) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare me uuid := app.require_permission('pricing.manage');
+begin
+  insert into app.promotions (code, percent_off, periods, plan_slug, billing_interval, ends_at, max_redemptions, active, created_by)
+  values (upper(p_code), p_percent, p_periods, p_plan, p_interval, p_ends, p_max, p_active, me)
+  on conflict (code) do update set percent_off = excluded.percent_off, periods = excluded.periods, plan_slug = excluded.plan_slug,
+    billing_interval = excluded.billing_interval, ends_at = excluded.ends_at, max_redemptions = excluded.max_redemptions, active = excluded.active;
+  perform app.write_audit('promotion.saved', 'promotion', upper(p_code), null, jsonb_build_object('percent', p_percent, 'active', p_active));
+end
+$$;
+
+create function app.decide_refund(p_refund uuid, p_approve boolean, p_note text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('billing.refund');
+  why text := app.require_reason(p_note);
+  item app.refund_requests;
+begin
+  select * into item from app.refund_requests where id = p_refund and status = 'submitted' for update;
+  if not found then perform app.refuse('not_found'); end if;
+  -- A statutory cooling-off refund is an entitlement, not a favour.
+  if item.kind = 'cooling_off' and not p_approve then perform app.refuse('cooling_off_is_a_right'); end if;
+  update app.refund_requests set status = case when p_approve then 'approved'::app.refund_status else 'declined'::app.refund_status end,
+    decided_at = now(), decided_by = me, decision_note = why where id = p_refund;
+  perform app.write_audit(case when p_approve then 'refund.approved' else 'refund.declined' end, 'payment', item.payment_id::text, why,
+    jsonb_build_object('amount_minor', item.amount_minor));
+  perform app.notify(item.user_id, 'membership', null, p_refund, jsonb_build_object('refund', case when p_approve then 'approved' else 'declined' end));
+end
+$$;
+
+-- Configuration ----------------------------------------------------------------------------------
+
+create function app.set_retention(p_key text, p_days integer, p_reason text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('retention.manage');
+  why text := app.require_reason(p_reason);
+  previous integer;
+begin
+  select retain_days into previous from app.retention_policies where key = p_key for update;
+  if not found then perform app.refuse('not_found'); end if;
+  update app.retention_policies set retain_days = p_days, updated_at = now(), updated_by = me where key = p_key;
+  perform app.write_audit('retention.changed', 'policy', p_key, why, jsonb_build_object('from', previous, 'to', p_days));
+end
+$$;
+
+create function app.set_staff(p_user uuid, p_role app.staff_role, p_name text, p_active boolean, p_reason text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('staff.manage');
+  why text := app.require_reason(p_reason);
+begin
+  if p_user = me then perform app.refuse('not_permitted'); end if;
+  insert into app.staff (user_id, role, display_name, active, created_by) values (p_user, p_role, p_name, p_active, me)
+  on conflict (user_id) do update set role = excluded.role, display_name = excluded.display_name, active = excluded.active;
+  perform app.write_audit('staff.changed', 'staff', p_user::text, why, jsonb_build_object('role', p_role, 'active', p_active));
+end
+$$;
+
+grant execute on function
+  app.reveal_contact(uuid, text), app.staff_member_overview(uuid), app.decide_verification(uuid, boolean, text),
+  app.review_photo(uuid, boolean, text), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
+  app.enforce(uuid, app.enforcement_kind, app.report_category, text, text, uuid, integer),
+  app.decide_appeal(uuid, boolean, text), app.review_signal(uuid, app.signal_status, text),
+  app.release_message(uuid, boolean, text), app.reply_to_ticket(uuid, text, boolean),
+  app.set_price(text, app.billing_interval, char, integer, text),
+  app.save_promotion(text, smallint, smallint, text, app.billing_interval, timestamptz, integer, boolean),
+  app.decide_refund(uuid, boolean, text), app.set_retention(text, integer, text),
+  app.set_staff(uuid, app.staff_role, text, boolean, text)
+to escarla_staff;
+
+-- Scheduled work, run only by the server ------------------------------------------------------------
+
+create function app.purge_account(p_user uuid) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  -- Everything personal hangs off auth.users and goes with it. What remains: closed-case records
+  -- without a name, aggregate counts, and the audit entry written here.
+  perform app.write_audit('account.erased', 'member', p_user::text);
+  delete from auth.users where id = p_user;
+end
+$$;
+
+create function app.retention_days(p_key text) returns integer
+language sql stable security definer
+set search_path = ''
+as $$ select coalesce((select retain_days from app.retention_policies where key = p_key), 3650) $$;
+
+-- A message from someone without an account. A report opens a safety case as well as a ticket, so
+-- nobody has to join in order to be heard. Called by the server only.
+create function app.receive_contact(
+  p_name text, p_email_cipher text, p_locale text, p_topic text, p_subject text, p_body text,
+  p_category app.report_category default null
+) returns text
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_priority app.priority := case when p_category is null then 'routine' else app.report_priority(p_category) end;
+  v_case uuid;
+  v_ticket app.support_tickets;
+begin
+  if p_category is not null then
+    insert into app.moderation_cases (category, priority, due_at)
+    values (p_category, v_priority, now() + app.report_deadline(v_priority)) returning id into v_case;
+    insert into app.reports (case_id, category, details, source) values (v_case, p_category, left(p_body, 2000), 'support');
+    insert into app.case_events (case_id, kind, body) values (v_case, 'opened', p_category::text);
+  end if;
+  insert into app.support_tickets (contact_name, contact_cipher, locale, case_id, topic, subject, priority)
+  values (p_name, p_email_cipher, p_locale, v_case, p_topic, p_subject, v_priority) returning * into v_ticket;
+  insert into app.support_messages (ticket_id, author_kind, body) values (v_ticket.id, 'member', p_body);
+  return v_ticket.reference;
+end
+$$;
+
+create function app.run_retention(p_dry_run boolean default false) returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  results jsonb := '{}'::jsonb;
+  n bigint;
+  cutoff timestamptz;
+begin
+  perform set_config('app.retention_run', 'on', true);
+
+  select count(*) into n from app.accounts where status = 'deletion_scheduled' and deletion_due_at <= now();
+  if not p_dry_run then
+    perform app.purge_account(id) from app.accounts where status = 'deletion_scheduled' and deletion_due_at <= now();
+  end if;
+  results := results || jsonb_build_object('accounts_erased', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('abandoned_registrations'));
+  -- Staff accounts never take part in dating, so they never finish onboarding. Leave them be.
+  select count(*) into n from app.accounts a where a.status = 'onboarding' and a.created_at < cutoff
+    and not exists (select 1 from app.staff s where s.user_id = a.id);
+  if not p_dry_run then
+    delete from auth.users where id in (
+      select a.id from app.accounts a where a.status = 'onboarding' and a.created_at < cutoff
+        and not exists (select 1 from app.staff s where s.user_id = a.id)
+    );
+  end if;
+  results := results || jsonb_build_object('abandoned_registrations', n);
+
+  -- Ended conversations stay briefly so either person can still report what happened in them.
+  cutoff := now() - make_interval(days => app.retention_days('ended_conversations'));
+  select count(*) into n from app.matches where status = 'ended' and ended_at < cutoff;
+  if not p_dry_run then delete from app.matches where status = 'ended' and ended_at < cutoff; end if;
+  results := results || jsonb_build_object('ended_conversations', n);
+
+  -- The shorter of the two people's choices applies to a shared conversation.
+  select count(*) into n from app.messages m
+    where m.created_at < now() - (
+      select make_interval(days => min(s.message_retention_days)) from app.conversation_members cm
+      join app.privacy_settings s on s.user_id = cm.user_id where cm.conversation_id = m.conversation_id
+    );
+  if not p_dry_run then
+    delete from app.messages m
+      where m.created_at < now() - (
+        select make_interval(days => min(s.message_retention_days)) from app.conversation_members cm
+        join app.privacy_settings s on s.user_id = cm.user_id where cm.conversation_id = m.conversation_id
+      );
+  end if;
+  results := results || jsonb_build_object('expired_messages', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('account_activity'));
+  select count(*) into n from app.account_activity where occurred_at < cutoff;
+  if not p_dry_run then delete from app.account_activity where occurred_at < cutoff; end if;
+  results := results || jsonb_build_object('account_activity', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('notifications'));
+  select count(*) into n from app.notifications where created_at < cutoff;
+  if not p_dry_run then delete from app.notifications where created_at < cutoff; end if;
+  results := results || jsonb_build_object('notifications', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('unsuccessful_verifications'));
+  select count(*) into n from app.verifications where status in ('started', 'failed', 'expired') and started_at < cutoff;
+  if not p_dry_run then delete from app.verifications where status in ('started', 'failed', 'expired') and started_at < cutoff; end if;
+  results := results || jsonb_build_object('unsuccessful_verifications', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('closed_reports'));
+  select count(*) into n from app.moderation_cases where status = 'closed' and closed_at < cutoff;
+  if not p_dry_run then
+    delete from app.reports r using app.moderation_cases c where r.case_id = c.id and c.status = 'closed' and c.closed_at < cutoff;
+    delete from app.moderation_cases where status = 'closed' and closed_at < cutoff;
+  end if;
+  results := results || jsonb_build_object('closed_reports', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('support_requests'));
+  select count(*) into n from app.support_tickets where status = 'resolved' and resolved_at < cutoff;
+  if not p_dry_run then delete from app.support_tickets where status = 'resolved' and resolved_at < cutoff; end if;
+  results := results || jsonb_build_object('support_requests', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('active_days'));
+  select count(*) into n from app.active_days where day < cutoff::date;
+  if not p_dry_run then delete from app.active_days where day < cutoff::date; end if;
+  results := results || jsonb_build_object('active_days', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('email_outbox'));
+  select count(*) into n from app.email_outbox where created_at < cutoff;
+  if not p_dry_run then delete from app.email_outbox where created_at < cutoff; end if;
+  results := results || jsonb_build_object('email_outbox', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('payment_records'));
+  select count(*) into n from app.payments where created_at < cutoff;
+  if not p_dry_run then delete from app.payments where created_at < cutoff; end if;
+  results := results || jsonb_build_object('payment_records', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('audit_log'));
+  select count(*) into n from app.audit_log where occurred_at < cutoff;
+  if not p_dry_run then delete from app.audit_log where occurred_at < cutoff; end if;
+  results := results || jsonb_build_object('audit_log', n);
+
+  if not p_dry_run then
+    delete from app.rate_limits where window_start < now() - interval '2 days';
+    delete from app.passes where created_at < now() - interval '180 days';
+    delete from app.denied_identifiers where expires_at < now();
+  end if;
+
+  insert into app.retention_runs (dry_run, results) values (p_dry_run, results);
+  perform app.write_audit('retention.run', null, null, null, results || jsonb_build_object('dry_run', p_dry_run));
+  return results;
+end
+$$;
+
+-- Suspensions with an end date finish on their own.
+create function app.lift_expired_suspensions() returns integer
+language plpgsql security definer
+set search_path = ''
+as $$
+declare n integer;
+begin
+  update app.accounts set status = 'active', suspended_until = null
+    where status = 'suspended' and suspended_until is not null and suspended_until <= now();
+  get diagnostics n = row_count;
+  return n;
+end
+$$;
+
+create function app.capture_metrics(p_day date default current_date) returns void
+language sql security definer
+set search_path = ''
+as $$
+  insert into app.metrics_daily (day, daily_active, monthly_active, registrations_started, registrations_completed,
+    verifications_started, verifications_passed, likes, matches, messages, reports, is_demo)
+  select p_day,
+    (select count(*) from app.active_days where day = p_day),
+    (select count(distinct user_id) from app.active_days where day > p_day - 30 and day <= p_day),
+    (select count(*) from app.accounts where created_at::date = p_day),
+    (select count(*) from app.accounts where onboarded_at::date = p_day),
+    (select count(*) from app.verifications where started_at::date = p_day),
+    (select count(*) from app.verifications where status = 'verified' and decided_at::date = p_day),
+    (select count(*) from app.likes where created_at::date = p_day),
+    (select count(*) from app.matches where created_at::date = p_day),
+    (select count(*) from app.messages where created_at::date = p_day and state = 'delivered'),
+    (select count(*) from app.reports where created_at::date = p_day),
+    coalesce((app.setting('demonstration_mode'))::boolean, false)
+  on conflict (day) do update set daily_active = excluded.daily_active, monthly_active = excluded.monthly_active,
+    registrations_started = excluded.registrations_started, registrations_completed = excluded.registrations_completed,
+    verifications_started = excluded.verifications_started, verifications_passed = excluded.verifications_passed,
+    likes = excluded.likes, matches = excluded.matches, messages = excluded.messages, reports = excluded.reports
+$$;
+
+-- Monthly recurring revenue: live subscriptions at the price each member agreed to, annual plans
+-- divided by twelve, promotions applied while they last.
+create function app.current_mrr_minor() returns bigint
+language sql stable security definer
+set search_path = ''
+as $$
+  select coalesce(round(sum(
+    pp.amount_minor
+    * case when s.promotion_periods_left > 0 then (100 - pr.percent_off) / 100.0 else 1 end
+    / case pp.billing_interval when 'year' then 12.0 else 1.0 end
+  )), 0)::bigint
+  from app.subscriptions s
+  join app.plan_prices pp on pp.id = s.price_id
+  left join app.promotions pr on pr.id = s.promotion_id
+  where s.status in ('active', 'past_due')
+$$;
+
+-- The month so far. Runs daily, so the last run of a month is that month's final figure.
+create function app.capture_month(p_month date default date_trunc('month', current_date)::date) returns void
+language sql security definer
+set search_path = ''
+as $$
+  with first_paid as (
+    select user_id, min(started_at) as at from app.subscriptions group by user_id
+  ),
+  last_ended as (
+    select s.user_id, max(s.ended_at) as at from app.subscriptions s
+    where s.status = 'ended' and not exists (
+      select 1 from app.subscriptions live
+      where live.user_id = s.user_id and live.status in ('active', 'past_due', 'cancelling')
+    )
+    group by s.user_id
+  ),
+  -- People who joined last month, and whether they have been back a month or more after joining.
+  joined as (
+    select a.id, exists (
+      select 1 from app.active_days d where d.user_id = a.id and d.day >= a.onboarded_at::date + 30
+    ) as returned
+    from app.accounts a
+    where a.onboarded_at >= p_month - interval '1 month' and a.onboarded_at < p_month
+  )
+  insert into app.metrics_monthly (month, recurring_revenue_minor, paying_members, new_paying_members, churned_members,
+    onboarded_members, marketing_spend_minor, retained_after_30_days, is_demo)
+  select p_month, app.current_mrr_minor(),
+    (select count(*) from app.subscriptions where status in ('active', 'past_due', 'cancelling')),
+    (select count(*) from first_paid where at >= p_month and at < p_month + interval '1 month'),
+    (select count(*) from last_ended where at >= p_month and at < p_month + interval '1 month'),
+    (select count(*) from app.accounts where onboarded_at >= p_month and onboarded_at < p_month + interval '1 month'),
+    (select coalesce(sum(amount_minor), 0) from app.marketing_spend where month = p_month),
+    (select round(avg(returned::integer), 4) from joined),
+    coalesce((app.setting('demonstration_mode'))::boolean, false)
+  on conflict (month) do update set recurring_revenue_minor = excluded.recurring_revenue_minor,
+    paying_members = excluded.paying_members, new_paying_members = excluded.new_paying_members,
+    churned_members = excluded.churned_members, onboarded_members = excluded.onboarded_members,
+    marketing_spend_minor = excluded.marketing_spend_minor, retained_after_30_days = excluded.retained_after_30_days
+$$;
+grant execute on function app.current_mrr_minor() to escarla_staff;

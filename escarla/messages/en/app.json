@@ -1,0 +1,212 @@
+{
+  "nav": {
+    "label": "Escarla",
+    "home": "Home",
+    "discover": "Discover",
+    "connections": "Connections",
+    "messages": "Messages",
+    "you": "You",
+    "profile": "Your profile",
+    "settings": "Settings",
+    "membership": "Membership",
+    "places": "Places",
+    "support": "Support",
+    "safety": "Safety centre",
+    "notifications": "Notifications",
+    "administration": "Administration",
+    "unread": "{count, plural, one {# unread} other {# unread}}"
+  },
+  "verified": {
+    "label": "Identity checked",
+    "note": "Their age and identity were confirmed by a specialist. It doesn’t tell you what they’re like, so take your time and meet somewhere public.",
+    "learn": "What the check means"
+  },
+  "photo": {
+    "veiled": "Shared with connections",
+    "none": "No photograph yet",
+    "of": "Photograph {index} of {count}",
+    "previous": "Previous photograph",
+    "next": "Next photograph",
+    "open": "View photographs",
+    "close": "Close photographs"
+  },
+  "status": {
+    "restrictedTitle": "Your account is limited for now",
+    "restrictedBody": "Our safety team is looking into something. You can read your messages, use support and manage your account, but you can’t like or write to anyone until it’s settled.",
+    "restrictedAction": "See the details",
+    "verifyTitle": "Confirm your identity to like and write",
+    "verifyBody": "Everyone who can write to you has done the same. It takes about three minutes and we never see your document.",
+    "verifyAction": "Start the check",
+    "verifyPending": "Your identity check is being reviewed by a person. That usually takes less than a day."
+  },
+  "home": {
+    "title": "Home",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "introductions": "Introductions for you",
+    "introductionsAll": "See everyone",
+    "introductionsNone": "No new introductions just now",
+    "introductionsNoneBody": "We’d rather show you nobody than somebody unsuitable. Widening your distance or age range a little usually helps.",
+    "introductionsNoneAction": "Review preferences",
+    "messages": "Messages",
+    "messagesAll": "All messages",
+    "messagesNone": "Nothing waiting for a reply.",
+    "matches": "New connections",
+    "matchesNone": "When you and someone else both say yes, they’ll be here.",
+    "matchesNew": "Say hello",
+    "likes": {
+      "title": "{count, plural, one {Someone likes you} other {# people like you}}",
+      "see": "See who",
+      "upgrade": "See who with Premium"
+    },
+    "profile": {
+      "title": "Your profile",
+      "complete": "{percent}% complete",
+      "done": "Your profile is complete.",
+      "next": "Next: {task}"
+    },
+    "tasks": {
+      "photos": "add another photograph",
+      "introduction": "write a fuller introduction",
+      "prompts": "answer a question",
+      "occupation": "say what you do",
+      "lifestyle": "add your lifestyle",
+      "verify": "confirm your identity"
+    },
+    "membership": {
+      "title": "Membership",
+      "free": "Free",
+      "renews": "Renews {date}",
+      "ends": "Ends {date}",
+      "manage": "Manage"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "visible": "Visible to members who match your preferences",
+      "hidden": "Hidden from discovery",
+      "incognito": "Incognito: only people you’ve liked can see you",
+      "manage": "Privacy settings"
+    },
+    "safety": {
+      "title": "Safety centre",
+      "body": "Meeting someone soon? Two minutes here is time well spent.",
+      "action": "Open"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing new",
+    "emptyBody": "Connections, replies and news about your account will appear here.",
+    "markAll": "Mark all as read",
+    "kinds": {
+      "match": "You and {name} have connected",
+      "message": "{name} wrote to you",
+      "like": "Someone likes you",
+      "like_named": "{name} likes you",
+      "verification": "There’s news about your identity check",
+      "membership": "Your membership has changed",
+      "safety": "A message from the safety team",
+      "photo": "One of your photographs has been reviewed",
+      "support": "Support has replied to you",
+      "welcome": "Welcome to Escarla"
+    }
+  },
+  "places": {
+    "title": "Places",
+    "lead": "Ideas for a first meeting you’d both enjoy, drawn from what you share. All of them are public, and easy to leave.",
+    "with": "For you and",
+    "anyone": "Anyone",
+    "none": "Connect with someone and we’ll suggest somewhere for the two of you.",
+    "because": "Because you both chose {interest}",
+    "share": "Mention it to {name}",
+    "draft": "How about this? {idea}",
+    "upgradeTitle": "Places is part of Elite",
+    "upgradeBody": "Suggestions for a first meeting, matched to the interests you share. It’s a nice extra: you can arrange to meet anybody without it.",
+    "ideas": {
+      "gallery": {
+        "title": "A gallery on a weekday evening",
+        "body": "Late openings are quiet and there’s always something to disagree about. Pick one room, not the whole building."
+      },
+      "matinee": {
+        "title": "An early film, then a walk",
+        "body": "Two hours of not having to talk, followed by an hour with plenty to say."
+      },
+      "market": {
+        "title": "A food market before lunch",
+        "body": "Buy one thing each and swap halves. It’s hard to be formal while holding a paper plate."
+      },
+      "counter": {
+        "title": "Seats at the counter",
+        "body": "Side by side is easier than face to face, and the kitchen fills any silence."
+      },
+      "bookshop": {
+        "title": "A bookshop with a café",
+        "body": "Choose a book for each other. You’ll learn more than from an hour of questions."
+      },
+      "garden": {
+        "title": "A public garden",
+        "body": "Kew, a botanic garden, the good park. Easy to extend, easy to leave."
+      },
+      "concert": {
+        "title": "A lunchtime concert",
+        "body": "Often free, never longer than an hour, usually in a beautiful room."
+      },
+      "coffee": {
+        "title": "Coffee somewhere that roasts its own",
+        "body": "The simplest plan is still the best one. Give yourselves an hour and see."
+      },
+      "river": {
+        "title": "A walk along the water",
+        "body": "Meet at a station, walk towards lunch. Keep to the busy side."
+      },
+      "class": {
+        "title": "An hour of learning something badly",
+        "body": "Clay, pasta, a dance class. Being equally hopeless is a good beginning."
+      },
+      "design": {
+        "title": "A museum’s design rooms",
+        "body": "Chairs, posters, spoons. Everybody has an opinion about a chair."
+      },
+      "jazz": {
+        "title": "The first set at a jazz club",
+        "body": "Early set, small table, home at a sensible hour if you like."
+      }
+    }
+  },
+  "accountStatus": {
+    "paused": {
+      "title": "Your account is paused",
+      "body": "Nobody can see your profile and your conversations are waiting where you left them.",
+      "action": "Come back"
+    },
+    "suspended": {
+      "title": "Your account is suspended until {date}",
+      "titleOpen": "Your account is suspended",
+      "body": "Our safety team made this decision after a review. You can read why below, and ask for someone else to look at it."
+    },
+    "banned": {
+      "title": "Your account has been closed",
+      "body": "Our safety team made this decision after a review. You can read why below, and ask for someone else to look at it."
+    },
+    "deletion": {
+      "title": "Your account will be deleted on {date}",
+      "body": "Your profile is already hidden. Until then you can change your mind. Afterwards nothing can be recovered.",
+      "action": "Keep my account"
+    },
+    "decision": "The decision",
+    "decidedOn": "Decided on {date}",
+    "appeal": {
+      "title": "Ask for a second look",
+      "body": "A different person will read what you write and look at the evidence again. Most appeals are answered within five working days.",
+      "label": "What should we know?",
+      "submit": "Send appeal",
+      "sent": "Your appeal is with a reviewer. We’ll email you when it’s decided.",
+      "upheld": "Your appeal was reviewed on {date} and the decision stands.",
+      "overturned": "Your appeal was successful and the decision has been reversed."
+    },
+    "data": "You can still download your data or contact support."
+  }
+}

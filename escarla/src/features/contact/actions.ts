@@ -1,0 +1,36 @@
+"use server";
+
+import { getLocale, getTranslations } from "next-intl/server";
+import { z } from "zod";
+import { reportCategories } from "@/lib/vocabulary";
+import { publicAction } from "@/server/action";
+import { seal } from "@/server/crypto";
+import { asSystem, call, sql } from "@/server/db";
+import { queueEmail } from "@/server/email";
+import { contactTopics, ticketTopic } from "./topics";
+
+const message = z.object({
+  name: z.string({ error: "required" }).trim().min(1, "required").max(80, "too_long"),
+  email: z.email("email").max(254, "email"),
+  topic: z.enum(contactTopics, "choose_one"),
+  category: z.enum(reportCategories, "choose_one").optional(),
+  message: z.string({ error: "required" }).trim().min(10, "too_short").max(4000, "too_long"),
+});
+
+/** Anyone can write to us, including people with no account who need to report something. */
+export const sendContactMessage = publicAction({ input: message, limit: "contact" }, async (input) => {
+  const locale = await getLocale();
+  const t = await getTranslations("site.contact");
+  const category = input.topic === "report" ? (input.category ?? "other") : input.topic === "images" ? "stolen_photographs" : null;
+  return asSystem(async (tx) => {
+    const reference = await call<string>(
+      tx,
+      sql`app.receive_contact(
+        ${input.name}, ${seal(input.email, "note", "contact")}, ${locale}, ${ticketTopic[input.topic]},
+        ${t(`topics.${input.topic}`)}, ${input.message}, ${category}::app.report_category
+      )`,
+    );
+    await queueEmail(tx, { template: "contact_received", userId: null, to: input.email, locale, data: { reference } });
+    return { reference };
+  });
+});

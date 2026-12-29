@@ -1,0 +1,27 @@
+{
+  "bar": {
+    "width": 896,
+    "height": 1152,
+    "blur": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoMABAAA4BaJZQCw7ELZSxI+cWAAP7xng/LJBgALc7Ax8eiownn/nD96CGAB2o+eX5umwE/eQMRw/CWo9rTzwAuHsJAAA=="
+  },
+  "gallery": {
+    "width": 1216,
+    "height": 832,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAABwAgCdASoQAAsAA4BaJZwCdAEWz8dvZuAOzMkAAPhXrQNQLMFNu8uctD+A+3kS9kyU3V5PuNk5llkmQgZD/slVI/1A8N1nF1O21lDaHsmgAA=="
+  },
+  "portrait": {
+    "width": 832,
+    "height": 1040,
+    "blur": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoNABAAA4BaJZQCw7C8eXM2zwAA/u6vIqMyndPj34eiKfYunECRRThKaZLZnfoNkG3yupkvAtPpbqGEsEZX6tYxD62MPP1wGKfpwAAA"
+  },
+  "street": {
+    "width": 1152,
+    "height": 896,
+    "blur": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoQAAwAA4BaJYwCdAC4qE7uwAD+8aPupVP2rBrLrDdJPpyeHmrcYr/Jb/DkyGuhPi34zrSTWDY4lwMBnUrP6ODZ9ALp2NWxKL8AAA=="
+  },
+  "window-table": {
+    "width": 1152,
+    "height": 896,
+    "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADwAQCdASoQAAwAA4BaJYwC7ADdiFfk88AA/vLdxjKFiWmuVdJBvzVk4lQUImIliiPWgkU5cluewCDZuCfe4wk9oJVBrZEU9XlIAAAA"
+  }
+}

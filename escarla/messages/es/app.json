@@ -1,0 +1,212 @@
+{
+  "nav": {
+    "label": "Escarla",
+    "home": "Inicio",
+    "discover": "Descubrir",
+    "connections": "Conexiones",
+    "messages": "Mensajes",
+    "you": "Tú",
+    "profile": "Tu perfil",
+    "settings": "Ajustes",
+    "membership": "Suscripción",
+    "places": "Lugares",
+    "support": "Soporte",
+    "safety": "Centro de seguridad",
+    "notifications": "Avisos",
+    "administration": "Administración",
+    "unread": "{count, plural, one {# sin leer} other {# sin leer}}"
+  },
+  "verified": {
+    "label": "Identidad verificada",
+    "note": "Un especialista confirmó su edad y su identidad. Eso no te dice cómo es, así que tómate tu tiempo y queda en un lugar público.",
+    "learn": "Qué significa la verificación"
+  },
+  "photo": {
+    "veiled": "Compartida con conexiones",
+    "none": "Todavía sin fotografía",
+    "of": "Fotografía {index} de {count}",
+    "previous": "Fotografía anterior",
+    "next": "Fotografía siguiente",
+    "open": "Ver fotografías",
+    "close": "Cerrar fotografías"
+  },
+  "status": {
+    "restrictedTitle": "Tu cuenta está limitada por ahora",
+    "restrictedBody": "Nuestro equipo de seguridad está revisando algo. Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta» ni escribir a nadie hasta que se resuelva.",
+    "restrictedAction": "Ver los detalles",
+    "verifyTitle": "Confirma tu identidad para dar «me gusta» y escribir",
+    "verifyBody": "Quien puede escribirte ha hecho lo mismo. Se tarda unos tres minutos y nunca vemos tu documento.",
+    "verifyAction": "Empezar la verificación",
+    "verifyPending": "Una persona está revisando tu verificación. Suele tardar menos de un día."
+  },
+  "home": {
+    "title": "Inicio",
+    "greeting": {
+      "morning": "Buenos días, {name}",
+      "afternoon": "Buenas tardes, {name}",
+      "evening": "Buenas noches, {name}"
+    },
+    "introductions": "Presentaciones para ti",
+    "introductionsAll": "Ver a todo el mundo",
+    "introductionsNone": "Ahora mismo no hay presentaciones nuevas",
+    "introductionsNoneBody": "Preferimos no enseñarte a nadie antes que a alguien que no encaja. Ampliar un poco la distancia o las edades suele ayudar.",
+    "introductionsNoneAction": "Revisar preferencias",
+    "messages": "Mensajes",
+    "messagesAll": "Todos los mensajes",
+    "messagesNone": "No hay nada pendiente de respuesta.",
+    "matches": "Conexiones nuevas",
+    "matchesNone": "Cuando tú y otra persona digáis que sí, aparecerá aquí.",
+    "matchesNew": "Saluda",
+    "likes": {
+      "title": "{count, plural, one {Le gustas a alguien} other {Les gustas a # personas}}",
+      "see": "Ver quién",
+      "upgrade": "Ver quién con Premium"
+    },
+    "profile": {
+      "title": "Tu perfil",
+      "complete": "{percent} % completo",
+      "done": "Tu perfil está completo.",
+      "next": "Siguiente: {task}"
+    },
+    "tasks": {
+      "photos": "añadir otra fotografía",
+      "introduction": "escribir una presentación más completa",
+      "prompts": "responder a una pregunta",
+      "occupation": "decir a qué te dedicas",
+      "lifestyle": "añadir tu estilo de vida",
+      "verify": "confirmar tu identidad"
+    },
+    "membership": {
+      "title": "Suscripción",
+      "free": "Gratis",
+      "renews": "Se renueva el {date}",
+      "ends": "Termina el {date}",
+      "manage": "Gestionar"
+    },
+    "privacy": {
+      "title": "Privacidad",
+      "visible": "Visible para miembros que encajan con tus preferencias",
+      "hidden": "Oculto en Descubrir",
+      "incognito": "Incógnito: te ven solo las personas a las que has dado «me gusta»",
+      "manage": "Ajustes de privacidad"
+    },
+    "safety": {
+      "title": "Centro de seguridad",
+      "body": "¿Vas a quedar con alguien? Dos minutos aquí son un tiempo bien empleado.",
+      "action": "Abrir"
+    }
+  },
+  "notifications": {
+    "title": "Avisos",
+    "empty": "Nada nuevo",
+    "emptyBody": "Aquí aparecerán las conexiones, las respuestas y las novedades de tu cuenta.",
+    "markAll": "Marcar todo como leído",
+    "kinds": {
+      "match": "Tú y {name} habéis conectado",
+      "message": "{name} te ha escrito",
+      "like": "Le gustas a alguien",
+      "like_named": "Le gustas a {name}",
+      "verification": "Hay novedades sobre tu verificación",
+      "membership": "Tu suscripción ha cambiado",
+      "safety": "Un mensaje del equipo de seguridad",
+      "photo": "Hemos revisado una de tus fotografías",
+      "support": "Soporte te ha respondido",
+      "welcome": "Te damos la bienvenida a Escarla"
+    }
+  },
+  "places": {
+    "title": "Lugares",
+    "lead": "Ideas para una primera cita que os guste a los dos, a partir de lo que compartís. Todas son en sitios públicos y es fácil marcharse.",
+    "with": "Para ti y",
+    "anyone": "Cualquiera",
+    "none": "Conecta con alguien y os propondremos un sitio.",
+    "because": "Porque los dos habéis elegido {interest}",
+    "share": "Proponérselo a {name}",
+    "draft": "¿Qué te parece esto? {idea}",
+    "upgradeTitle": "Lugares forma parte de Elite",
+    "upgradeBody": "Propuestas para una primera cita según los intereses que compartís. Es un extra agradable: puedes quedar con quien quieras sin él.",
+    "ideas": {
+      "gallery": {
+        "title": "Una galería entre semana, por la tarde",
+        "body": "Las aperturas nocturnas son tranquilas y siempre hay algo en lo que no estar de acuerdo. Elegid una sala, no el edificio entero."
+      },
+      "matinee": {
+        "title": "Una película temprano y un paseo",
+        "body": "Dos horas sin tener que hablar, y luego una hora con mucho que decir."
+      },
+      "market": {
+        "title": "Un mercado antes de comer",
+        "body": "Comprad una cosa cada uno y compartid la mitad. Es difícil ser formal con un plato de papel en la mano."
+      },
+      "counter": {
+        "title": "Dos sitios en la barra",
+        "body": "Hombro con hombro es más fácil que cara a cara, y la cocina llena los silencios."
+      },
+      "bookshop": {
+        "title": "Una librería con café",
+        "body": "Elegid un libro para el otro. Aprenderéis más que con una hora de preguntas."
+      },
+      "garden": {
+        "title": "Un jardín público",
+        "body": "Un jardín botánico, el parque bueno. Fácil de alargar y fácil de dejar."
+      },
+      "concert": {
+        "title": "Un concierto a mediodía",
+        "body": "A menudo gratis, nunca más de una hora y casi siempre en una sala preciosa."
+      },
+      "coffee": {
+        "title": "Café donde lo tuesten ellos",
+        "body": "El plan más sencillo sigue siendo el mejor. Daos una hora y a ver."
+      },
+      "river": {
+        "title": "Un paseo junto al agua",
+        "body": "Quedad en una estación y caminad hacia la comida. Por el lado con gente."
+      },
+      "class": {
+        "title": "Una hora aprendiendo algo, mal",
+        "body": "Barro, pasta, una clase de baile. Ser igual de torpes es un buen comienzo."
+      },
+      "design": {
+        "title": "Las salas de diseño de un museo",
+        "body": "Sillas, carteles, cucharas. Todo el mundo tiene una opinión sobre una silla."
+      },
+      "jazz": {
+        "title": "El primer pase de un club de jazz",
+        "body": "Pase temprano, mesa pequeña y en casa a una hora razonable, si quieres."
+      }
+    }
+  },
+  "accountStatus": {
+    "paused": {
+      "title": "Tu cuenta está en pausa",
+      "body": "Nadie puede ver tu perfil y tus conversaciones te esperan donde las dejaste.",
+      "action": "Volver"
+    },
+    "suspended": {
+      "title": "Tu cuenta está suspendida hasta el {date}",
+      "titleOpen": "Tu cuenta está suspendida",
+      "body": "Nuestro equipo de seguridad tomó esta decisión tras una revisión. Abajo puedes leer por qué y pedir que otra persona la mire."
+    },
+    "banned": {
+      "title": "Tu cuenta se ha cerrado",
+      "body": "Nuestro equipo de seguridad tomó esta decisión tras una revisión. Abajo puedes leer por qué y pedir que otra persona la mire."
+    },
+    "deletion": {
+      "title": "Tu cuenta se eliminará el {date}",
+      "body": "Tu perfil ya está oculto. Hasta entonces puedes cambiar de idea. Después no se podrá recuperar nada.",
+      "action": "Conservar mi cuenta"
+    },
+    "decision": "La decisión",
+    "decidedOn": "Decidida el {date}",
+    "appeal": {
+      "title": "Pide una segunda revisión",
+      "body": "Otra persona leerá lo que escribas y volverá a mirar las pruebas. Casi todos los recursos se responden en cinco días laborables.",
+      "label": "¿Qué deberíamos saber?",
+      "submit": "Enviar recurso",
+      "sent": "Tu recurso está en manos de un revisor. Te escribiremos cuando se decida.",
+      "upheld": "Tu recurso se revisó el {date} y la decisión se mantiene.",
+      "overturned": "Tu recurso ha prosperado y la decisión se ha anulado."
+    },
+    "data": "Todavía puedes descargar tus datos o escribir a soporte."
+  }
+}

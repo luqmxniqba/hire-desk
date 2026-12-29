@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# local data created by the demonstration mode
+.data/
+
+# environment
+.env
+.env.*
+!.env.example
+
+# tests
+test-results/
+playwright-report/
+blob-report/
+tests/e2e/.auth/
+
+# misc
+.DS_Store
+.vercel
+npm-debug.log*
+
+# supabase cli
+supabase/.temp/
+supabase/.branches/
