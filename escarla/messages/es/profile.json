@@ -119,10 +119,10 @@
     },
     "visibilityHint": "Tu nombre, tu edad y los ajustes de tus fotografías van aparte. Los miembros bloqueados nunca ven nada.",
     "saved": "Perfil guardado.",
-    "edit": "Editar {section}"
+    "edit": "Editar {section}",
+    "mixed": "Distinto en cada parte"
   },
   "view": {
-    "you": "Así ven tu perfil los miembros.",
     "edit": "Editar tu perfil",
     "about": "Sobre {name}",
     "lookingFor": "Busca",
@@ -133,18 +133,17 @@
     "common": "Por qué podríais llevaros bien",
     "commonNone": "Habéis elegido cosas distintas, y puede ser un buen punto de partida.",
     "reasons": {
-      "intentions": "Buscáis lo mismo: {values}",
+      "intentions": "{count, plural, other {Buscáis lo mismo: {values}}}",
       "interests": "Os gusta a los dos: {values}",
       "pace": "Os gusta ir al mismo ritmo: {values}",
       "languages": "Los dos habláis {values}",
       "place": "Estáis en la misma zona",
-      "lifestyle": "Vivís de forma parecida: {values}"
+      "lifestyle": "Vivís de forma parecida en cuanto a {values}"
     },
     "verifiedTitle": "Identidad verificada",
     "verifiedBody": "Un especialista ha confirmado que {name} tiene más de 18 años y es la persona de su documento. No es una referencia sobre su carácter, así que tómate tu tiempo.",
     "verifiedMore": "Qué significa la verificación",
-    "away": "A unos {distance}",
-    "active": "Activo esta semana",
+    "active": "Con actividad esta semana",
     "joined": "Desde {date}",
     "photos": "Fotografías de {name}",
     "photo": "Fotografía {number} de {total}",
@@ -167,7 +166,15 @@
     "noteHint": "Solo tú puedes leerla. Está cifrada y se elimina si termina la conexión.",
     "noteSaved": "Nota guardada.",
     "unavailableTitle": "Este perfil no está disponible",
-    "unavailableBody": "Puede que haya pausado su cuenta, cambiado quién puede verle o se haya marchado."
+    "unavailableBody": "Puede que haya pausado su cuenta, cambiado quién puede verle o se haya marchado.",
+    "closeGallery": "Cerrar",
+    "reportPhoto": "Denunciar esta fotografía",
+    "safetyTitle": "¿Algo no va bien?",
+    "safetyBody": "Las denuncias son confidenciales, y al bloquear a alguien dejáis de veros al momento.",
+    "prompts": "En palabras de {name}",
+    "noteSave": "Guardar la nota",
+    "back": "Volver",
+    "selfBar": "Así te ven los miembros"
   },
   "like": {
     "title": "Me gusta {name}",
@@ -201,7 +208,11 @@
     "sentTitle": "Gracias. Tenemos tu denuncia.",
     "sentBody": "Tu referencia es {reference}. Nuestro objetivo es mirarla en {hours, plural, one {# hora} other {# horas}}. Verás en Soporte cuándo se cierra.",
     "blocked": "No volveréis a veros.",
-    "help": "Teléfonos de ayuda y consejos"
+    "help": "Teléfonos de ayuda y consejos",
+    "titleConversation": "Denunciar esta conversación",
+    "attached": "Adjuntaremos una copia sellada de tus mensajes recientes con {name}. Solo podrán abrirla quienes revisen tu denuncia.",
+    "choose": "Elige lo que más se parezca",
+    "change": "Cambiar el motivo"
   },
   "block": {
     "title": "¿Bloquear a {name}?",

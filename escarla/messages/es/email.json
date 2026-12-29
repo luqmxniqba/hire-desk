@@ -129,8 +129,20 @@
   "membership_started": {
     "subject": "Tu suscripción ha empezado",
     "title": "Tu suscripción {plan} ha empezado",
-    "body": "Hoy has pagado {amount}. Se renueva por {renewal} cada {interval, select, month {mes} other {año}}, la próxima vez el {date}, hasta que la canceles.\n{promotion}\nPuedes cancelar en línea cuando quieras en Ajustes, Suscripción. Son dos pasos.\nTambién puedes cambiar de idea hasta el {cooling_off} y recuperar tu dinero, menos una parte justa por los días de uso, porque pediste empezar de inmediato.",
-    "action": "Gestionar la suscripción"
+    "body": "Hoy has pagado {amount}. Se renueva por {renewal} cada {interval, select, month {mes} other {año}}, la próxima vez el {date}, hasta que la canceles.\n{offer, select, yes {Tu precio promocional dura hasta el {full_price_from}. Después serán {full_price} {interval, select, month {al mes} other {al año}}.} other {}}\nPuedes cancelar en línea cuando quieras en Ajustes, Suscripción. Son dos pasos.\n{reconsider, select, yes {También puedes cambiar de idea hasta el {cooling_off} y recuperar tu dinero, menos una parte justa por los días de uso.} other {}}",
+    "action": "Gestionar la suscripción",
+    "waiting": {
+      "subject": "Tu suscripción empieza el {date}",
+      "title": "Tu suscripción {plan} empieza el {date}",
+      "body": "Nos has pedido esperar a que pasen los 14 días para cambiar de idea. Cobraremos {amount} el {date}, y no antes.\nSi cancelas antes en Ajustes, Suscripción, no pagas nada.",
+      "action": "Gestionar la suscripción"
+    },
+    "later": {
+      "subject": "Tu suscripción cambia el {date}",
+      "title": "Pasas a {plan} el {date}",
+      "body": "Hasta entonces todo sigue igual. Desde el {date} pagarás {renewal} {interval, select, month {al mes} other {al año}}, hasta que canceles.\nSi prefieres seguir como estás, puedes indicarlo antes en Ajustes, Suscripción.",
+      "action": "Gestionar la suscripción"
+    }
   },
   "membership_reminder": {
     "month": {
@@ -167,6 +179,12 @@
       "subject": "Tu pago no se ha completado",
       "title": "Tu pago no se ha completado",
       "body": "No hemos podido cobrar {amount} por tu suscripción {plan}. De momento no cambia nada, y volveremos a intentarlo durante las próximas dos semanas.\nSi sigue sin funcionar, pasarás a Standard, que es gratis. No se eliminará nada de tu perfil.",
+      "action": "Gestionar la suscripción"
+    },
+    "changed": {
+      "subject": "Tu suscripción ha cambiado",
+      "title": "Ahora tienes {plan}",
+      "body": "Hoy has pagado {amount}. El próximo pago será de {renewal} el {date}, salvo que canceles antes.\nSi no es lo que querías, cancela antes del {cooling_off} en Ajustes, Suscripción, y te devolveremos lo pagado.",
       "action": "Gestionar la suscripción"
     }
   },

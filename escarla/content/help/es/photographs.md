@@ -19,3 +19,9 @@ Eliminamos datos ocultos, como el lugar donde se tomó la imagen, antes de que n
 Las fotografías nuevas pueden revisarse antes de mostrarse. Rechazamos las que contienen desnudos, menores, datos de contacto, a otras personas sin ti o que ya pertenecen a otra cuenta.
 
 Tú eliges quién ve cada una: miembros, conexiones o solo tú.
+
+## Imágenes en una conversación
+
+Puedes compartir imágenes cuando la otra persona haya respondido. Siempre llegan cubiertas, y es ella quien decide si las abre.
+
+También puedes dejar que una imagen se abra una sola vez. Se cierra a los treinta segundos. Guardamos el archivo un día más, por si hay que denunciarlo, y después lo eliminamos. Una captura siempre es posible, así que envía solo lo que no te importaría que guardaran.

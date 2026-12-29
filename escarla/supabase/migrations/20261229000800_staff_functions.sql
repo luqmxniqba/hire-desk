@@ -166,18 +166,16 @@ begin
 end
 $$;
 
-create function app.read_evidence(p_report uuid, p_reason text) returns text
+create function app.read_evidence(p_report uuid, p_reason text) returns table (sealed text, media text)
 language plpgsql security definer
 set search_path = ''
 as $$
 declare
   why text := app.require_reason(p_reason);
-  sealed text;
 begin
   perform app.require_permission('evidence.read');
-  select evidence_cipher into sealed from app.reports where id = p_report;
   perform app.write_audit('evidence.opened', 'report', p_report::text, why);
-  return sealed;
+  return query select r.evidence_cipher, r.evidence_media from app.reports r where r.id = p_report;
 end
 $$;
 
@@ -521,6 +519,12 @@ begin
   end if;
   results := results || jsonb_build_object('expired_messages', n);
 
+  -- A picture to be opened once is kept for a day afterwards, so it can still be reported.
+  cutoff := now() - interval '1 day';
+  select count(*) into n from app.message_attachments where view_once and expires_at < cutoff;
+  if not p_dry_run then delete from app.message_attachments where view_once and expires_at < cutoff; end if;
+  results := results || jsonb_build_object('opened_pictures', n);
+
   cutoff := now() - make_interval(days => app.retention_days('account_activity'));
   select count(*) into n from app.account_activity where occurred_at < cutoff;
   if not p_dry_run then delete from app.account_activity where occurred_at < cutoff; end if;
@@ -638,7 +642,8 @@ as $$
   from app.subscriptions s
   join app.plan_prices pp on pp.id = s.price_id
   left join app.promotions pr on pr.id = s.promotion_id
-  where s.status in ('active', 'past_due')
+  -- A contract that hasn't begun yet brings nothing in.
+  where s.status in ('active', 'past_due') and s.current_period_start <= now()
 $$;
 
 -- The month so far. Runs daily, so the last run of a month is that month's final figure.

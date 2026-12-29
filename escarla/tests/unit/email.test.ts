@@ -13,7 +13,10 @@ const values = {
   interval: "month",
   date: "14 January 2027",
   cooling_off: "12 January 2027",
-  promotion: "Your introductory price lasts three months.",
+  offer: "yes",
+  full_price: "£53.32",
+  full_price_from: "14 April 2027",
+  reconsider: "yes",
   note: "You were charged twice.",
   path: "/home",
 };
@@ -25,7 +28,8 @@ const variants: Partial<Record<EmailTemplate, (string | undefined)[]>> = {
   new_like: [undefined, "named"],
   verification_result: ["verified", "failed"],
   membership_reminder: ["month", "year", "promotion"],
-  membership_renewed: [undefined, "year", "failed"],
+  membership_started: [undefined, "waiting", "later"],
+  membership_renewed: [undefined, "year", "failed", "changed"],
   membership_cancelled: [undefined, "refunded", "ended"],
   refund_update: ["received", "approved", "declined"],
 };

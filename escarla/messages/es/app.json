@@ -64,17 +64,7 @@
     },
     "profile": {
       "title": "Tu perfil",
-      "complete": "{percent} % completo",
-      "done": "Tu perfil está completo.",
-      "next": "Siguiente: {task}"
-    },
-    "tasks": {
-      "photos": "añadir otra fotografía",
-      "introduction": "escribir una presentación más completa",
-      "prompts": "responder a una pregunta",
-      "occupation": "decir a qué te dedicas",
-      "lifestyle": "añadir tu estilo de vida",
-      "verify": "confirmar tu identidad"
+      "done": "Tu perfil está completo."
     },
     "membership": {
       "title": "Suscripción",
@@ -94,23 +84,33 @@
       "title": "Centro de seguridad",
       "body": "¿Vas a quedar con alguien? Dos minutos aquí son un tiempo bien empleado.",
       "action": "Abrir"
-    }
+    },
+    "messagesNew": "{count, plural, one {# nuevo} other {# nuevos}}",
+    "account": "Tu cuenta"
   },
   "notifications": {
-    "title": "Avisos",
+    "title": "Notificaciones",
     "empty": "Nada nuevo",
-    "emptyBody": "Aquí aparecerán las conexiones, las respuestas y las novedades de tu cuenta.",
-    "markAll": "Marcar todo como leído",
+    "emptyBody": "Aquí verás los nuevos contactos, las respuestas y las novedades de tu cuenta.",
+    "new": "Nueva",
+    "today": "Hoy",
+    "earlier": "Antes",
     "kinds": {
-      "match": "Tú y {name} habéis conectado",
+      "match": "{name} y tú estáis en contacto",
       "message": "{name} te ha escrito",
       "like": "Le gustas a alguien",
       "like_named": "Le gustas a {name}",
-      "verification": "Hay novedades sobre tu verificación",
+      "verified": "Hemos confirmado tu identidad",
+      "unverified": "Esta vez no hemos podido confirmar tu identidad",
       "membership": "Tu suscripción ha cambiado",
+      "hidden": "El modo incógnito ha terminado, así que tu perfil está oculto en Descubrir hasta que decidas otra cosa",
+      "refund_approved": "Se ha aprobado tu reembolso",
+      "refund_declined": "Hay una respuesta a tu solicitud de reembolso",
       "safety": "Un mensaje del equipo de seguridad",
-      "photo": "Hemos revisado una de tus fotografías",
-      "support": "Soporte te ha respondido",
+      "reviewed": "Hemos terminado de revisar algo que denunciaste",
+      "appeal": "Hay una decisión sobre tu recurso",
+      "photo": "No hemos podido aprobar una de tus fotografías",
+      "support": "El equipo de soporte te ha respondido",
       "welcome": "Te damos la bienvenida a Escarla"
     }
   },
@@ -207,6 +207,30 @@
       "upheld": "Tu recurso se revisó el {date} y la decisión se mantiene.",
       "overturned": "Tu recurso ha prosperado y la decisión se ha anulado."
     },
-    "data": "Todavía puedes descargar tus datos o escribir a soporte."
+    "data": "Todavía puedes descargar tus datos o escribir a soporte.",
+    "consent": "Conservar tu cuenta significa aceptar de nuevo que usemos tu género y a quién te gustaría conocer para presentarte a otras personas.",
+    "membership": "Tienes una suscripción de pago que se renovará. Puedes cancelarla aquí.",
+    "none": "No hay nada aquí que requiera tu atención.",
+    "title": "Decisiones sobre tu cuenta",
+    "body": "Siempre que nuestro equipo de seguridad actúa sobre tu cuenta, aquí puedes leer por qué y pedir que otra persona lo revise.",
+    "kinds": {
+      "warning": "Un aviso",
+      "restriction": "Se limitó tu cuenta",
+      "suspension": "Se suspendió tu cuenta",
+      "ban": "Se cerró tu cuenta",
+      "photo_removal": "Se retiró una fotografía"
+    },
+    "reversed": "Esta decisión se revirtió el {date}.",
+    "until": "Hasta el {date}",
+    "support": "Contactar con ayuda",
+    "home": "Volver a Escarla"
+  },
+  "footer": {
+    "label": "Más sobre Escarla",
+    "safety": "Seguridad",
+    "community": "Normas de la comunidad",
+    "privacy": "Privacidad",
+    "terms": "Términos",
+    "help": "Ayuda"
   }
 }

@@ -42,6 +42,13 @@
   "assistance_off": "La ayuda para escribir está desactivada en tus ajustes de privacidad.",
   "invalid_request": "Revisa los campos marcados.",
   "unexpected": "Algo ha fallado por nuestra parte. Inténtalo de nuevo en un momento.",
+  "translation_unavailable": "La traducción necesita un proveedor externo y esta versión no está conectada a ninguno.",
+  "translation_failed": "No hemos podido traducirlo. El original no ha cambiado.",
+  "price_changed": "El precio ha cambiado mientras lo mirabas. Comprueba el nuevo antes de decidir.",
+  "payment_declined": "El pago no se ha completado, así que nada ha cambiado. Inténtalo de nuevo o usa otra tarjeta.",
+  "cooling_off_over": "Han pasado los 14 días para un reembolso como este. Aún puedes pedir uno en Pagos.",
+  "refund_waiting": "Ya has pedido el reembolso de este pago.",
+  "password_wrong": "Esa no es tu contraseña.",
   "field": {
     "invalid": "Revisa esto.",
     "required": "Rellena este campo.",

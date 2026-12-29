@@ -3,7 +3,14 @@ import { cache } from "react";
 import { regions, type Locale, type RegionCode } from "@/i18n/config";
 import { asSystem } from "@/server/db";
 
-export type Area = { id: string; name: string; region: string; country: string };
+export type Area = {
+  id: string;
+  name: string;
+  region: string;
+  /** The same in every language, for addresses and filters. */
+  regionKey: string;
+  country: string;
+};
 
 const all = cache(async () =>
   asSystem((tx) =>
@@ -22,6 +29,7 @@ export const areas = cache(async (locale: Locale): Promise<Area[]> =>
     id: row.id,
     name: pick(row.names, locale),
     region: pick(row.regions, locale),
+    regionKey: pick(row.regions, "en").toLowerCase().replace(/[^a-z]+/g, "-"),
     country: row.country.trim(),
   })),
 );

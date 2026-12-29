@@ -1,0 +1,219 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, Bookmark, Heart, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { DemoTag, VerifiedMark } from "@/components/ui/marks";
+import { MemberPhoto } from "@/components/ui/member-photo";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/cn";
+import { typeset } from "@/lib/typography";
+import { useDecisions } from "./decisions";
+import type { Person } from "./person";
+import { PersonMenu } from "./person-menu";
+import { bestReason, useReason } from "./reason";
+
+/** Long enough to see that the like was sent, short enough not to wait for. */
+const beat = 700;
+
+/**
+ * One person at a time, edge to edge. The pages are an ordinary scrolling strip, so on a phone the
+ * browser's own physics turn them. Swiping never decides anything: liking somebody is a button.
+ */
+export function OneAtATime({ people, back, tools, end }: {
+  people: Person[];
+  back: string;
+  tools: ReactNode;
+  /** Shown as the last page. */
+  end: ReactNode;
+}) {
+  const t = useTranslations("discover");
+  const strip = useRef<HTMLUListElement>(null);
+  const [index, setIndex] = useState(0);
+  const last = people.length;
+
+  const go = useCallback((to: number) => {
+    const element = strip.current;
+    if (!element) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    element.scrollTo({ left: to * element.clientWidth, behavior: calm ? "auto" : "smooth" });
+  }, []);
+
+  useEffect(() => {
+    const element = strip.current;
+    if (!element) return;
+    let frame = 0;
+    const settle = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setIndex(Math.round(element.scrollLeft / Math.max(1, element.clientWidth))));
+    };
+    element.addEventListener("scroll", settle, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      element.removeEventListener("scroll", settle);
+    };
+  }, []);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.target instanceof HTMLElement && event.target.closest("[role=menu],[role=dialog]")) return;
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    go(Math.min(last, Math.max(0, index + (event.key === "ArrowRight" ? 1 : -1))));
+  };
+
+  const arrow = "pointer-events-auto grid size-12 place-items-center rounded-full border border-ivory/40 bg-obsidian/45 text-ivory transition-colors hover:border-ivory disabled:opacity-30";
+  return (
+    <section
+      data-immersive
+      data-tone="ink"
+      aria-roledescription="carousel"
+      aria-label={t("one.list")}
+      onKeyDown={onKeyDown}
+      className="relative flex min-h-0 flex-1 flex-col bg-canvas"
+    >
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 bg-linear-to-b from-obsidian/70 to-transparent px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 sm:px-8 lg:static lg:bg-none lg:py-5">
+        <Link href={back} className="pointer-events-auto inline-flex min-h-11 items-center gap-2.5 rounded-sm pe-3 text-[0.9375rem]">
+          <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
+          {t("view.gallery")}
+        </Link>
+        <p aria-live="polite" className="figures-tabular type-small text-ivory/85">
+          {index < last ? t("one.position", { index: index + 1, total: last }) : null}
+        </p>
+        <div className="pointer-events-auto">{tools}</div>
+      </div>
+
+      <ul
+        ref={strip}
+        tabIndex={-1}
+        className="scrollbar-none flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none"
+      >
+        {people.map((person, position) => (
+          <li
+            key={person.id}
+            aria-roledescription="slide"
+            aria-label={t("one.position", { index: position + 1, total: last })}
+            inert={position !== index}
+            className="h-full w-full shrink-0 snap-center snap-always"
+          >
+            {Math.abs(position - index) <= 2 ? (
+              <Page person={person} current={position === index} onDecided={() => setTimeout(() => go(position + 1), beat)} />
+            ) : null}
+          </li>
+        ))}
+        <li inert={index !== last} className="grid h-full w-full shrink-0 snap-center snap-always content-center overflow-y-auto px-6 py-24">
+          <div className="mx-auto w-full max-w-xl">{end}</div>
+        </li>
+      </ul>
+
+      <div className="pointer-events-none absolute end-8 bottom-8 z-20 hidden gap-3 lg:flex">
+        <button type="button" className={arrow} aria-label={t("one.previous")} disabled={index === 0} onClick={() => go(index - 1)}>
+          <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
+        </button>
+        <button type="button" className={arrow} aria-label={t("one.next")} disabled={index >= last} onClick={() => go(index + 1)}>
+          <ArrowRight aria-hidden className="size-5" strokeWidth={1.5} />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Page({ person, current, onDecided }: { person: Person; current: boolean; onDecided: () => void }) {
+  const t = useTranslations("discover");
+  const view = useTranslations("profile.view");
+  const v = useTranslations("vocabulary");
+  const say = useReason();
+  const decide = useDecisions();
+  const mark = decide.marks[person.id];
+  const saved = mark?.saved ?? person.saved;
+  const { name } = person;
+  const reason = bestReason(person.reasons);
+  const round = "grid size-14 shrink-0 place-items-center rounded-full border border-ivory/45 text-ivory transition-colors hover:border-ivory hover:bg-ivory/10";
+
+  if (mark?.gone) return null;
+  return (
+    <article className="relative h-full lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
+      <MemberPhoto
+        photo={person.photo}
+        priority={current}
+        sizes="(min-width: 64rem) 60vh, 100vw"
+        className="absolute inset-0 lg:static lg:h-full lg:w-auto lg:max-w-[56vw] lg:aspect-[4/5]"
+      />
+      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-obsidian from-15% via-obsidian/75 to-transparent px-5 pt-40 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 lg:static lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto lg:bg-none lg:px-16 lg:py-10 xl:px-24">
+        <div className="mx-auto w-full max-w-xl lg:mx-0">
+          <p className="mb-3 flex flex-wrap items-center gap-2 empty:hidden">
+            {person.likesMe ? <span className="rounded-xs bg-burgundy px-2 py-1 text-[0.8125rem] leading-tight">{t("likesYou")}</span> : null}
+            {person.isNew ? <span className="rounded-xs border border-ivory/50 px-2 py-1 text-[0.8125rem] leading-tight">{t("newHere")}</span> : null}
+            {person.isDemo ? <DemoTag className="py-1" /> : null}
+          </p>
+          <div className="flex items-start justify-between gap-4">
+            <h2 className="type-display lg:type-hero">
+              {name}, <span className="figures-tabular">{person.age}</span>
+              <VerifiedMark compact className="ms-3 align-[-0.04em] text-[0.45em]" />
+            </h2>
+            <PersonMenu person={person} saved={person.saved} tone="ink" className="-me-2 text-ivory hover:bg-ivory/10" />
+          </div>
+          <p className="mt-1.5 text-ivory/85 lg:mt-3">
+            {person.place}
+            {person.away ? ` · ${person.away}` : null}
+            {person.occupation ? ` · ${typeset(person.occupation)}` : null}
+          </p>
+          {person.headline ? (
+            <p className="mt-4 font-display text-[1.375rem] leading-[1.3] font-light text-balance italic lg:mt-9 lg:text-[2rem]">
+              {typeset(person.headline)}
+            </p>
+          ) : null}
+          {reason ? <p className="type-small mt-4 text-ivory/85 lg:mt-7 lg:text-base">{say(reason)}</p> : null}
+          {person.intentions.length > 0 ? (
+            <dl className="mt-7 hidden border-t border-line pt-5 lg:block">
+              <dt className="type-small text-muted">{view("lookingFor")}</dt>
+              <dd className="mt-1">{person.intentions.map((intention) => v(`intention.${intention}`)).join(", ")}</dd>
+            </dl>
+          ) : null}
+
+          <div className="mt-6 flex items-center gap-3 lg:mt-10">
+            <button
+              type="button"
+              className={round}
+              aria-label={view("pass")}
+              title={view("pass")}
+              onClick={() => {
+                decide.pass(person);
+                onDecided();
+              }}
+            >
+              <X aria-hidden className="size-6" strokeWidth={1.25} />
+            </button>
+            <button
+              type="button"
+              className={cn(round, saved && "border-champagne text-champagne")}
+              aria-pressed={saved}
+              aria-label={view("save")}
+              title={view("save")}
+              onClick={() => decide.save(person, !saved)}
+            >
+              <Bookmark aria-hidden className={cn("size-[1.375rem]", saved && "fill-current")} strokeWidth={1.25} />
+            </button>
+            <Button
+              size="lg"
+              className="grow lg:grow-0 lg:px-12"
+              disabled={mark?.liked}
+              onClick={async () => {
+                if (await decide.like(person)) onDecided();
+              }}
+            >
+              <Heart aria-hidden className={cn(mark?.liked && "fill-current")} strokeWidth={1.5} />
+              {mark?.liked ? view("liked") : view("like", { name })}
+            </Button>
+          </div>
+          <Link
+            href={`/members/${person.id}`}
+            className="mt-3 inline-flex min-h-11 items-center underline decoration-ivory/40 underline-offset-[0.35em] hover:decoration-ivory lg:mt-6"
+          >
+            {t("open", { name })}
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

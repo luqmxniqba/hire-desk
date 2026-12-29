@@ -23,7 +23,10 @@ create policy "readable by all" on app.interests for select to anon, authenticat
 create policy "readable by all" on app.plans for select to anon, authenticated, escarla_staff using (true);
 create policy "current prices are public" on app.plan_prices for select to anon using (active);
 create policy "current or agreed prices" on app.plan_prices for select to authenticated using (
-  active or exists (select 1 from app.subscriptions s where s.price_id = plan_prices.id and s.user_id = app.uid())
+  active or exists (
+    select 1 from app.subscriptions s
+    where plan_prices.id in (s.price_id, s.next_price_id) and s.user_id = app.uid()
+  )
 );
 create policy "staff read prices" on app.plan_prices for select to escarla_staff using (app.is_staff());
 
@@ -150,24 +153,21 @@ create policy "own appeals" on app.appeals for select to authenticated using (us
 grant select on app.subscriptions, app.payments to authenticated;
 create policy "own subscription" on app.subscriptions for select to authenticated using (user_id = app.uid());
 create policy "own payments" on app.payments for select to authenticated using (user_id = app.uid());
+-- The reduction written into their own contract, and no other offer.
+grant select (id, percent_off) on app.promotions to authenticated;
+create policy "own promotion" on app.promotions for select to authenticated using (
+  exists (select 1 from app.subscriptions s where s.promotion_id = promotions.id and s.user_id = app.uid())
+);
 grant select (id, user_id, payment_id, kind, amount_minor, reason, status, created_at, due_at, decided_at, decision_note)
   on app.refund_requests to authenticated;
 create policy "own refunds" on app.refund_requests for select to authenticated using (user_id = app.uid());
 
-grant select (id, reference, user_id, topic, subject, status, created_at, updated_at, resolved_at), insert (user_id, topic, subject, priority)
-  on app.support_tickets to authenticated;
-grant usage on sequence app.ticket_ref_seq to authenticated;
+-- Written through open_ticket() and add_to_ticket(), which set the priority.
+grant select (id, reference, user_id, topic, subject, status, created_at, updated_at, resolved_at) on app.support_tickets to authenticated;
 create policy "own tickets" on app.support_tickets for select to authenticated using (user_id = app.uid());
-create policy "open own ticket" on app.support_tickets for insert to authenticated with check (user_id = app.uid());
-
-grant select (id, ticket_id, author_kind, body, created_at), insert (ticket_id, author_kind, author_id, body)
-  on app.support_messages to authenticated;
+grant select (id, ticket_id, author_kind, body, created_at) on app.support_messages to authenticated;
 create policy "own ticket messages" on app.support_messages for select to authenticated using (
   exists (select 1 from app.support_tickets t where t.id = ticket_id and t.user_id = app.uid())
-);
-create policy "write to own ticket" on app.support_messages for insert to authenticated with check (
-  author_kind = 'member' and author_id = app.uid()
-  and exists (select 1 from app.support_tickets t where t.id = ticket_id and t.user_id = app.uid())
 );
 
 grant select, insert (user_id, kind) on app.data_requests to authenticated;
@@ -311,3 +311,63 @@ end
 $$;
 create trigger photos_guard_count before insert on app.photos
   for each row execute function app.guard_photo_count();
+
+-- People this member was connected to until recently. Ending a connection must not be a way to
+-- escape a report, so they can still be found here by name for as long as the messages are kept.
+create function app.my_past_connections() returns table (public_id text, display_name text, ended_at timestamptz)
+language sql stable security definer
+set search_path = ''
+as $$
+  select p.public_id, p.display_name, m.ended_at
+  from app.matches m
+  join app.profiles p on p.user_id = case when m.user_a = app.uid() then m.user_b else m.user_a end
+  where app.uid() in (m.user_a, m.user_b) and m.status = 'ended'
+    and m.ended_at > now() - make_interval(days => app.retention_days('ended_conversations'))
+  order by m.ended_at desc
+$$;
+
+-- What became of the reports this member made. The reference and whether it is closed, never the outcome.
+create function app.my_reports() returns table (reference text, category app.report_category, closed boolean, created_at timestamptz)
+language sql stable security definer
+set search_path = ''
+as $$
+  select c.reference, r.category, c.status = 'closed', r.created_at
+  from app.reports r join app.moderation_cases c on c.id = r.case_id
+  where r.reporter_id = app.uid()
+  order by r.created_at desc
+$$;
+
+-- Support. Safety questions come first whoever asks them; after those, members whose plan includes
+-- priority for general questions.
+create function app.open_ticket(p_topic text, p_subject text, p_body text) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.uid();
+  ticket uuid;
+begin
+  if me is null then perform app.refuse('signed_out'); end if;
+  insert into app.support_tickets (user_id, locale, topic, subject, priority)
+  values (me, (select locale from app.accounts where id = me), p_topic, p_subject,
+    case when p_topic = 'safety' or app.entitled(me, 'priority_support') then 'urgent'::app.priority else 'routine'::app.priority end)
+  returning id into ticket;
+  insert into app.support_messages (ticket_id, author_kind, author_id, body) values (ticket, 'member', me, p_body);
+  return ticket;
+end
+$$;
+
+-- Writing again reopens a question that had been answered.
+create function app.add_to_ticket(p_ticket uuid, p_body text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  update app.support_tickets set status = 'open', resolved_at = null where id = p_ticket and user_id = app.uid();
+  if not found then perform app.refuse('not_found'); end if;
+  insert into app.support_messages (ticket_id, author_kind, author_id, body) values (p_ticket, 'member', app.uid(), p_body);
+end
+$$;
+
+grant execute on function app.my_past_connections(), app.my_reports(), app.open_ticket(text, text, text), app.add_to_ticket(uuid, text)
+  to authenticated;

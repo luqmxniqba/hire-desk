@@ -119,10 +119,10 @@
     },
     "visibilityHint": "Your name, age and photographs’ settings are separate. Blocked members never see anything.",
     "saved": "Profile saved.",
-    "edit": "Edit {section}"
+    "edit": "Edit {section}",
+    "mixed": "Different for each part"
   },
   "view": {
-    "you": "This is how members see your profile.",
     "edit": "Edit your profile",
     "about": "About {name}",
     "lookingFor": "Looking for",
@@ -133,17 +133,16 @@
     "common": "Why you might get on",
     "commonNone": "You’ve chosen different things, which can be a good place to start.",
     "reasons": {
-      "intentions": "You’re both looking for {values}",
+      "intentions": "{count, plural, one {You want the same thing: {values}} other {You want the same things: {values}}}",
       "interests": "You both enjoy {values}",
       "pace": "You both like to take things at the same pace: {values}",
       "languages": "You both speak {values}",
       "place": "You’re in the same area",
-      "lifestyle": "You live alike: {values}"
+      "lifestyle": "You live alike when it comes to {values}"
     },
     "verifiedTitle": "Identity checked",
     "verifiedBody": "A specialist confirmed that {name} is over 18 and is the person on their document. It isn’t a character reference, so take your time.",
     "verifiedMore": "What the check means",
-    "away": "About {distance} away",
     "active": "Active this week",
     "joined": "Joined {date}",
     "photos": "Photographs of {name}",
@@ -167,7 +166,15 @@
     "noteHint": "Only you can read this. It’s encrypted, and it’s deleted if the connection ends.",
     "noteSaved": "Note saved.",
     "unavailableTitle": "This profile isn’t available",
-    "unavailableBody": "They may have paused their account, changed who can see them, or left."
+    "unavailableBody": "They may have paused their account, changed who can see them, or left.",
+    "closeGallery": "Close",
+    "reportPhoto": "Report this photograph",
+    "safetyTitle": "Something not right?",
+    "safetyBody": "Reports are confidential, and blocking someone hides you from each other at once.",
+    "prompts": "In {name}’s words",
+    "noteSave": "Save note",
+    "back": "Back",
+    "selfBar": "This is how members see you"
   },
   "like": {
     "title": "Like {name}",
@@ -201,7 +208,11 @@
     "sentTitle": "Thank you. We have your report.",
     "sentBody": "Your reference is {reference}. We aim to look at it within {hours, plural, one {# hour} other {# hours}}. You’ll see in Support when it’s closed.",
     "blocked": "You won’t see each other again.",
-    "help": "Helplines and advice"
+    "help": "Helplines and advice",
+    "titleConversation": "Report this conversation",
+    "attached": "We’ll attach a sealed copy of your recent messages with {name}. Only the people reviewing your report can open it.",
+    "choose": "Choose the closest",
+    "change": "Change reason"
   },
   "block": {
     "title": "Block {name}?",

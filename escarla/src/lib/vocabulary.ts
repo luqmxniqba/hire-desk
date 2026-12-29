@@ -83,6 +83,9 @@ export type Audience = (typeof audiences)[number];
 export const audienceFields = ["occupation", "intentions", "interests", "languages", "lifestyle", "prompts"] as const;
 export type AudienceField = (typeof audienceFields)[number];
 
+/** Days after which somebody's messages delete themselves, if they choose. */
+export const messageRetention = [30, 90, 180, 365] as const;
+
 export const locationPrecisions = ["area", "region", "country"] as const;
 export type LocationPrecision = (typeof locationPrecisions)[number];
 
@@ -142,6 +145,7 @@ export const limits = {
   prompt: 280,
   photoDescription: 160,
   likeNote: 240,
+  privateNote: 1000,
   message: 2000,
   reportDetails: 2000,
   interests: 12,

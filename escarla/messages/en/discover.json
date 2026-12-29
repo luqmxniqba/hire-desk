@@ -1,1 +1,63 @@
-{}
+{
+  "title": "Discover",
+  "people": "{count, plural, =0 {Nobody just now} one {# introduction} other {# introductions}}",
+  "view": {
+    "label": "Layout",
+    "gallery": "Gallery",
+    "one": "One at a time"
+  },
+  "open": "Read {name}’s profile",
+  "strong": "A lot in common",
+  "newHere": "New here",
+  "likesYou": "Likes you",
+  "more": "Show more",
+  "filters": {
+    "open": "Filter",
+    "count": "{count, plural, one {# filter on} other {# filters on}}",
+    "title": "Narrow it down",
+    "body": "This changes only what you’re looking at now.",
+    "preferences": "Change who you’d like to meet",
+    "ages": "Age",
+    "place": "Where they live",
+    "anywhere": "Anywhere you’ve chosen",
+    "interests": "Interests",
+    "interestsHint": "Anyone who shares at least one",
+    "show": "Show me",
+    "fit": "Only people I have a lot in common with",
+    "recent": "Only people who joined in the last month",
+    "languages": "Speaks",
+    "intentions": "Looking for",
+    "pace": "Pace",
+    "locked": "Filters for intentions, languages, pace and lifestyle come with Premium and Elite.",
+    "lockedAction": "See memberships",
+    "clear": "Clear all",
+    "apply": "Show people",
+    "more": "More interests",
+    "any": "Any"
+  },
+  "one": {
+    "previous": "Previous person",
+    "next": "Next person",
+    "position": "{index} of {total}",
+    "hint": "Swiping only turns the page. It never likes or declines anyone.",
+    "list": "Introductions, one at a time"
+  },
+  "empty": {
+    "none": {
+      "title": "Nobody new just now",
+      "body": "We’d rather show you nobody than somebody unsuitable. A wider distance or age range will bring more people, and new members join every week.",
+      "action": "Review your preferences"
+    },
+    "filtered": {
+      "title": "Nobody fits all of that",
+      "body": "Try taking one filter away.",
+      "action": "Clear the filters"
+    },
+    "tomorrow": {
+      "title": "That’s everyone for today",
+      "body": "Standard includes {limit} introductions a day. {waiting, plural, =0 {} one {One more person matches you and will be here tomorrow.} other {# more people match you and will be here tomorrow.}} With Premium there’s no daily count.",
+      "action": "See memberships"
+    },
+    "end": "You’ve seen everyone who matches you. New people join every week."
+  }
+}

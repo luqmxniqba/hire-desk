@@ -17,7 +17,7 @@ import {
 import { assessProfileText } from "@/server/safety/assess";
 
 /** Text other members will read. Contact details and commercial language stop here, with a reason. */
-const words = (maximum: number, minimum = 0) =>
+export const words = (maximum: number, minimum = 0) =>
   z
     .string()
     .trim()

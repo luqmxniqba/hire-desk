@@ -32,33 +32,52 @@ export const billingClock = {
   advance: (startedAt: Date, interval: BillingInterval, periods: number): Date =>
     addMonths(startedAt, interval === "year" ? periods * 12 : periods),
 
+  /**
+   * The end of the period after this one. Counted from the start of the contract, so the day of
+   * the month survives short months and a change between monthly and yearly.
+   */
+  following(startedAt: Date, periodEnd: Date, interval: BillingInterval): Date {
+    const months =
+      (periodEnd.getUTCFullYear() - startedAt.getUTCFullYear()) * 12 + periodEnd.getUTCMonth() - startedAt.getUTCMonth();
+    return addMonths(startedAt, months + (interval === "year" ? 12 : 1));
+  },
+
   coolingOffEnd: (from: Date, days: number): Date => endOfDayAfter(from, days),
 
   /**
    * Annual members are reminded before each renewal. Monthly members are reminded at least once
-   * in every six months, ahead of the payment that falls at the end of that half-year.
+   * in every six months, ahead of the payment that falls at the end of that half-year. Everybody
+   * is told before an introductory price gives way to the full one.
    */
   nextReminder({
     interval,
     startedAt,
     periodEnd,
+    fullPriceFrom = null,
     after = new Date(),
     leadDays = reminderLeadDays,
   }: {
     interval: BillingInterval;
     startedAt: Date;
     periodEnd: Date;
+    fullPriceFrom?: Date | null;
     after?: Date;
     leadDays?: Record<BillingInterval, number>;
   }): Date {
-    if (interval === "year") {
-      const due = new Date(periodEnd.getTime() - leadDays.year * day);
-      return due > after ? due : new Date(addMonths(periodEnd, 12).getTime() - leadDays.year * day);
-    }
-    for (let half = 1; ; half += 1) {
-      const due = new Date(addMonths(startedAt, half * 6).getTime() - leadDays.month * day);
-      if (due > after) return due;
-    }
+    const lead = leadDays[interval] * day;
+    const regular = () => {
+      if (interval === "year") {
+        const due = new Date(periodEnd.getTime() - lead);
+        return due > after ? due : new Date(addMonths(periodEnd, 12).getTime() - lead);
+      }
+      for (let half = 1; ; half += 1) {
+        const due = new Date(addMonths(startedAt, half * 6).getTime() - lead);
+        if (due > after) return due;
+      }
+    };
+    const next = regular();
+    const ending = fullPriceFrom ? new Date(fullPriceFrom.getTime() - lead) : null;
+    return ending && ending > after && ending < next ? ending : next;
   },
 
   /** Whole days of a period already used, counting the day it began. */

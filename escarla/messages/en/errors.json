@@ -42,6 +42,13 @@
   "assistance_off": "Writing assistance is switched off in your privacy settings.",
   "invalid_request": "Please check the highlighted fields.",
   "unexpected": "Something went wrong on our side. Please try again in a moment.",
+  "translation_unavailable": "Translation needs an outside provider, and this version isn’t connected to one.",
+  "translation_failed": "We couldn’t translate that. The original is unchanged.",
+  "price_changed": "The price changed while you were looking at it. Please check the new one before you decide.",
+  "payment_declined": "The payment didn’t go through, so nothing has changed. Try again, or use another card.",
+  "cooling_off_over": "The 14 days for a refund like this have passed. You can still ask for one under Payments.",
+  "refund_waiting": "You’ve already asked for a refund of this payment.",
+  "password_wrong": "That isn’t your password.",
   "field": {
     "invalid": "Please check this.",
     "required": "Please fill this in.",

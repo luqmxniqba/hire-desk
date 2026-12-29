@@ -556,6 +556,7 @@ export interface ReportsTable {
   message_id: string | null;
   photo_id: string | null;
   evidence_cipher: string | null;
+  evidence_media: string | null;
   status: Generated<ReportStatus>;
   created_at: Generated<Timestamp>;
   resolved_at: Timestamp | null;

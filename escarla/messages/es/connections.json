@@ -1,1 +1,48 @@
-{}
+{
+  "title": "Conexiones",
+  "lists": {
+    "label": "Listas",
+    "connected": "En contacto",
+    "likes": "Les gustas",
+    "saved": "Guardados",
+    "sent": "Te gustan"
+  },
+  "since": "Conexión desde el {date}",
+  "savedOn": "Guardado el {date}",
+  "likedOn": "«Me gusta» el {date}",
+  "hello": "Saludar",
+  "open": "Abrir la conversación",
+  "archived": "Archivada",
+  "note": "Te ha escrito",
+  "likeBack": "{name} también me gusta",
+  "takeBack": "Retirar",
+  "waiting": "Lo sabrá si tú también le gustas.",
+  "locked": {
+    "title": "{count, plural, one {Le gustas a una persona} other {Les gustas a # personas}}",
+    "body": "Premium te enseña quiénes son. No lo necesitas para conectar: si te gusta la misma persona en Descubrir, los dos lo sabréis al momento.",
+    "action": "Ver Premium",
+    "discover": "Ir a Descubrir"
+  },
+  "empty": {
+    "connected": {
+      "title": "Nadie todavía",
+      "body": "Cuando tú y otra persona os gustéis, quedaréis conectados y podréis escribiros aquí.",
+      "action": "Conocer gente"
+    },
+    "likes": {
+      "title": "Ningún «me gusta» pendiente",
+      "body": "Lo que más ayuda es una fotografía clara y una presentación concreta.",
+      "action": "Repasar tu perfil"
+    },
+    "saved": {
+      "title": "No has guardado a nadie",
+      "body": "Guarda a alguien desde su perfil para volver más tarde. No se lo decimos.",
+      "action": "Conocer gente"
+    },
+    "sent": {
+      "title": "Todavía no te gusta nadie",
+      "body": "Las personas que te gustan se quedan aquí hasta que respondan, o hasta que cambies de opinión.",
+      "action": "Conocer gente"
+    }
+  }
+}

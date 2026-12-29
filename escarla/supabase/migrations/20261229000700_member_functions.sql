@@ -149,6 +149,22 @@ $$;
 -- People the caller could reasonably be introduced to: each would also want to meet the caller,
 -- nobody blocked, hidden, already liked, already matched or recently passed on. Set-based so it
 -- stays quick; tests/db/visibility.test.ts checks it agrees with app.can_view_profile().
+-- How far away someone is, judged only from what they show. For a member who shows just a region or
+-- a country it is the distance to the nearest part of it, so narrowing the search never gives away
+-- the city they chose to keep to themselves.
+create function app.shown_distance_miles(p_from text, p_area text, p_precision app.location_precision) returns integer
+language sql stable security definer
+set search_path = ''
+as $$
+  select case when p_precision = 'area' then app.area_distance_miles(p_from, p_area) else (
+    select min(app.area_distance_miles(p_from, shown.id))
+    from app.areas home
+    join app.areas shown on shown.country = home.country
+      and (p_precision = 'country' or shown.regions->>'en' = home.regions->>'en')
+    where home.id = p_area
+  ) end
+$$;
+
 create function app.discovery_candidates(p_limit integer default 240)
 returns table (
   user_id uuid, public_id text, display_name text, age integer, gender app.gender,
@@ -172,7 +188,7 @@ as $$
   )
   select c.id, p.public_id, p.display_name, ages.age, p.gender, p.gender_detail, p.area_id,
     s.location_precision,
-    case when s.show_distance then dist.miles end,
+    case when s.show_distance and s.location_precision = 'area' then dist.miles end,
     p.headline,
     case when app.field_visible(p.field_audience, 'occupation', false) then p.occupation else '' end,
     case when app.field_visible(p.field_audience, 'intentions', false) then p.intentions else '{}' end,
@@ -195,7 +211,7 @@ as $$
   join app.privacy_settings s on s.user_id = c.id and s.discoverable
   join app.dating_preferences d on d.user_id = c.id
   cross join lateral (select app.age_of(c.id) as age) ages
-  cross join lateral (select app.area_distance_miles(me.area_id, p.area_id) as miles) dist
+  cross join lateral (select app.shown_distance_miles(me.area_id, p.area_id, s.location_precision) as miles) dist
   left join app.likes likes_me on likes_me.from_user = c.id and likes_me.to_user = me.id
   left join app.favourites fav on fav.user_id = me.id and fav.target_id = c.id
   join lateral (
@@ -223,7 +239,8 @@ as $$
       select 1 from app.matches m
       where m.user_a = least(me.id, c.id) and m.user_b = greatest(me.id, c.id)
     )
-  order by c.last_active_at desc
+  -- Activity counts only for members who show it: the order must not say what they chose to hide.
+  order by greatest(p.published_at, case when s.show_recently_active then c.last_active_at end) desc
   limit least(p_limit, 500)
 $$;
 
@@ -236,7 +253,8 @@ as $$
     'user_id', p.user_id, 'public_id', p.public_id, 'display_name', p.display_name,
     'age', app.age_of(p.user_id), 'gender', p.gender, 'gender_detail', p.gender_detail,
     'pronouns', p.pronouns, 'area_id', p.area_id, 'location_precision', s.location_precision,
-    'distance_miles', case when s.show_distance then app.area_distance_miles(mine.area_id, p.area_id) end,
+    'distance_miles', case when s.show_distance and s.location_precision = 'area'
+      then app.area_distance_miles(mine.area_id, p.area_id) end,
     'headline', p.headline, 'introduction', p.introduction, 'pace', p.pace, 'tone', p.tone,
     'occupation', case when app.field_visible(p.field_audience, 'occupation', rel.connected) then p.occupation else '' end,
     'intentions', case when app.field_visible(p.field_audience, 'intentions', rel.connected) then to_jsonb(p.intentions) else '[]'::jsonb end,
@@ -280,6 +298,23 @@ as $$
 $$;
 
 -- Likes and matches ------------------------------------------------------------------------------
+
+-- The interface knows people only by public id. This finds the person behind one, for someone with
+-- a reason to refer to them: they can see them, were once connected to them, or have blocked them.
+create function app.find_member(p_public_id text) returns uuid
+language sql stable security definer
+set search_path = ''
+as $$
+  select p.user_id from app.profiles p
+  where p.public_id = p_public_id and p.user_id <> app.uid() and (
+    app.can_view_profile(app.uid(), p.user_id)
+    or exists (select 1 from app.blocks b where b.blocker_id = app.uid() and b.blocked_id = p.user_id)
+    or exists (
+      select 1 from app.matches m
+      where m.user_a = least(app.uid(), p.user_id) and m.user_b = greatest(app.uid(), p.user_id)
+    )
+  )
+$$;
 
 create function app.likes_left(p_user uuid) returns integer
 language sql stable security definer
@@ -349,6 +384,10 @@ as $$
 declare me uuid := app.uid();
 begin
   if app.has_match(me, p_target) then perform app.refuse('already_matched'); end if;
+  -- The notice goes with the like. It may not name anyone, but it was written at the same instant.
+  delete from app.notifications n using app.likes l
+    where l.from_user = me and l.to_user = p_target
+      and n.user_id = p_target and n.kind = 'like' and n.created_at = l.created_at;
   delete from app.likes where from_user = me and to_user = p_target;
 end
 $$;
@@ -412,6 +451,7 @@ begin
   update app.matches set status = 'ended', ended_at = now(), ended_by = me
   where user_a = least(me, p_other) and user_b = greatest(me, p_other) and status = 'active';
   delete from app.likes where (from_user = me and to_user = p_other) or (from_user = p_other and to_user = me);
+  delete from app.private_notes where (user_id = me and target_id = p_other) or (user_id = p_other and target_id = me);
   delete from app.notifications where kind in ('match', 'message', 'like')
     and ((user_id = me and actor_id = p_other) or (user_id = p_other and actor_id = me));
   perform app.broadcast('user:' || p_other::text, 'connection', '{"changed":true}'::jsonb);
@@ -438,6 +478,12 @@ set search_path = ''
 as $$ delete from app.blocks where blocker_id = app.uid() and blocked_id = p_target $$;
 
 -- Messages ---------------------------------------------------------------------------------------
+
+-- What other people's browsers may know somebody by.
+create function app.public_id_of(p_user uuid) returns text
+language sql stable security definer
+set search_path = ''
+as $$ select public_id from app.profiles where user_id = p_user $$;
 
 create function app.other_member(p_conversation uuid) returns uuid
 language sql stable security definer
@@ -531,7 +577,7 @@ begin
     where user_id = me and subject_id = p_conversation and kind in ('message', 'match') and read_at is null;
   select read_receipts into shares from app.privacy_settings where user_id = me;
   if shares then
-    perform app.broadcast('conversation:' || p_conversation::text, 'read', jsonb_build_object('by', me));
+    perform app.broadcast('conversation:' || p_conversation::text, 'read', jsonb_build_object('by', app.public_id_of(me)));
   end if;
   return coalesce(shares, false);
 end
@@ -548,7 +594,7 @@ begin
      or not exists (select 1 from app.privacy_settings where user_id = me and typing_indicators) then
     return false;
   end if;
-  perform app.broadcast('conversation:' || p_conversation::text, 'typing', jsonb_build_object('by', me));
+  perform app.broadcast('conversation:' || p_conversation::text, 'typing', jsonb_build_object('by', app.public_id_of(me)));
   return true;
 end
 $$;
@@ -628,6 +674,15 @@ begin
   if me is null then perform app.refuse('signed_out'); end if;
   if me = p_subject then perform app.refuse('member_unavailable'); end if;
 
+  -- Whatever is attached has to be theirs, and something the reporter could have seen.
+  if p_message is not null and not exists (
+    select 1 from app.messages x
+    where x.id = p_message and x.sender_id = p_subject and app.in_conversation(me, x.conversation_id)
+  ) then perform app.refuse('not_found'); end if;
+  if p_photo is not null and not exists (
+    select 1 from app.photos x where x.id = p_photo and x.user_id = p_subject
+  ) then perform app.refuse('not_found'); end if;
+
   -- Reports about one person gather in one open case, so a pattern is visible at a glance.
   select * into v_case from app.moderation_cases
     where subject_id = p_subject and status <> 'closed' order by opened_at desc limit 1 for update;
@@ -641,8 +696,16 @@ begin
     insert into app.case_events (case_id, kind, body) values (v_case.id, 'escalated', p_category::text);
   end if;
 
-  insert into app.reports (case_id, reporter_id, subject_id, category, details, source, message_id, photo_id, evidence_cipher)
-  values (v_case.id, me, p_subject, p_category, coalesce(p_details, ''), p_source, p_message, p_photo, p_evidence_cipher)
+  insert into app.reports (
+    case_id, reporter_id, subject_id, category, details, source, message_id, photo_id, evidence_cipher, evidence_media
+  )
+  values (
+    v_case.id, me, p_subject, p_category, coalesce(p_details, ''), p_source, p_message, p_photo, p_evidence_cipher,
+    coalesce(
+      (select a.storage_key from app.message_attachments a where a.message_id = p_message),
+      (select x.storage_key from app.photos x where x.id = p_photo)
+    )
+  )
   returning id into v_report;
 
   -- Safety first for the gravest categories: out of discovery until a person has looked. An account
@@ -818,12 +881,12 @@ as $$
   ) x where x.member is not null order by x.created_at desc
 $$;
 
-create function app.my_blocks() returns table (user_id uuid, display_name text, blocked_at timestamptz)
+create function app.my_blocks() returns table (public_id text, display_name text, blocked_at timestamptz)
 language sql stable security definer
 set search_path = ''
 as $$
-  select b.blocked_id, p.display_name, b.created_at
-  from app.blocks b left join app.profiles p on p.user_id = b.blocked_id
+  select p.public_id, p.display_name, b.created_at
+  from app.blocks b join app.profiles p on p.user_id = b.blocked_id
   where b.blocker_id = app.uid() order by b.created_at desc
 $$;
 
@@ -845,9 +908,10 @@ grant execute on function
   app.field_visible(jsonb, text, boolean), app.likes_left(uuid), app.send_like(uuid, text),
   app.withdraw_like(uuid), app.pass_member(uuid), app.incoming_likes(), app.end_match(uuid),
   app.block_member(uuid), app.unblock_member(uuid), app.other_member(uuid),
+  app.public_id_of(uuid),
   app.send_message(uuid, uuid, app.message_kind, text, app.message_state, text, jsonb, text),
   app.mark_read(uuid), app.signal_typing(uuid), app.other_read_at(uuid), app.reveal_attachment(uuid),
   app.submit_report(uuid, app.report_category, text, text, uuid, uuid, text, boolean),
   app.remove_photo(uuid), app.submit_appeal(uuid, text), app.viewer(), app.touch_activity(), app.member_card(uuid), app.my_connections(),
-  app.my_favourites(), app.my_sent_likes(), app.my_blocks(), app.my_notifications(integer)
+  app.my_favourites(), app.my_sent_likes(), app.my_blocks(), app.my_notifications(integer), app.find_member(text)
 to authenticated;

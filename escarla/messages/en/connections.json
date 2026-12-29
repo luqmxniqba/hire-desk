@@ -1,1 +1,48 @@
-{}
+{
+  "title": "Connections",
+  "lists": {
+    "label": "Lists",
+    "connected": "Connected",
+    "likes": "Like you",
+    "saved": "Saved",
+    "sent": "You’ve liked"
+  },
+  "since": "Connected {date}",
+  "savedOn": "Saved {date}",
+  "likedOn": "Liked {date}",
+  "hello": "Say hello",
+  "open": "Open conversation",
+  "archived": "Archived",
+  "note": "They wrote",
+  "likeBack": "Like {name} back",
+  "takeBack": "Take back",
+  "waiting": "They’ll hear about it if they like you too.",
+  "locked": {
+    "title": "{count, plural, one {One person likes you} other {# people like you}}",
+    "body": "Premium shows you who they are. You don’t need it to connect: if you like the same person in Discover, you’ll both know straight away.",
+    "action": "See Premium",
+    "discover": "Go to Discover"
+  },
+  "empty": {
+    "connected": {
+      "title": "Nobody yet",
+      "body": "When you and someone else like each other, you’ll be connected and can write to each other here.",
+      "action": "Meet people"
+    },
+    "likes": {
+      "title": "No likes waiting",
+      "body": "A clear photograph and a specific introduction make the biggest difference.",
+      "action": "Look over your profile"
+    },
+    "saved": {
+      "title": "Nobody saved",
+      "body": "Save someone from their profile to come back to them later. They aren’t told.",
+      "action": "Meet people"
+    },
+    "sent": {
+      "title": "You haven’t liked anyone yet",
+      "body": "People you like stay here until they answer, or until you change your mind.",
+      "action": "Meet people"
+    }
+  }
+}

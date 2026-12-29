@@ -56,6 +56,7 @@ create table app.subscriptions (
   price_id uuid not null references app.plan_prices (id),
   -- A move to a lower plan waits for the period already paid for to finish.
   next_price_id uuid references app.plan_prices (id),
+  -- Set while the introductory price applies, counting the reduced periods still to come.
   promotion_id uuid references app.promotions (id),
   promotion_periods_left smallint not null default 0,
   status app.subscription_status not null default 'active',
@@ -134,8 +135,17 @@ set search_path = ''
 as $$
   select coalesce((
     select s.plan_slug from app.subscriptions s
-    where s.user_id = p_user and s.status in ('active', 'past_due', 'cancelling')
-      and s.current_period_end > now()
+    where s.user_id = p_user
+      -- A contract waiting out its cooling-off period has been agreed but hasn't begun.
+      and s.current_period_start <= now()
+      and case s.status
+        -- Renewals run on a schedule, so nobody in good standing lapses while waiting for theirs.
+        when 'active' then s.current_period_end > now() - interval '2 days'
+        -- A failed payment is retried for two weeks before anything changes.
+        when 'past_due' then s.current_period_end > now() - interval '15 days'
+        when 'cancelling' then s.current_period_end > now()
+        else false
+      end
     order by s.started_at desc limit 1
   ), 'standard')
 $$;

@@ -1,10 +1,13 @@
 import "server-only";
+import { sql } from "kysely";
+import { hashPassword } from "@/server/auth/password";
 import type { Tx } from "@/server/db";
 import peopleImages from "../../../demo/people/manifest.json";
 import scenesImages from "../../../demo/scenes/manifest.json";
 import { billingClock } from "@/server/billing/clock";
 import { keyedHash } from "@/server/crypto";
 import { demoId, demoPublicId, sequence } from "./ids";
+import { demoPassword } from "./password";
 import { people, type Person } from "./people";
 import { extras, staff, type Extra } from "./scenes";
 
@@ -57,6 +60,12 @@ export async function seedMembers(tx: Tx): Promise<void> {
       })),
     )
     .execute();
+  // Where the local sign-in service is in use, the fictional accounts can be signed in to like any other.
+  const { rows: signIn } = await sql<{ local: boolean }>`select to_regclass('auth_local.credentials') is not null as local`.execute(tx);
+  if (signIn[0]?.local) {
+    const password_hash = await hashPassword(demoPassword);
+    await tx.insertInto("auth_local.credentials").values(accounts.map((a) => ({ user_id: demoId(a.key), password_hash }))).execute();
+  }
   const channels = ["search", "press", "recommendation", "social", "partnership"];
   await tx
     .insertInto("accounts")

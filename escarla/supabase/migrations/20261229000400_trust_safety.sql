@@ -164,6 +164,8 @@ create table app.reports (
   photo_id uuid references app.photos (id) on delete set null,
   -- Encrypted snapshot of what was reported, so evidence survives an unsend or a deleted account.
   evidence_cipher text,
+  -- The stored picture that was reported. Its file outlives the message until the report expires.
+  evidence_media text,
   status app.report_status not null default 'open',
   created_at timestamptz not null default now(),
   resolved_at timestamptz

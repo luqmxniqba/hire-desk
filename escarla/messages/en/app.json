@@ -64,17 +64,7 @@
     },
     "profile": {
       "title": "Your profile",
-      "complete": "{percent}% complete",
-      "done": "Your profile is complete.",
-      "next": "Next: {task}"
-    },
-    "tasks": {
-      "photos": "add another photograph",
-      "introduction": "write a fuller introduction",
-      "prompts": "answer a question",
-      "occupation": "say what you do",
-      "lifestyle": "add your lifestyle",
-      "verify": "confirm your identity"
+      "done": "Your profile is complete."
     },
     "membership": {
       "title": "Membership",
@@ -94,22 +84,32 @@
       "title": "Safety centre",
       "body": "Meeting someone soon? Two minutes here is time well spent.",
       "action": "Open"
-    }
+    },
+    "messagesNew": "{count, plural, one {# new} other {# new}}",
+    "account": "Your account"
   },
   "notifications": {
     "title": "Notifications",
     "empty": "Nothing new",
     "emptyBody": "Connections, replies and news about your account will appear here.",
-    "markAll": "Mark all as read",
+    "new": "New",
+    "today": "Today",
+    "earlier": "Earlier",
     "kinds": {
       "match": "You and {name} have connected",
       "message": "{name} wrote to you",
       "like": "Someone likes you",
       "like_named": "{name} likes you",
-      "verification": "There’s news about your identity check",
+      "verified": "Your identity is confirmed",
+      "unverified": "We couldn’t confirm your identity this time",
       "membership": "Your membership has changed",
+      "hidden": "Incognito has ended, so your profile is hidden from Discover until you choose otherwise",
+      "refund_approved": "Your refund has been approved",
+      "refund_declined": "There’s an answer to your refund request",
       "safety": "A message from the safety team",
-      "photo": "One of your photographs has been reviewed",
+      "reviewed": "We’ve finished looking into something you reported",
+      "appeal": "There’s a decision on your appeal",
+      "photo": "One of your photographs couldn’t be approved",
       "support": "Support has replied to you",
       "welcome": "Welcome to Escarla"
     }
@@ -207,6 +207,30 @@
       "upheld": "Your appeal was reviewed on {date} and the decision stands.",
       "overturned": "Your appeal was successful and the decision has been reversed."
     },
-    "data": "You can still download your data or contact support."
+    "data": "You can still download your data or contact support.",
+    "consent": "Keeping your account means agreeing again that we may use your gender and who you’d like to meet to introduce you to people.",
+    "membership": "You have a paid membership that will renew. You can cancel it here.",
+    "none": "There’s nothing here that needs your attention.",
+    "title": "Decisions about your account",
+    "body": "Whenever our safety team acts on your account, you can read why here and ask for somebody else to look again.",
+    "kinds": {
+      "warning": "A warning",
+      "restriction": "Your account was limited",
+      "suspension": "Your account was suspended",
+      "ban": "Your account was closed",
+      "photo_removal": "A photograph was removed"
+    },
+    "reversed": "This decision was reversed on {date}.",
+    "until": "Until {date}",
+    "support": "Contact support",
+    "home": "Back to Escarla"
+  },
+  "footer": {
+    "label": "More about Escarla",
+    "safety": "Safety",
+    "community": "Community guidelines",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "help": "Help"
   }
 }

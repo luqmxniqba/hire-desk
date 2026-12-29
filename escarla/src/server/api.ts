@@ -39,3 +39,26 @@ export async function refusal(caught: unknown, locale: Locale): Promise<Response
   console.error(`[api] fault ${reference}`, error);
   return Response.json({ ok: false, code: "unexpected", detail: reference, error: t("unexpected") }, { status: 500 });
 }
+
+const maximumPicture = 10 * 1024 * 1024;
+
+/** One picture as the request body. Stops reading at the limit, whatever the Content-Length header claimed. */
+export async function readPicture(request: Request): Promise<Buffer> {
+  if (Number(request.headers.get("content-length") ?? 0) > maximumPicture) throw new DomainError("photo_size");
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body?.getReader();
+  if (!reader) throw new DomainError("photo_unreadable");
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > maximumPicture) {
+      await reader.cancel();
+      throw new DomainError("photo_size");
+    }
+    chunks.push(value);
+  }
+  if (size === 0) throw new DomainError("photo_unreadable");
+  return Buffer.concat(chunks);
+}

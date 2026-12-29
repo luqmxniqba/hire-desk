@@ -9,7 +9,7 @@ import type { Viewer } from "@/server/viewer";
 import { ask } from "./client";
 import { profileTips, type Tip } from "./profile-tips";
 
-const languageOf: Record<Locale, string> = { en: "British English", es: "Spanish as spoken in Spain, addressing people as tú" };
+export const writtenAs: Record<Locale, string> = { en: "British English", es: "Spanish as spoken in Spain, addressing people as tú" };
 
 /** Members can switch every kind of writing help off in Privacy. */
 export async function requireAssistance(viewer: Viewer): Promise<void> {
@@ -33,7 +33,7 @@ export async function adviseOnProfile(locale: Locale, draft: { headline: string;
   const answer = await ask({
     instructions: [
       "You edit introductions for a dating site used by adults who value discretion and plain speaking.",
-      `Write in ${languageOf[locale]}. Keep the writer's voice, order and facts.`,
+      `Write in ${writtenAs[locale]}. Keep the writer's voice, order and facts.`,
       "Never add a fact, feeling, job, place or preference that isn't in the draft, and never mention money, income, gifts or appearance.",
       "Cut clichés and lists, prefer one specific detail to three general ones, keep sentences short, and avoid exclamation marks.",
       "If the draft is already good, change very little and say so in the note.",

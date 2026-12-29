@@ -28,7 +28,7 @@
   "pace": {
     "unhurried": "Sin prisa",
     "steady": "Paso a paso",
-    "spontaneous": "Espontáneo"
+    "spontaneous": "Sobre la marcha"
   },
   "paceDetail": {
     "unhurried": "Prefiero tomarme mi tiempo",
@@ -141,7 +141,7 @@
       "have_children": "Tiene hijos",
       "want_children": "Le gustaría tener hijos",
       "no_children": "Sin hijos",
-      "open": "Abierto a hablar de hijos"
+      "open": "Hijos, quizá"
     }
   },
   "prompt": {

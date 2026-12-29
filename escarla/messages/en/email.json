@@ -129,8 +129,20 @@
   "membership_started": {
     "subject": "Your membership has started",
     "title": "Your {plan} membership has started",
-    "body": "You paid {amount} today. It renews at {renewal} every {interval, select, month {month} other {year}}, next on {date}, until you cancel.\n{promotion}\nYou can cancel online at any time in Settings, Membership. It takes two steps.\nYou can also change your mind until {cooling_off} and have your money back, less a fair share for the days you’ve used, because you asked to start straight away.",
-    "action": "Manage membership"
+    "body": "You paid {amount} today. It renews at {renewal} every {interval, select, month {month} other {year}}, next on {date}, until you cancel.\n{offer, select, yes {Your introductory price lasts until {full_price_from}. After that it’s {full_price} {interval, select, month {a month} other {a year}}.} other {}}\nYou can cancel online at any time in Settings, Membership. It takes two steps.\n{reconsider, select, yes {You can also change your mind until {cooling_off} and have your money back, less a fair share for the days you’ve used.} other {}}",
+    "action": "Manage membership",
+    "waiting": {
+      "subject": "Your membership starts on {date}",
+      "title": "Your {plan} membership starts on {date}",
+      "body": "You asked us to wait until your 14 days to change your mind are over. We’ll take {amount} on {date} and not before.\nCancel before then in Settings, Membership, and you pay nothing.",
+      "action": "Manage membership"
+    },
+    "later": {
+      "subject": "Your membership changes on {date}",
+      "title": "You move to {plan} on {date}",
+      "body": "Everything stays as it is until then. From {date} you’ll pay {renewal} {interval, select, month {a month} other {a year}}, until you cancel.\nIf you’d rather stay as you are, you can say so before then in Settings, Membership.",
+      "action": "Manage membership"
+    }
   },
   "membership_reminder": {
     "month": {
@@ -167,6 +179,12 @@
       "subject": "Your payment didn’t go through",
       "title": "Your payment didn’t go through",
       "body": "We couldn’t take {amount} for your {plan} membership. Nothing has changed yet, and we’ll try again over the next two weeks.\nIf it still doesn’t work, you’ll move to Standard, which is free. Nothing in your profile will be deleted.",
+      "action": "Manage membership"
+    },
+    "changed": {
+      "subject": "Your membership has changed",
+      "title": "You’re now on {plan}",
+      "body": "You paid {amount} today. The next payment is {renewal} on {date}, unless you cancel first.\nIf it isn’t what you wanted, cancel by {cooling_off} in Settings, Membership, and we’ll return what you paid.",
       "action": "Manage membership"
     }
   },

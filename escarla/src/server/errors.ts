@@ -54,6 +54,13 @@ export const domainErrorKeys = [
   "verification_waiting",
   "two_step_required",
   "assistance_off",
+  "translation_unavailable",
+  "translation_failed",
+  "price_changed",
+  "payment_declined",
+  "cooling_off_over",
+  "refund_waiting",
+  "password_wrong",
   "invalid_request",
   "unexpected",
 ] as const;
