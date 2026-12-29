@@ -8,7 +8,7 @@ export default function MemberUnavailable() {
   const nav = useTranslations("app.nav");
   return (
     <div className="page-width page-gutter w-full py-10 lg:py-16">
-      <Empty title={t("unavailableTitle")} action={<ButtonLink href="/discover" variant="outline">{nav("discover")}</ButtonLink>}>
+      <Empty page title={t("unavailableTitle")} action={<ButtonLink href="/discover" variant="outline">{nav("discover")}</ButtonLink>}>
         {t("unavailableBody")}
       </Empty>
     </div>

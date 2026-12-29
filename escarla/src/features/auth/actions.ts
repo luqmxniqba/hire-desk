@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { safeNext } from "@/lib/safe-next";
-import { isDeniedEmail, openAccount, recordActivity } from "@/server/account";
+import { clientAddress, isDeniedEmail, openAccount, recordActivity } from "@/server/account";
 import { publicAction } from "@/server/action";
 import { auth, currentSession } from "@/server/auth";
 import { isCommonPassword } from "@/server/auth/password";
@@ -55,6 +55,7 @@ export const signIn = publicAction(
     limit: "sign-in:address",
   },
   async (input) => {
+    await enforceLimit("sign-in:person", `${input.email} ${await clientAddress()}`);
     await enforceLimit("sign-in:email", input.email);
     const locale = await getLocale();
     const { userId, needsSecondFactor } = await (await auth()).signIn(input);

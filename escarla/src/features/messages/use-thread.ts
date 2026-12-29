@@ -19,6 +19,9 @@ function merge(current: Message[], incoming: Message[]): Message[] {
   return [...byId.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
 }
 
+/** Answers can overtake each other on the way here, and nobody can un-read something. */
+const later = (current: string | null, next: string | null) => (current && (!next || next < current) ? current : next);
+
 /** Everything a conversation knows and can do, apart from how it looks. */
 export function useThread(thread: Thread, starter?: string) {
   const locale = useLocale();
@@ -39,8 +42,8 @@ export function useThread(thread: Thread, starter?: string) {
 
   const absorb = useCallback((page: Pick<Page, "messages" | "readAt" | "replied">) => {
     setMessages((current) => merge(current, page.messages));
-    setReadAt(page.readAt);
-    setReplied(page.replied);
+    setReadAt((current) => later(current, page.readAt));
+    setReplied((current) => current || page.replied);
     const arrived = new Set(page.messages.map((message) => message.client));
     setOutbox((current) => (current.some((entry) => arrived.has(entry.client)) ? current.filter((entry) => !arrived.has(entry.client)) : current));
   }, []);

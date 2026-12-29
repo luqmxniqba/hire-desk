@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRef } from "react";
 import { ChoiceChip, Fieldset, Switch } from "@/components/ui/choice";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
@@ -106,7 +107,14 @@ export function Blocked({ people }: { people: { id: string; name: string; at: st
   const format = useFormat();
   const router = useRouter();
   const show = useToast();
-  const { run, pending } = useAction(unblock, { toast: true, onSuccess: () => router.refresh() });
+  const chosen = useRef("");
+  const { run, pending } = useAction(unblock, {
+    toast: true,
+    onSuccess: () => {
+      show(t("unblocked", { name: chosen.current }));
+      router.refresh();
+    },
+  });
   return (
     <Part id="blocked" title={t("blocked")} body={people.length > 0 ? t("blockedBody") : t("blockedNone")}>
       {people.length > 0 ? (
@@ -122,8 +130,8 @@ export function Blocked({ people }: { people: { id: string; name: string; at: st
                 size="sm"
                 disabled={pending}
                 onClick={() => {
+                  chosen.current = person.name;
                   run({ person: person.id });
-                  show(t("unblocked", { name: person.name }));
                 }}
               >
                 {t("unblock")}

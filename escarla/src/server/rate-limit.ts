@@ -9,7 +9,12 @@ import { DomainError } from "@/server/errors";
  */
 const limits = {
   "sign-in:address": { limit: 30, window: 15 * 60 },
-  "sign-in:email": { limit: 10, window: 15 * 60 },
+  // Counted for one account from one address, so that nobody can lock somebody else out by guessing.
+  "sign-in:person": { limit: 10, window: 15 * 60 },
+  // Guesses at one account from anywhere at all.
+  "sign-in:email": { limit: 100, window: 15 * 60 },
+  // Asked for again, by somebody who is already signed in.
+  "password": { limit: 10, window: 15 * 60 },
   "sign-up:address": { limit: 8, window: 60 * 60 },
   "code:check": { limit: 8, window: 15 * 60 },
   "code:send": { limit: 4, window: 15 * 60 },

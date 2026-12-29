@@ -20,9 +20,11 @@ export function Summary({ caseId, text, mayAsk, connected }: { caseId: string; t
   return (
     <div>
       {written ? <p className="max-w-prose whitespace-pre-line">{written}</p> : <p className="text-muted">A short account of what’s on record, to read before the details.</p>}
-      <p className="type-caption mt-2 text-muted">
-        {connected ? "Written by an AI model from the reports. It can be wrong, and it isn’t a finding." : "Put together by rules from what’s on record. It isn’t a finding."}
-      </p>
+      {written ? (
+        <p className="type-caption mt-2 text-muted">
+          {connected ? "Written by an AI model from the reports. It can be wrong, and it isn’t a finding." : "Put together by rules from what’s on record. It isn’t a finding."}
+        </p>
+      ) : null}
       {mayAsk ? (
         <Button variant="outline" size="sm" pending={pending} className="mt-4" onClick={() => run({ case: caseId })}>
           {written ? "Write it again" : "Summarise the case"}

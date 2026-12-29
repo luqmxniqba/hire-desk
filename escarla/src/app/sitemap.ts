@@ -4,6 +4,9 @@ import { getPathname } from "@/i18n/navigation";
 import { helpArticles, legalDocuments } from "@/server/content";
 import { env, isDemo } from "@/server/env";
 
+// Worked out when asked for, because the answer depends on how this server runs and not on where it was built.
+export const dynamic = "force-dynamic";
+
 /** Public pages in every language. Member profiles are never listed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (isDemo()) return [];

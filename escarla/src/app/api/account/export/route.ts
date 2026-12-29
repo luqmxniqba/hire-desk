@@ -15,7 +15,7 @@ export async function POST(request: Request): Promise<Response> {
     const viewer = await demandViewer({ allow: ["onboarding", "paused", "suspended", "banned", "deletion_scheduled"] });
     const input = z.object({ password: currentPassword }).safeParse(await request.json().catch(() => null));
     if (!input.success) throw new DomainError("password_wrong");
-    await enforceLimit("sign-in:email", viewer.email);
+    await enforceLimit("password", viewer.userId);
     if (!(await (await auth()).checkPassword(input.data.password))) throw new DomainError("password_wrong");
     await enforceLimit("export", viewer.userId);
     const data = await exportFor(viewer);

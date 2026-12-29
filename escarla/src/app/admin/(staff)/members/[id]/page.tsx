@@ -66,7 +66,10 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
           may("cases.manage") ? (
             <div className="flex flex-wrap gap-2">
               {limited && may("members.suspend") ? <ReinstateDialog member={id} name={name} category={live?.category ?? "other"} /> : null}
-              <EnforceDialog member={id} name={name} language={languages[member.locale] ?? "English"} mayOnlyWarn={!may("members.suspend")} />
+              {/* Nothing goes further than closing the account, so there the only decision left is to lift it. */}
+              {member.status === "banned" ? null : (
+                <EnforceDialog member={id} name={name} language={languages[member.locale] ?? "English"} mayOnlyWarn={!may("members.suspend")} />
+              )}
             </div>
           ) : undefined
         }

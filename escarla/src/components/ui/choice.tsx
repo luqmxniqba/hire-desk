@@ -1,11 +1,14 @@
-import type { ComponentProps, ReactNode } from "react";
+import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 type InputProps = Omit<ComponentProps<"input">, "type" | "children" | "title">;
 
 /** A checkbox or radio that looks like a chip. The native input does the work. */
 export function ChoiceChip({
-  type = "checkbox", children, className, ...props
+  type = "checkbox",
+  children,
+  className,
+  ...props
 }: InputProps & { type?: "checkbox" | "radio"; children: ReactNode }) {
   return (
     <label
@@ -26,9 +29,20 @@ export function ChoiceChip({
 
 /** A fuller choice, with a line of explanation. Used where the difference matters. */
 export function ChoiceCard({
-  type = "radio", title, detail, className, ...props
-}: InputProps & { type?: "checkbox" | "radio"; title: ReactNode; detail?: ReactNode }) {
-  return (
+  type = "radio",
+  title,
+  detail,
+  error,
+  className,
+  ...props
+}: InputProps & {
+  type?: "checkbox" | "radio";
+  title: ReactNode;
+  detail?: ReactNode;
+  error?: string;
+}) {
+  const errorId = `${useId()}-error`;
+  const choice = (
     <label
       className={cn(
         "group flex cursor-pointer items-start gap-4 border-b border-line py-4 transition-colors",
@@ -37,7 +51,13 @@ export function ChoiceCard({
         className,
       )}
     >
-      <input type={type} className="peer sr-only" {...props} />
+      <input
+        type={type}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className="peer sr-only"
+        {...props}
+      />
       <span
         aria-hidden
         className={cn(
@@ -45,6 +65,7 @@ export function ChoiceCard({
           "after:size-2.5 after:scale-0 after:bg-on-accent after:transition-transform after:duration-200",
           "peer-checked:border-accent peer-checked:bg-accent peer-checked:after:scale-100",
           type === "radio" ? "rounded-full after:rounded-full" : "rounded-xs after:rounded-xs",
+          error && "border-danger",
         )}
       />
       <span className="grid gap-0.5">
@@ -53,11 +74,23 @@ export function ChoiceCard({
       </span>
     </label>
   );
+  if (!error) return choice;
+  return (
+    <div>
+      {choice}
+      <p id={errorId} role="alert" className="pt-2 type-caption text-danger">
+        {error}
+      </p>
+    </div>
+  );
 }
 
 /** On or off, taking effect at once. */
 export function Switch({
-  label, detail, className, ...props
+  label,
+  detail,
+  className,
+  ...props
 }: InputProps & { label: ReactNode; detail?: ReactNode }) {
   return (
     <label
@@ -68,7 +101,7 @@ export function Switch({
     >
       <span className="grid gap-0.5">
         <span className="font-medium text-ink">{label}</span>
-        {detail ? <span className="type-small max-w-prose text-muted">{detail}</span> : null}
+        {detail ? <span className="max-w-prose type-small text-muted">{detail}</span> : null}
       </span>
       <input type="checkbox" role="switch" className="peer sr-only" {...props} />
       <span
@@ -86,7 +119,11 @@ export function Switch({
 }
 
 export function Fieldset({
-  legend, hint, error, className, children,
+  legend,
+  hint,
+  error,
+  className,
+  children,
 }: {
   legend: ReactNode;
   hint?: ReactNode;
@@ -94,12 +131,20 @@ export function Fieldset({
   className?: string;
   children: ReactNode;
 }) {
+  const id = useId();
+  const describedBy =
+    [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") ||
+    undefined;
   return (
-    <fieldset className={cn("min-w-0", className)}>
+    <fieldset aria-describedby={describedBy} className={cn("min-w-0", className)}>
       <legend className="type-small font-medium text-ink">{legend}</legend>
-      {hint ? <p className="type-caption mt-1 text-muted">{hint}</p> : null}
+      {hint ? (
+        <p id={`${id}-hint`} className="mt-1 type-caption text-muted">
+          {hint}
+        </p>
+      ) : null}
       {error ? (
-        <p role="alert" className="type-caption mt-1 text-danger">
+        <p id={`${id}-error`} role="alert" className="mt-1 type-caption text-danger">
           {error}
         </p>
       ) : null}

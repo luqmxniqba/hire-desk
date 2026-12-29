@@ -2,7 +2,6 @@
 
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { words } from "@/features/profile/schema";
 import { limits } from "@/lib/vocabulary";
 import { memberAction } from "@/server/action";
 import { openersFor, translate } from "@/server/assist/conversation";
@@ -19,7 +18,9 @@ export const send = memberAction(
   {
     input: inConversation.extend({
       client: uuid,
-      text: words(limits.message, 1),
+      // Only the length is checked here. What the words say is weighed in `deliver`, which can ask the
+      // writer to think again or hold the message for a person, and never just refuses it.
+      text: z.string().trim().min(1, "required").max(limits.message, "too_long"),
       /** They have read the notice and want it sent as it is. */
       confirmed: z.boolean().default(false),
     }),

@@ -19,12 +19,21 @@ export function WordsFields({ value, promptLimit, errors }: {
   const t = useTranslations("profile");
   const [introduction, setIntroduction] = useState(value.introduction);
   const [advice, setAdvice] = useState<ProfileAdvice | null>(null);
-  const headline = useRef<HTMLInputElement>(null);
+  const headline = useRef<HTMLTextAreaElement>(null);
   const { run, pending } = useAction(suggestProfile, { onSuccess: setAdvice, toast: true });
   return (
     <div className="grid gap-10">
       <Field label={t("fields.headline")} hint={t("fields.headlineHint")} error={errors.headline}>
-        <Input ref={headline} name="headline" defaultValue={value.headline} maxLength={limits.headline} autoComplete="off" />
+        {/* One line of thought, which may need two lines of a phone to be seen whole. */}
+        <Textarea
+          ref={headline}
+          name="headline"
+          rows={1}
+          defaultValue={value.headline}
+          limit={limits.headline}
+          onKeyDown={(event) => (event.key === "Enter" ? event.preventDefault() : undefined)}
+          className="min-h-12"
+        />
       </Field>
       <div>
         <Field label={t("fields.introduction")} hint={t("fields.introductionHint")} error={errors.introduction}>

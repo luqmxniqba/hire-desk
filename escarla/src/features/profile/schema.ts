@@ -119,7 +119,7 @@ export const wordsInput = z
     ...answers,
   })
   .transform((input) => ({
-    headline: input.headline,
+    headline: input.headline.replace(/\s+/g, " "),
     occupation: input.occupation,
     introduction: input.introduction,
     // In the order chosen. A prompt without an answer is simply left out.

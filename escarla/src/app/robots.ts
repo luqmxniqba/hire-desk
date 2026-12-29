@@ -21,6 +21,9 @@ const privateAreas = [
   "reset",
 ];
 
+// Worked out when asked for, because the answer depends on how this server runs and not on where it was built.
+export const dynamic = "force-dynamic";
+
 /** Only the public pages may be crawled. A demonstration must not appear in search results at all. */
 export default function robots(): MetadataRoute.Robots {
   if (isDemo()) return { rules: { userAgent: "*", disallow: "/" } };

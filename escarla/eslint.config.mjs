@@ -30,7 +30,8 @@ export default defineConfig([
   },
   {
     files: ["scripts/**", "tests/**"],
-    rules: { "no-console": "off" },
+    // The browser tests hand people out through a function Playwright calls `use`, which is no hook.
+    rules: { "no-console": "off", "react-hooks/rules-of-hooks": "off" },
   },
   globalIgnores([".next/**", "out/**", "next-env.d.ts", "src/server/db/types.generated.ts", ".data/**"]),
 ]);

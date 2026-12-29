@@ -75,7 +75,7 @@ export const unblock = memberAction({ input: z.object({ person: z.string().max(4
 
 /** Asked again before anything that would let somebody holding an unlocked phone take the account. */
 async function confirmPassword(viewer: Viewer, password: string): Promise<void> {
-  await enforceLimit("sign-in:email", viewer.email);
+  await enforceLimit("password", viewer.userId);
   if (!(await (await auth()).checkPassword(password))) throw new DomainError("password_wrong");
 }
 

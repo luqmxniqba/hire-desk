@@ -106,7 +106,8 @@ export function OneAtATime({ people, back, tools, end }: {
         </li>
       </ul>
 
-      <div className="pointer-events-none absolute end-8 bottom-8 z-20 hidden gap-3 lg:flex">
+      {/* On a phone a swipe turns the page. The buttons are still there for anyone who cannot swipe. */}
+      <div className="pointer-events-none absolute end-4 top-20 z-20 flex gap-3 max-lg:[&:not(:has(:focus-visible))]:sr-only lg:end-8 lg:top-auto lg:bottom-8">
         <button type="button" className={arrow} aria-label={t("one.previous")} disabled={index === 0} onClick={() => go(index - 1)}>
           <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
         </button>

@@ -5,18 +5,36 @@ import { useState } from "react";
 import { ChoiceCard, ChoiceChip, Fieldset, Switch } from "@/components/ui/choice";
 import { Notice } from "@/components/ui/notice";
 import type { Draft, OwnPhoto } from "@/features/profile/data";
-import { AboutFields, IdentityFields, IntentionFields, InterestFields, PlaceFields, type AreaOption } from "@/features/profile/fields";
+import {
+  AboutFields,
+  IdentityFields,
+  IntentionFields,
+  InterestFields,
+  PlaceFields,
+  type AreaOption,
+} from "@/features/profile/fields";
 import { PhotoManager } from "@/features/profile/photo-manager";
 import { WordsFields } from "@/features/profile/words-fields";
 import { Link } from "@/i18n/navigation";
 import { locationPrecisions, type LocationPrecision } from "@/lib/vocabulary";
 import {
-  submitAbout, submitIdentity, submitIntentions, submitInterests, submitPhotographs, submitPlace, submitPrivacy,
-  submitStandards, submitWords,
+  submitAbout,
+  submitIdentity,
+  submitIntentions,
+  submitInterests,
+  submitPhotographs,
+  submitPlace,
+  submitPrivacy,
+  submitStandards,
+  submitWords,
 } from "./actions";
 import { StepForm } from "./step-form";
 
-export function AboutStep({ draft }: { draft: Pick<Draft, "displayName" | "pronouns" | "birthDate" | "birthDateLocked"> }) {
+export function AboutStep({
+  draft,
+}: {
+  draft: Pick<Draft, "displayName" | "pronouns" | "birthDate" | "birthDateLocked">;
+}) {
   return (
     <StepForm step="about" action={submitAbout}>
       {(errors) => <AboutFields value={draft} errors={errors} />}
@@ -24,7 +42,10 @@ export function AboutStep({ draft }: { draft: Pick<Draft, "displayName" | "prono
   );
 }
 
-export function IdentityStep({ draft, consented }: {
+export function IdentityStep({
+  draft,
+  consented,
+}: {
   draft: Pick<Draft, "gender" | "genderDetail" | "seeking" | "ageMin" | "ageMax">;
   consented: boolean;
 }) {
@@ -35,12 +56,14 @@ export function IdentityStep({ draft, consented }: {
         <>
           <IdentityFields value={draft} errors={errors} />
           <div className="mt-10 border-t border-line pt-2">
-            <ChoiceCard type="checkbox" name="consent" defaultChecked={consented} title={t("sensitive")} className="border-b-0" />
-            {errors.consent ? (
-              <p role="alert" className="type-caption text-danger">
-                {errors.consent}
-              </p>
-            ) : null}
+            <ChoiceCard
+              type="checkbox"
+              name="consent"
+              defaultChecked={consented}
+              title={t("sensitive")}
+              error={errors.consent}
+              className="border-b-0"
+            />
           </div>
         </>
       )}
@@ -56,7 +79,11 @@ export function IntentionsStep({ draft }: { draft: Pick<Draft, "intentions" | "p
   );
 }
 
-export function PlaceStep({ draft, areas, unit }: {
+export function PlaceStep({
+  draft,
+  areas,
+  unit,
+}: {
   draft: Pick<Draft, "areaId" | "languages" | "distance">;
   areas: AreaOption[];
   unit: "miles" | "kilometres";
@@ -76,7 +103,10 @@ export function InterestsStep({ draft }: { draft: Pick<Draft, "interests" | "lif
   );
 }
 
-export function WordsStep({ draft, promptLimit }: {
+export function WordsStep({
+  draft,
+  promptLimit,
+}: {
   draft: Pick<Draft, "headline" | "occupation" | "introduction" | "prompts">;
   promptLimit: number;
 }) {
@@ -91,7 +121,11 @@ export function PhotographsStep({ photos, limit }: { photos: OwnPhoto[]; limit: 
   const t = useTranslations("onboarding");
   const [count, setCount] = useState(photos.length);
   return (
-    <StepForm step="photographs" action={submitPhotographs} submit={count === 0 ? t("skip") : undefined}>
+    <StepForm
+      step="photographs"
+      action={submitPhotographs}
+      submit={count === 0 ? t("skip") : undefined}
+    >
       {() => (
         <>
           <PhotoManager photos={photos} limit={limit} onChange={(next) => setCount(next.length)} />
@@ -102,8 +136,18 @@ export function PhotographsStep({ photos, limit }: { photos: OwnPhoto[]; limit: 
   );
 }
 
-export function PrivacyStep({ draft }: {
-  draft: { discoverable: boolean; locationPrecision: LocationPrecision; showDistance: boolean; showRecentlyActive: boolean; discreet: boolean; emailMatches: boolean; emailMessages: boolean };
+export function PrivacyStep({
+  draft,
+}: {
+  draft: {
+    discoverable: boolean;
+    locationPrecision: LocationPrecision;
+    showDistance: boolean;
+    showRecentlyActive: boolean;
+    discreet: boolean;
+    emailMatches: boolean;
+    emailMessages: boolean;
+  };
 }) {
   const t = useTranslations("settings.privacy");
   const n = useTranslations("settings.notifications");
@@ -113,14 +157,39 @@ export function PrivacyStep({ draft }: {
       {(errors) => (
         <div className="grid gap-10">
           <div className="divide-y divide-line border-y border-line">
-            <Switch name="discoverable" defaultChecked={draft.discoverable} label={t("discoverable")} detail={t("discoverableDetail")} />
-            <Switch name="show_distance" defaultChecked={draft.showDistance} label={t("distance")} detail={t("distanceDetail")} />
-            <Switch name="show_recently_active" defaultChecked={draft.showRecentlyActive} label={t("active")} detail={t("activeDetail")} />
+            <Switch
+              name="discoverable"
+              defaultChecked={draft.discoverable}
+              label={t("discoverable")}
+              detail={t("discoverableDetail")}
+            />
+            <Switch
+              name="show_distance"
+              defaultChecked={draft.showDistance}
+              label={t("distance")}
+              detail={t("distanceDetail")}
+            />
+            <Switch
+              name="show_recently_active"
+              defaultChecked={draft.showRecentlyActive}
+              label={t("active")}
+              detail={t("activeDetail")}
+            />
           </div>
-          <Fieldset legend={t("precision")} hint={t("precisionDetail")} error={errors.location_precision}>
+          <Fieldset
+            legend={t("precision")}
+            hint={t("precisionDetail")}
+            error={errors.location_precision}
+          >
             <div className="flex flex-wrap gap-2.5">
               {locationPrecisions.map((option) => (
-                <ChoiceChip key={option} type="radio" name="location_precision" value={option} defaultChecked={draft.locationPrecision === option}>
+                <ChoiceChip
+                  key={option}
+                  type="radio"
+                  name="location_precision"
+                  value={option}
+                  defaultChecked={draft.locationPrecision === option}
+                >
                   {v(option)}
                 </ChoiceChip>
               ))}
@@ -129,9 +198,22 @@ export function PrivacyStep({ draft }: {
           <div>
             <h2 className="type-title">{n("email")}</h2>
             <div className="mt-3 divide-y divide-line border-y border-line">
-              <Switch name="discreet" defaultChecked={draft.discreet} label={n("discreet")} detail={n("discreetDetail")} />
-              <Switch name="email_matches" defaultChecked={draft.emailMatches} label={n("matches")} />
-              <Switch name="email_messages" defaultChecked={draft.emailMessages} label={n("messages")} />
+              <Switch
+                name="discreet"
+                defaultChecked={draft.discreet}
+                label={n("discreet")}
+                detail={n("discreetDetail")}
+              />
+              <Switch
+                name="email_matches"
+                defaultChecked={draft.emailMatches}
+                label={n("matches")}
+              />
+              <Switch
+                name="email_messages"
+                defaultChecked={draft.emailMessages}
+                label={n("messages")}
+              />
             </div>
           </div>
         </div>
@@ -163,30 +245,34 @@ export function StandardsStep() {
           </ol>
           <div className="mt-12 border-t border-line">
             {agreements.map(([name, href]) => (
-              <div key={name}>
-                <ChoiceCard
-                  type="checkbox"
-                  name={name}
-                  title={
-                    <span className="font-normal">
-                      {t.rich(`consent.${name}`, {
-                        link: (words) => (
-                          <Link href={href} target="_blank" className="underline decoration-ornament underline-offset-4">
-                            {words}
-                          </Link>
-                        ),
-                      })}
-                    </span>
-                  }
-                />
-                {errors[name] ? (
-                  <p role="alert" className="type-caption pt-2 text-danger">
-                    {errors[name]}
-                  </p>
-                ) : null}
-              </div>
+              <ChoiceCard
+                key={name}
+                type="checkbox"
+                name={name}
+                error={errors[name]}
+                title={
+                  <span className="font-normal">
+                    {t.rich(`consent.${name}`, {
+                      link: (words) => (
+                        <Link
+                          href={href}
+                          target="_blank"
+                          className="underline decoration-ornament underline-offset-4"
+                        >
+                          {words}
+                        </Link>
+                      ),
+                    })}
+                  </span>
+                }
+              />
             ))}
-            <ChoiceCard type="checkbox" name="news" title={<span className="font-normal">{t("consent.news")}</span>} className="border-b-0" />
+            <ChoiceCard
+              type="checkbox"
+              name="news"
+              title={<span className="font-normal">{t("consent.news")}</span>}
+              className="border-b-0"
+            />
           </div>
         </>
       )}
