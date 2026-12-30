@@ -18,10 +18,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function VerifyPage() {
   const viewer = await requireViewer();
   if (viewer.verified) return redirect({ href: "/home", locale: await getLocale() });
-  if (viewer.status === "restricted") return redirect({ href: "/account/status", locale: await getLocale() });
+  const state = await verificationState(viewer);
+  const asked = state === "requested";
+  // Somebody whose account is limited does a check only when the safety team has asked for it.
+  if (viewer.status === "restricted" && !asked) return redirect({ href: "/account/status", locale: await getLocale() });
   const t = await getTranslations("onboarding.verify");
   const s = await getTranslations("app.status");
-  const waiting = (await verificationState(viewer)) === "needs_review";
+  const waiting = state === "needs_review";
   return (
     <main id="content" tabIndex={-1} data-tone="ink" className="grid min-h-svh bg-canvas outline-none lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <div className="page-gutter flex flex-col pb-16">
@@ -30,7 +33,7 @@ export default async function VerifyPage() {
         </div>
         <div className="my-auto max-w-xl py-8">
           <h1 className="type-display">{t("title")}</h1>
-          <p className="type-lead mt-5 text-ink-soft">{t("body")}</p>
+          <p className="type-lead mt-5 text-ink-soft">{asked ? t("askedBody") : t("body")}</p>
           <ol className="mt-10 border-t border-line">
             {(["document", "face", "result"] as const).map((name, index) => (
               <li key={name} className="flex gap-6 border-b border-line py-4">

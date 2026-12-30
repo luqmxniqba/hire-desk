@@ -21,6 +21,7 @@ import { conversationTopic, publish, userTopic } from "@/server/realtime";
 import { alertTeam } from "@/server/safety/alert";
 import { openCase } from "@/server/safety/cases";
 import { staffMediaUrl } from "@/server/staff-media";
+import { outcomeLetter } from "@/server/verification";
 import { caseFacts } from "./case-facts";
 import { tell } from "./tell";
 
@@ -111,7 +112,16 @@ export const decideVerification = staffAction(
   async ({ viewer, input }) => {
     const approved = input.decision === "approve";
     await asStaff(viewer.userId, (tx) => call(tx, sql`app.decide_verification(${input.verification}::uuid, ${approved}, ${input.note})`));
-    await tell(input.member, "verification_result", { variant: approved ? "verified" : "failed", path: approved ? "/home" : "/welcome/verify" });
+    await tell(input.member, "verification_result", (status) => outcomeLetter(approved, status));
+    return null;
+  },
+);
+
+export const askForCheck = staffAction(
+  { permission: "verification.decide", input: z.object({ member: id, case: id.optional(), reason }) },
+  async ({ viewer, input }) => {
+    await asStaff(viewer.userId, (tx) => call(tx, sql`app.ask_for_check(${input.member}::uuid, ${input.reason}, ${input.case ?? null}::uuid)`));
+    await tell(input.member, "verification_result", { variant: "asked", path: "/welcome/verify" });
     return null;
   },
 );

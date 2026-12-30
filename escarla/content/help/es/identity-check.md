@@ -20,4 +20,4 @@ Si el resultado no está claro, lo mira una persona de Escarla, normalmente en m
 
 «Identidad verificada» significa que esta persona mostró un documento auténtico, que era suyo y que tiene más de 18 años. No te dice si es amable, si tiene pareja o si dice la verdad sobre su trabajo. Tómate tu tiempo y [queda en un lugar público](/safety#meeting).
 
-Pedimos a todo el mundo que repita la verificación cada dos años.
+Pedimos a todo el mundo que repita la verificación cada dos años. Si nuestro equipo de seguridad tiene motivos para dudar de la edad o del rostro de alguien, puede pedirla antes, y la marca desaparece hasta que la haga.

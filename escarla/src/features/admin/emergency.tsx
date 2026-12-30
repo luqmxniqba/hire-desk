@@ -19,7 +19,7 @@ const steps: Partial<Record<ReportCategory, string[]>> = {
   ],
   underage: [
     "If the account isn’t limited yet, limit it now, or ask a safety lead to. Don’t lift that until age has been settled.",
-    "Don’t ask the member for documents yourself. A new identity check settles it.",
+    "Never ask for a document yourself. If their age isn’t certain, use “Ask for an identity check”, beside their name.",
     "If a child may have been contacted or harmed, treat it as somebody in danger and tell the safeguarding lead now.",
     "Never copy, download or forward a sexual image of a child. Leave it where it is, close it and tell the safeguarding lead, who reports it to the National Crime Agency.",
   ],

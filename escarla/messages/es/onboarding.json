@@ -100,6 +100,7 @@
   "verify": {
     "title": "Confirma que eres tú",
     "body": "Todas las personas que pueden escribirte lo han hecho, así que se lo pedimos a todo el mundo. Se tarda unos tres minutos y es gratis.",
+    "askedBody": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que las fotografías son tuyas, aunque ya lo hayas hecho antes. Se tarda unos tres minutos y es gratis.",
     "steps": {
       "document": "Muestra un pasaporte, carné de conducir o documento de identidad",
       "face": "Hazte una fotografía en vivo de la cara",

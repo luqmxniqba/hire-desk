@@ -192,7 +192,7 @@ grant select (id, user_id, position, width, height, veil_data, alt_text, audienc
   on app.photos to escarla_staff;
 create policy "staff read photographs" on app.photos for select to escarla_staff using (app.staff_can('members.read'));
 
-grant select (id, user_id, status, provider, over_18, photo_matched, failure_code, started_at, decided_at, decided_by, expires_at)
+grant select (id, user_id, status, provider, over_18, photo_matched, failure_code, started_at, decided_at, decided_by, expires_at, asked_by, case_id)
   on app.verifications to escarla_staff;
 create policy "staff read verifications" on app.verifications for select to escarla_staff using (app.staff_can('verification.read'));
 

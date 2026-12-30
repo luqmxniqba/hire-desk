@@ -1,11 +1,13 @@
 import "server-only";
 import type { Locale } from "@/i18n/config";
+import type { AccountStatus } from "@/server/db/types.generated";
 import { keyedHash, randomToken } from "@/server/crypto";
 import { afterCommit, asMember, asSystem, call, sql, type Tx } from "@/server/db";
 import { queueEmail } from "@/server/email";
 import { env } from "@/server/env";
 import { DomainError } from "@/server/errors";
 import { publish, userTopic } from "@/server/realtime";
+import { alertTeam } from "@/server/safety/alert";
 import { openCase } from "@/server/safety/cases";
 import { raiseSignal } from "@/server/safety/signals";
 import type { Viewer } from "@/server/viewer";
@@ -44,20 +46,23 @@ export const verificationProvider = (): VerificationProvider | null => providers
 
 export async function beginVerification(viewer: Viewer): Promise<{ url: string }> {
   if (viewer.verified) throw new DomainError("already_verified");
-  // Nobody whose age is in question gets to keep trying documents until one passes.
-  if (viewer.status === "restricted") throw new DomainError("account_restricted");
   const provider = verificationProvider();
   if (!provider) throw new DomainError("provider_unavailable");
   const reference = randomToken();
   const id = await asSystem(async (tx) => {
-    const waiting = await tx
+    const standing = await tx
       .selectFrom("verifications")
-      .select("id")
+      .select(["status", "asked_by", "case_id"])
       .where("user_id", "=", viewer.userId)
-      .where("status", "=", "needs_review")
-      .executeTakeFirst();
-    if (waiting) return null;
-    // A check that was started and abandoned is replaced, so there is only ever one in progress.
+      .where("status", "in", ["requested", "needs_review"])
+      .execute();
+    if (standing.some(({ status }) => status === "needs_review")) throw new DomainError("verification_waiting");
+    const asked = standing.find(({ status }) => status === "requested");
+    // Nobody whose age is in question gets to keep trying documents until one passes. They have the
+    // one check the team asked them for.
+    if (viewer.status === "restricted" && !asked) throw new DomainError("account_restricted");
+    // A check that was started and abandoned is replaced, so there is only ever one in progress. What
+    // the team asked for stands until there is an answer.
     await tx.deleteFrom("verifications").where("user_id", "=", viewer.userId).where("status", "=", "started").execute();
     const row = await tx
       .insertInto("verifications")
@@ -65,16 +70,18 @@ export async function beginVerification(viewer: Viewer): Promise<{ url: string }
         user_id: viewer.userId,
         provider: provider.name,
         provider_reference_hash: keyedHash(reference, "verification-reference"),
+        asked_by: asked?.asked_by ?? null,
+        case_id: asked?.case_id ?? null,
       })
       .returning("id")
       .executeTakeFirstOrThrow();
     return row.id;
   });
-  if (!id) throw new DomainError("verification_waiting");
   return provider.begin({ verificationId: id, reference, locale: viewer.locale, returnUrl: `${env().siteUrl}/home` });
 }
 
-export type VerificationState = "none" | "started" | "needs_review" | "verified" | "failed" | "expired";
+/** "requested" when the safety team has asked for one and is waiting for the answer. */
+export type VerificationState = "none" | "requested" | "started" | "needs_review" | "verified" | "failed" | "expired";
 
 export async function verificationState(viewer: Viewer): Promise<VerificationState> {
   if (viewer.verified) return "verified";
@@ -83,6 +90,7 @@ export async function verificationState(viewer: Viewer): Promise<VerificationSta
       .selectFrom("verifications")
       .select("status")
       .where("user_id", "=", viewer.userId)
+      .orderBy(sql`status = 'requested'`, "desc")
       .orderBy("started_at", "desc")
       .executeTakeFirst(),
   );
@@ -96,7 +104,7 @@ export async function recordOutcome(verificationId: string, outcome: Verificatio
   await asSystem(async (tx) => {
     const check = await tx
       .selectFrom("verifications")
-      .select(["user_id", "status"])
+      .select(["user_id", "status", "case_id"])
       .where("id", "=", verificationId)
       .forUpdate()
       .executeTakeFirst();
@@ -117,6 +125,12 @@ export async function recordOutcome(verificationId: string, outcome: Verificatio
       })
       .where("id", "=", verificationId)
       .execute();
+    // They've done what they were asked, whatever the answer.
+    await tx.deleteFrom("verifications").where("user_id", "=", check.user_id).where("status", "=", "requested").execute();
+    if (check.case_id) {
+      await tx.insertInto("case_events").values({ case_id: check.case_id, kind: "check_answered", body: inWords(outcome) }).execute();
+      await alertTeam(tx, check.case_id, "replied");
+    }
 
     // The page they come back to says that the account is limited. "Try again" would be the wrong thing to write.
     if (!outcome.over18) return stopPossibleMinor(tx, check.user_id);
@@ -125,15 +139,28 @@ export async function recordOutcome(verificationId: string, outcome: Verificatio
   });
 }
 
-/** Tells the member, inside the app and by email. Also used when a person has decided. */
-export async function announceOutcome(tx: Tx, userId: string, approved: boolean): Promise<void> {
-  const account = await tx.selectFrom("accounts").select("locale").where("id", "=", userId).executeTakeFirstOrThrow();
+/** The provider's answer as colleagues read it in the case. */
+function inWords({ over18, photoMatched }: VerificationOutcome): string {
+  if (!over18) return "The document gives an age under 18.";
+  if (photoMatched) return "Over 18, and the live picture matched the document.";
+  return `Over 18, but the live picture ${photoMatched === null ? "was too unclear to compare" : "didn’t match the document"}. Somebody has to decide it under Identity checks.`;
+}
+
+/** Which letter follows an answer. Passing doesn't open an account that is limited: a person does, when the case is settled. */
+export function outcomeLetter(approved: boolean, status: AccountStatus): { variant: string; path: string } {
+  if (!approved) return { variant: "failed", path: "/welcome/verify" };
+  return status === "restricted" ? { variant: "limited", path: "/account/status" } : { variant: "verified", path: "/home" };
+}
+
+/** Tells the member, inside the app and by email. */
+async function announceOutcome(tx: Tx, userId: string, approved: boolean): Promise<void> {
+  const account = await tx.selectFrom("accounts").select(["locale", "status"]).where("id", "=", userId).executeTakeFirstOrThrow();
   await call(tx, sql`app.notify(${userId}::uuid, 'verification', null, null, ${JSON.stringify({ approved })}::jsonb)`);
   await queueEmail(tx, {
     template: "verification_result",
     userId,
     locale: account.locale as Locale,
-    data: { variant: approved ? "verified" : "failed", path: approved ? "/home" : "/welcome/verify" },
+    data: outcomeLetter(approved, account.status),
   });
   afterCommit(() => publish({ topic: userTopic(userId), event: "notification", payload: { kind: "verification" } }));
 }

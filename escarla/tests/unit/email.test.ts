@@ -27,7 +27,7 @@ const variants: Partial<Record<EmailTemplate, (string | undefined)[]>> = {
   new_connection: [undefined, "named"],
   new_message: [undefined, "named"],
   new_like: [undefined, "named"],
-  verification_result: ["verified", "failed"],
+  verification_result: ["verified", "limited", "asked", "failed"],
   membership_reminder: ["month", "year", "promotion"],
   membership_started: [undefined, "waiting", "later"],
   membership_renewed: [undefined, "year", "failed", "changed"],

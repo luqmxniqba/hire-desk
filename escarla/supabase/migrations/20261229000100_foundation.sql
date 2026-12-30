@@ -42,8 +42,9 @@ create type app.gender as enum ('woman', 'man', 'non_binary', 'self_described');
 create type app.audience as enum ('everyone', 'connections', 'hidden');
 create type app.location_precision as enum ('area', 'region', 'country');
 create type app.photo_status as enum ('pending', 'approved', 'rejected');
+-- 'requested': the team has asked for a check, and it hasn't been answered yet.
 create type app.verification_status as enum (
-  'started', 'needs_review', 'verified', 'failed', 'expired'
+  'requested', 'started', 'needs_review', 'verified', 'failed', 'expired'
 );
 create type app.consent_document as enum (
   'terms', 'privacy', 'community', 'sensitive_data', 'marketing', 'immediate_service'

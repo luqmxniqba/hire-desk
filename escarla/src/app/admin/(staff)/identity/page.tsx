@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Notice } from "@/components/ui/notice";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { decideVerification } from "@/features/admin/actions";
 import { Due } from "@/features/admin/due";
 import { ReasonField, StaffDialog } from "@/features/admin/forms";
 import { failures, verificationStatuses } from "@/features/admin/labels";
-import { Member, Nothing, PageTitle, Rows, Section, State, Table } from "@/features/admin/ui";
+import { Member, Nothing, PageTitle, Rows, Section, State, Table, textLink } from "@/features/admin/ui";
 import { day } from "@/features/admin/words";
 import { asStaff } from "@/server/db";
 import { canStaff, requireStaff } from "@/server/staff";
@@ -17,7 +18,7 @@ const answer = (value: boolean | null, yes: string, no: string) => (value === nu
 
 export default async function IdentityPage() {
   const viewer = await requireStaff("verification.read");
-  const columns = ["v.id", "v.user_id", "v.status", "v.over_18", "v.photo_matched", "v.failure_code", "v.started_at", "v.decided_at", "p.display_name"] as const;
+  const columns = ["v.id", "v.user_id", "v.status", "v.over_18", "v.photo_matched", "v.failure_code", "v.started_at", "v.decided_at", "v.case_id", "p.display_name"] as const;
   const { waiting, recent } = await asStaff(viewer.userId, async (tx) => {
     const base = () => tx.selectFrom("verifications as v").leftJoin("profiles as p", "p.user_id", "v.user_id").select([...columns]);
     return {
@@ -45,7 +46,10 @@ export default async function IdentityPage() {
             <li key={check.id} className="grid gap-x-8 gap-y-4 py-6 md:grid-cols-[minmax(0,1fr)_auto]">
               <div>
                 <p className="font-medium"><Member id={check.user_id} name={check.display_name} /></p>
-                <p className="mt-1">{(check.failure_code && failures[check.failure_code]) || "The specialist asked for a second look."}</p>
+                <p className="mt-1">
+                  {(check.failure_code && failures[check.failure_code]) || "The specialist asked for a second look"}.
+                  {check.case_id ? <> Asked for in <Link href={`/admin/cases/${check.case_id}`} className={textLink}>a case about them</Link>, so read that first.</> : null}
+                </p>
                 <p className="type-small mt-1 text-muted">
                   {answer(check.over_18, "Over 18", "Under 18")} · {answer(check.photo_matched, "Live picture matched", "Live picture didn’t match")} · <Due at={new Date(check.started_at.getTime() + 864e5).toISOString()} />
                 </p>
@@ -55,7 +59,7 @@ export default async function IdentityPage() {
                   <StaffDialog label="Confirm" variant="primary" title="Confirm their identity" description="Only if the specialist’s own record satisfies you. The mark appears on their profile." action={decideVerification} values={{ verification: check.id, member: check.user_id, decision: "approve" }} confirm="Confirm it" done="Confirmed, and the member has been told.">
                     <ReasonField name="note" />
                   </StaffDialog>
-                  <StaffDialog label="Decline" title="Decline this check" description="They can try again straight away." action={decideVerification} values={{ verification: check.id, member: check.user_id, decision: "decline" }} confirm="Decline it" tone="danger" done="Declined, and the member has been told.">
+                  <StaffDialog label="Decline" title="Decline this check" description="They’re told, and can try again straight away." action={decideVerification} values={{ verification: check.id, member: check.user_id, decision: "decline" }} confirm="Decline it" tone="danger" done="Declined, and the member has been told.">
                     <ReasonField name="note" />
                   </StaffDialog>
                 </div>

@@ -15,6 +15,7 @@ import { privateMetadata } from "@/lib/seo";
 import { readMembership } from "@/server/billing/membership";
 import { coolingOffRefund } from "@/server/billing/service";
 import { asMember } from "@/server/db";
+import { verificationProvider, verificationState } from "@/server/verification";
 import { requireViewer } from "@/server/viewer";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -69,7 +70,9 @@ export default async function StatusPage() {
     action = null;
   } else if (viewer.status === "restricted") {
     title = t("limited.title");
-    body = decisions.some((decision) => decision.kind === "restriction" && !decision.revoked_at) ? t("limited.decided") : t("limited.held");
+    const asked = !viewer.verified && verificationProvider() !== null && (await verificationState(viewer)) === "requested";
+    if (asked) action = <ButtonLink href="/welcome/verify">{t("limited.check")}</ButtonLink>;
+    body = asked ? t("limited.asked") : decisions.some((decision) => decision.kind === "restriction" && !decision.revoked_at) ? t("limited.decided") : t("limited.held");
   } else if (viewer.status === "deletion_scheduled") {
     title = t("deletion.title", { date: whole(viewer.deletionDueAt ?? new Date()) });
     body = withdrawn ? `${t("deletion.body")} ${t("consent")}` : t("deletion.body");

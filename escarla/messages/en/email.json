@@ -90,6 +90,18 @@
       "body": "Thank you. The mark now appears on your profile, and you can start conversations.",
       "action": "Open Escarla"
     },
+    "limited": {
+      "subject": "Your identity check is complete",
+      "title": "Thank you for confirming your identity",
+      "body": "Our safety team can now finish looking into your account. We’ll write as soon as they have.",
+      "action": "See how things stand"
+    },
+    "asked": {
+      "subject": "Please confirm your identity",
+      "title": "Please confirm your age and identity",
+      "body": "Our safety team needs to be sure of your age, and that the photographs are of you, even if you’ve done this before.\nThe check is free, takes about three minutes, and we never see your document. Until it’s done you can read your messages, but you can’t like or write to anyone.",
+      "action": "Start the check"
+    },
     "failed": {
       "subject": "About your identity check",
       "title": "We couldn’t confirm your identity",
@@ -250,9 +262,9 @@
       "action": "Open the case"
     },
     "reply": {
-      "subject": "New message about Escarla emergency {reference}",
-      "title": "Somebody has written about an emergency",
-      "body": "There’s a new message in case {reference}. Please open it now and read it.\nThis email doesn’t say what it’s about, because email isn’t private.",
+      "subject": "News about Escarla emergency {reference}",
+      "title": "There’s news about an emergency",
+      "body": "Something new has arrived in case {reference}. Please open it now and read it.\nThis email doesn’t say what it’s about, because email isn’t private.",
       "action": "Open the case"
     }
   }

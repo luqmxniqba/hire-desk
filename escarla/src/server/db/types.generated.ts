@@ -89,7 +89,7 @@ export type SubscriptionStatus = (typeof subscriptionStatusValues)[number];
 export const ticketStatusValues = ["open", "waiting_on_member", "resolved"] as const;
 export type TicketStatus = (typeof ticketStatusValues)[number];
 
-export const verificationStatusValues = ["started", "needs_review", "verified", "failed", "expired"] as const;
+export const verificationStatusValues = ["requested", "started", "needs_review", "verified", "failed", "expired"] as const;
 export type VerificationStatus = (typeof verificationStatusValues)[number];
 
 export interface AccountActivityTable {
@@ -688,8 +688,8 @@ export interface VerificationsTable {
   id: Generated<string>;
   user_id: string;
   status: Generated<VerificationStatus>;
-  provider: string;
-  provider_reference_hash: string;
+  provider: string | null;
+  provider_reference_hash: string | null;
   over_18: boolean | null;
   photo_matched: boolean | null;
   failure_code: string | null;
@@ -697,6 +697,8 @@ export interface VerificationsTable {
   decided_at: Timestamp | null;
   decided_by: string | null;
   expires_at: Timestamp | null;
+  asked_by: string | null;
+  case_id: string | null;
 }
 
 export interface AuthUsersTable {

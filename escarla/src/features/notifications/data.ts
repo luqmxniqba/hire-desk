@@ -6,7 +6,7 @@ import type { Viewer } from "@/server/viewer";
 
 /** Every sentence a notification can be; the words are under app.notifications.kinds. */
 export type NoticeKind =
-  | "match" | "message" | "like" | "like_named" | "verified" | "unverified" | "membership" | "hidden"
+  | "match" | "message" | "like" | "like_named" | "verified" | "unverified" | "check_asked" | "membership" | "hidden"
   | "refund_approved" | "refund_declined" | "safety" | "reopened" | "reviewed" | "appeal" | "photo" | "support" | "welcome";
 
 export type Notice = {
@@ -39,6 +39,7 @@ function read(row: Row): { kind: NoticeKind; href: string | null } | null {
     case "like":
       return { kind: member ? "like_named" : "like", href: "/connections?list=likes" };
     case "verification":
+      if (data.asked) return { kind: "check_asked", href: "/welcome/verify" };
       return data.approved ? { kind: "verified", href: "/discover" } : { kind: "unverified", href: "/welcome/verify" };
     case "membership":
       if (data.hidden) return { kind: "hidden", href: "/settings/privacy" };

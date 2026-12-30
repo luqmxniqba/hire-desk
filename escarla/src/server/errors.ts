@@ -34,6 +34,8 @@ export const domainErrorKeys = [
   "case_closed",
   "case_needs_second_person",
   "case_needs_safety_lead",
+  "check_waiting",
+  "check_out_of_reach",
   "appeal_needs_second_person",
   "standard_is_free",
   "cooling_off_is_a_right",

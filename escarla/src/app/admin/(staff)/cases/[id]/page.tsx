@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { Notice } from "@/components/ui/notice";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { caseStep, nameSubject, takeDown, writeToReporter } from "@/features/admin/actions";
+import { AskForCheck } from "@/features/admin/check";
 import { Due } from "@/features/admin/due";
 import { EmergencySteps } from "@/features/admin/emergency";
 import { EnforceDialog } from "@/features/admin/enforce";
 import { EvidenceButton } from "@/features/admin/evidence";
 import { ChoiceField, ReasonField, StaffButton, StaffDialog, TextField } from "@/features/admin/forms";
+import { identity, latestCheck, mayAskForCheck } from "@/features/admin/identity";
 import { accountStatuses, caseStatuses, categories, enforcementKinds, languages, photoReasons, signalKinds, sources } from "@/features/admin/labels";
 import { Summary } from "@/features/admin/summary";
 import { Thread } from "@/features/admin/thread";
@@ -23,7 +25,7 @@ export const metadata: Metadata = { title: "Case" };
 
 const happened: Record<string, string> = {
   opened: "Case opened", note: "Note", assigned: "Taken", escalated: "Escalated", alerted: "Team told", named: "Member named", wrote: "Wrote to whoever reported it",
-  replied: "They wrote to us", removed: "Taken down", action: "Decision", closed: "Closed", reopened: "Reopened",
+  replied: "They wrote to us", check_asked: "Identity check asked for", check_answered: "Identity check answered", removed: "Taken down", action: "Decision", closed: "Closed", reopened: "Reopened",
 };
 
 export default async function CasePage({ params }: PageProps<"/admin/cases/[id]">) {
@@ -53,6 +55,7 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
       decisions: subject
         ? await tx.selectFrom("enforcement_actions").select(["id", "kind", "category", "created_at", "ends_at", "revoked_at"]).where("user_id", "=", subject.id).orderBy("created_at", "desc").execute()
         : [],
+      check: subject ? await latestCheck(tx, subject.id) : undefined,
       others: subject ? await tx.selectFrom("moderation_cases").select(["id", "reference", "category", "status"]).where("subject_id", "=", subject.id).where("id", "<>", id).orderBy("opened_at", "desc").execute() : [],
       conversations: await tx
         .selectFrom("support_tickets")
@@ -70,7 +73,7 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
     };
   });
   if (!found) notFound();
-  const { item, subject, reports, events, signals, decisions, others, conversations, said, team } = found;
+  const { item, subject, reports, events, signals, decisions, check, others, conversations, said, team } = found;
   const named = new Map(team.map((person) => [person.user_id, person.display_name]));
   const name = subject?.display_name ?? "this member";
   const closed = item.status === "closed";
@@ -267,6 +270,7 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
                   items={[
                     ["Name", <Member key="name" id={subject.id} name={subject.display_name} link={canStaff(viewer, "members.read")} />],
                     ["Account", accountStatuses[subject.status]],
+                    ["Identity", identity(check)],
                     ["Joined", day(subject.created_at)],
                     ["Language", languages[subject.locale] ?? subject.locale],
                   ]}
@@ -286,6 +290,9 @@ export default async function CasePage({ params }: PageProps<"/admin/cases/[id]"
                 ) : (
                   <p className="type-small mt-4 text-muted">No earlier decisions.</p>
                 )}
+                {!closed && mayDecide && mayAskForCheck(viewer, subject.status, check) ? (
+                  <div className="mt-5"><AskForCheck member={subject.id} name={name} caseId={id} /></div>
+                ) : null}
               </>
             ) : (
               conversations.length > 0 && !events.some(({ kind }) => kind === "named") ? (

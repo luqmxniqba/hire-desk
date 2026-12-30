@@ -228,15 +228,21 @@ create table app.verifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references app.accounts (id) on delete cascade,
   status app.verification_status not null default 'started',
-  provider text not null,
-  provider_reference_hash text not null,
+  -- Empty until a check has been started.
+  provider text,
+  provider_reference_hash text,
   over_18 boolean,
   photo_matched boolean,
   failure_code text,
   started_at timestamptz not null default now(),
   decided_at timestamptz,
   decided_by uuid,
-  expires_at timestamptz
+  expires_at timestamptz,
+  -- Who on the team asked for it, and for which case (linked in the trust and safety migration).
+  -- Members can't read either.
+  asked_by uuid,
+  case_id uuid,
+  check (status = 'requested' or (provider is not null and provider_reference_hash is not null))
 );
 create index verifications_user_idx on app.verifications (user_id, started_at desc);
 create index verifications_review_idx on app.verifications (started_at) where status = 'needs_review';

@@ -1,7 +1,7 @@
 ---
 title: Términos del servicio
 summary: El acuerdo entre tú y Escarla.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## Sobre estos términos
@@ -27,7 +27,7 @@ Guarda tu contraseña para ti y avísanos pronto si crees que otra persona ha us
 
 ## La verificación de identidad
 
-Antes de dar «me gusta» o escribir a nadie, confirmas tu edad y tu identidad con un proveedor especializado, {{verification_provider}}. Recibimos el resultado, no el documento. Te pedimos que lo repitas cada dos años.
+Antes de dar «me gusta» o escribir a nadie, confirmas tu edad y tu identidad con un proveedor especializado, {{verification_provider}}. Recibimos el resultado, no el documento. Te pedimos que lo repitas cada dos años, y antes si nuestro equipo de seguridad tiene motivos para dudar de la edad o la identidad de alguien.
 
 Una identidad verificada significa que alguien mostró un documento auténtico y que era suyo. No es una comprobación de antecedentes, ni una referencia, ni una promesa sobre cómo se comportará. Lee [quedar con seguridad](/safety#meeting).
 

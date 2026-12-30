@@ -34,6 +34,9 @@
     "restrictedTitle": "Tu cuenta está limitada por ahora",
     "restrictedBody": "Nuestro equipo de seguridad está revisando algo. Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta» ni escribir a nadie hasta que se resuelva.",
     "restrictedAction": "Ver los detalles",
+    "askedTitle": "Confirma tu edad y tu identidad",
+    "askedBody": "Nuestro equipo de seguridad necesita estar seguro de ellas, aunque ya lo hayas hecho antes. Es gratis, se tarda unos tres minutos y nunca vemos tu documento.",
+    "askedUntil": "Hasta entonces no apareces en Descubrir ni puedes dar «me gusta» o escribir a nadie.",
     "verifyTitle": "Confirma tu identidad para dar «me gusta» y escribir",
     "verifyBody": "Quien puede escribirte ha hecho lo mismo. Se tarda unos tres minutos y nunca vemos tu documento.",
     "verifyAction": "Empezar la verificación",
@@ -104,6 +107,7 @@
       "like_named": "Le gustas a {name}",
       "verified": "Hemos confirmado tu identidad",
       "unverified": "Esta vez no hemos podido confirmar tu identidad",
+      "check_asked": "Confirma tu edad y tu identidad",
       "membership": "Tu suscripción ha cambiado",
       "hidden": "El modo incógnito ha terminado, así que tu perfil está oculto en Descubrir hasta que decidas otra cosa",
       "refund_approved": "Se ha aprobado tu reembolso",
@@ -193,7 +197,9 @@
     "limited": {
       "title": "Tu cuenta está limitada por ahora",
       "held": "Nuestro equipo de seguridad está revisando algo y aún no ha tomado ninguna decisión. Te avisaremos aquí y por correo cuando lo haga. Mientras tanto puedes leer tus mensajes, usar el soporte y gestionar tu cuenta.",
-      "decided": "Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta», escribir ni recibir presentaciones. Abajo te explicamos el motivo y puedes pedir que otra persona lo revise."
+      "decided": "Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta», escribir ni recibir presentaciones. Abajo te explicamos el motivo y puedes pedir que otra persona lo revise.",
+      "asked": "Antes de decidir, nuestro equipo de seguridad necesita estar seguro de tu edad y tu identidad, aunque ya las hayas confirmado. La verificación es gratis, se tarda unos tres minutos y nunca vemos tu documento. Mientras tanto puedes leer tus mensajes, usar el soporte y gestionar tu cuenta.",
+      "check": "Empezar la verificación"
     },
     "banned": {
       "title": "Tu cuenta se ha cerrado",

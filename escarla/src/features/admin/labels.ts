@@ -32,6 +32,7 @@ export const accountStatuses: Record<AccountStatus, string> = {
   deletion_scheduled: "Being deleted",
 };
 export const verificationStatuses: Record<VerificationStatus, string> = {
+  requested: "Asked for",
   started: "Started",
   needs_review: "Needs a person",
   verified: "Verified",
@@ -164,6 +165,7 @@ export const auditActions: Record<string, string> = {
   "support.replied": "Support reply sent",
   "verification.approved": "Identity confirmed",
   "verification.declined": "Identity check declined",
+  "verification.requested": "Identity check asked for",
 };
 export const jobs: Record<string, { name: string; about: string; every: string }> = {
   emergencies: { name: "Emergencies", about: "Tells the team again about an emergency nobody has taken", every: "10 minutes" },

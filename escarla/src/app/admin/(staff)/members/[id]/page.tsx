@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DemoTag } from "@/components/ui/marks";
 import { TimeAgo } from "@/components/ui/time-ago";
+import { AskForCheck } from "@/features/admin/check";
 import { EnforceDialog, ReinstateDialog } from "@/features/admin/enforce";
 import { ContactDetails, MemberPhotographs } from "@/features/admin/evidence";
+import { mayAskForCheck } from "@/features/admin/identity";
 import {
   accountStatuses, caseStatuses, categories, enforcementKinds, failures, intervals, languages, planNames, signalKinds, subscriptionStatuses, ticketStatuses,
   verificationStatuses,
@@ -37,7 +39,7 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
     return {
       overview,
       photos: await tx.selectFrom("photos").select(["id", "veil_data", "alt_text", "status", "audience"]).where("user_id", "=", id).where("removed_at", "is", null).orderBy("position").execute(),
-      checks: may("verification.read") ? await tx.selectFrom("verifications").select(["id", "status", "failure_code", "started_at", "decided_at", "expires_at"]).where("user_id", "=", id).orderBy("started_at", "desc").limit(5).execute() : [],
+      checks: may("verification.read") ? await tx.selectFrom("verifications").select(["id", "status", "failure_code", "started_at", "decided_at", "expires_at"]).where("user_id", "=", id).orderBy(sql`status = 'requested'`, "desc").orderBy("started_at", "desc").limit(5).execute() : [],
       cases: may("reports.read") ? await tx.selectFrom("moderation_cases").select(["id", "reference", "category", "status", "opened_at"]).where("subject_id", "=", id).orderBy("opened_at", "desc").execute() : [],
       decisions: may("reports.read") ? await tx.selectFrom("enforcement_actions").select(["id", "kind", "category", "member_message", "created_at", "ends_at", "revoked_at"]).where("user_id", "=", id).orderBy("created_at", "desc").execute() : [],
       signals: may("risk.read") ? await tx.selectFrom("risk_signals").select(["id", "kind", "score", "status", "created_at"]).where("user_id", "=", id).orderBy("created_at", "desc").limit(10).execute() : [],
@@ -54,6 +56,7 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
   const place = member.area_id ? await placeName("en", member.area_id, "area") : null;
   const live = decisions.find((decision) => ["restriction", "suspension", "ban"].includes(decision.kind) && !decision.revoked_at && (!decision.ends_at || decision.ends_at > new Date()));
   const limited = ["restricted", "suspended", "banned"].includes(member.status);
+  const mayAsk = mayAskForCheck(viewer, member.status, checks[0]);
 
   return (
     <>
@@ -191,8 +194,9 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
               />
             </Section>
           ) : null}
-          {checks.length > 0 ? (
+          {checks.length > 0 || mayAsk ? (
             <Section title="Identity checks">
+              {checks.length === 0 ? <p className="text-muted">None yet.</p> : null}
               <ul className="type-small grid gap-2.5">
                 {checks.map((check) => (
                   <li key={check.id}>
@@ -203,6 +207,7 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
                   </li>
                 ))}
               </ul>
+              {mayAsk ? <div className="mt-5"><AskForCheck member={id} name={name} /></div> : null}
             </Section>
           ) : null}
           {signals.length > 0 ? (

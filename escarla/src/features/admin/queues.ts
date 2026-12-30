@@ -16,11 +16,16 @@ export function afterWorkingDays(from: Date, days: number): Date {
   return date;
 }
 
-/** Somebody has written about a case, and nobody on the team has done anything with it since. For a query that calls cases `c`. */
-export const newMessage = sql<boolean>`exists (
-  select 1 from app.case_events said where said.case_id = c.id and said.kind = 'replied' and not exists (
-    select 1 from app.case_events since where since.case_id = c.id and since.id > said.id and since.actor_id is not null
+/**
+ * What has arrived in a case that nobody on the team has done anything with since: a message from
+ * whoever reported it, or the answer to an identity check. For a query that calls cases `c`.
+ */
+export const news = sql<"replied" | "check_answered" | null>`(
+  select came.kind from app.case_events came
+  where came.case_id = c.id and came.kind in ('replied', 'check_answered') and came.actor_id is null and not exists (
+    select 1 from app.case_events since where since.case_id = c.id and since.id > came.id and since.actor_id is not null
   )
+  order by came.id desc limit 1
 )`;
 
 const iso = (date: Date | string | null | undefined) => (date ? new Date(date).toISOString() : null);
@@ -45,11 +50,11 @@ export async function readQueues(viewer: Viewer): Promise<Queue[]> {
         .selectFrom("moderation_cases as c")
         .select(({ fn }) => fn.countAll<number>().as("n"))
         .where("c.status", "<>", "closed")
-        .where(newMessage)
+        .where(news, "is not", null)
         .executeTakeFirstOrThrow();
       const notes = [
         ...(Number(row.unanswered) > 0 ? [`${plural(Number(row.unanswered), "hasn’t", "haven’t")} had a first response`] : []),
-        ...(Number(heard.n) > 0 ? [plural(Number(heard.n), "new message", "new messages")] : []),
+        ...(Number(heard.n) > 0 ? [`${plural(Number(heard.n), "has", "have")} something new`] : []),
       ];
       queues.push({
         href: "/admin/cases", name: "Cases", waiting: Number(row.open), emergencies: Number(row.emergencies), due: iso(row.due),

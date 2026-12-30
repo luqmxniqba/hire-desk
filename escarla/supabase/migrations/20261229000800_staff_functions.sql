@@ -91,17 +91,68 @@ as $$
 declare
   me uuid := app.require_permission('verification.decide');
   target uuid;
+  asker uuid;
+  v_case uuid;
 begin
   update app.verifications set
     status = case when p_approve then 'verified'::app.verification_status else 'failed'::app.verification_status end,
     over_18 = p_approve, decided_at = now(), decided_by = me,
     failure_code = case when p_approve then null else 'manual_review' end,
     expires_at = case when p_approve then now() + make_interval(days => (app.setting('verification_valid_days'))::integer) end
-    where id = p_verification and status = 'needs_review' returning user_id into target;
+    where id = p_verification and status = 'needs_review' returning user_id, asked_by, case_id into target, asker, v_case;
   if target is null then perform app.refuse('not_found'); end if;
+  -- "Try again" has to be possible for somebody the team asked, even while their account is limited.
+  if not p_approve and asker is not null then
+    insert into app.verifications (user_id, status, asked_by, case_id) values (target, 'requested', asker, v_case);
+  end if;
+  if v_case is not null then
+    insert into app.case_events (case_id, actor_id, kind, body)
+    values (v_case, me, 'check_answered', case when p_approve then 'Confirmed by a person: ' else 'Declined, and they can try again: ' end || p_note);
+  end if;
   perform app.write_audit(case when p_approve then 'verification.approved' else 'verification.declined' end,
     'member', target::text, p_note);
   perform app.notify(target, 'verification', null, null, jsonb_build_object('approved', p_approve));
+end
+$$;
+
+-- The way to settle a doubt about somebody's age or face: they do the specialist's check, again if need be.
+-- What was confirmed before stops counting now, so until there is an answer they're out of Discover and
+-- can't like or write. It works while an account is limited, when they couldn't start a check themselves.
+create function app.ask_for_check(p_user uuid, p_reason text, p_case uuid default null) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('verification.decide');
+  why text := app.require_reason(p_reason);
+  standing app.account_status;
+  item app.moderation_cases;
+begin
+  if p_user = me then perform app.refuse('not_permitted'); end if;
+  if exists (select 1 from app.staff where user_id = p_user and active) and not app.staff_can('staff.manage') then
+    perform app.refuse('not_permitted');
+  end if;
+  select status into standing from app.accounts where id = p_user for update;
+  -- Nobody else could reach the page where the check starts.
+  if standing is null or standing not in ('active', 'restricted', 'paused') then perform app.refuse('check_out_of_reach'); end if;
+  if p_case is not null then
+    select * into item from app.moderation_cases where id = p_case and subject_id = p_user and status <> 'closed';
+    if item.id is null then perform app.refuse('not_found'); end if;
+    perform app.require_fresh_eyes(item, me);
+  end if;
+  if exists (select 1 from app.verifications where user_id = p_user and status = 'needs_review') then
+    perform app.refuse('check_waiting');
+  end if;
+
+  delete from app.verifications where user_id = p_user and status in ('requested', 'started');
+  update app.verifications set expires_at = now()
+    where user_id = p_user and status = 'verified' and (expires_at is null or expires_at > now());
+  insert into app.verifications (user_id, status, asked_by, case_id) values (p_user, 'requested', me, p_case);
+  if p_case is not null then
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'check_asked', why);
+  end if;
+  perform app.write_audit('verification.requested', 'member', p_user::text, why);
+  perform app.notify(p_user, 'verification', null, null, jsonb_build_object('asked', true));
 end
 $$;
 
@@ -618,7 +669,7 @@ $$;
 
 grant execute on function
   app.reveal_contact(uuid, text), app.find_account(text), app.staff_member_overview(uuid), app.open_photographs(uuid[], text),
-  app.decide_verification(uuid, boolean, text),
+  app.decide_verification(uuid, boolean, text), app.ask_for_check(uuid, text, uuid),
   app.review_photo(uuid, boolean, text, text, app.report_category, uuid), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
   app.enforce(uuid, app.enforcement_kind, app.report_category, text, text, uuid, integer),
   app.decide_appeal(uuid, boolean, text), app.review_signal(uuid, app.signal_status, text),
@@ -848,7 +899,7 @@ as $$
     (select count(distinct user_id) from app.active_days where day > p_day - 30 and day <= p_day),
     (select count(*) from app.accounts where created_at::date = p_day),
     (select count(*) from app.accounts where onboarded_at::date = p_day),
-    (select count(*) from app.verifications where started_at::date = p_day),
+    (select count(*) from app.verifications where status <> 'requested' and started_at::date = p_day),
     (select count(*) from app.verifications where status = 'verified' and decided_at::date = p_day),
     (select count(*) from app.likes where created_at::date = p_day),
     (select count(*) from app.matches where created_at::date = p_day),

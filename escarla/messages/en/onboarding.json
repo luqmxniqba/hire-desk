@@ -100,6 +100,7 @@
   "verify": {
     "title": "Confirm it’s really you",
     "body": "Everyone who can write to you has done this, so we ask it of everyone. It takes about three minutes and it’s free.",
+    "askedBody": "Our safety team needs to be sure of your age, and that the photographs are of you, even if you’ve done this before. It takes about three minutes and it’s free.",
     "steps": {
       "document": "Show a passport, driving licence or identity card",
       "face": "Take a live photograph of your face",

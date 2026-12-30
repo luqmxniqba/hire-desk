@@ -20,6 +20,8 @@
   "case_closed": "Este caso está cerrado. Ábrelo de nuevo primero.",
   "case_needs_second_person": "Cerraste este caso y quien lo denunció ha pedido que se revise. Tiene que hacerlo otra persona.",
   "case_needs_safety_lead": "Las emergencias las cierra alguien con responsabilidad en seguridad.",
+  "check_waiting": "Ya hay una verificación esperando a que alguien la revise. Decídela primero, en Identity checks.",
+  "check_out_of_reach": "Esta cuenta no puede hacer la verificación: está suspendida, cerrada, a punto de cerrarse o sin terminar.",
   "appeal_needs_second_person": "El recurso debe revisarlo una persona distinta de quien tomó la decisión.",
   "standard_is_free": "Standard es gratis, así que no tiene precio.",
   "cooling_off_is_a_right": "El reembolso por desistimiento es un derecho legal y no se puede rechazar.",

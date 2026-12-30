@@ -39,6 +39,18 @@ test("a photograph and an unclear identity check are decided by a person", async
     await member.goto("/profile/edit/photographs");
     await expect(member.getByText(/^1 of /)).toBeVisible();
     await expect(member.getByText(/Waiting for review|Not approved/)).toHaveCount(0);
+
+    // One that was approved can still be taken down, from the member's page. That is a decision they can question.
+    await line(staff, name!).getByRole("link", { name: name! }).click();
+    await staff.waitForURL(/\/admin\/members\//);
+    await decide(staff, staff.locator("main"), "Look at the photographs", (dialog) => dialog.getByLabel("Why do you need to see it?").fill("Somebody else says it’s theirs"), "Open them");
+    await decide(staff, staff.locator("main"), "Take down", async (dialog) => void (await dialog.getByLabel("What they will read").selectOption({ label: "Taken from somewhere else" })), "Take it down");
+    await expect(staff.getByText("Not shown", { exact: false })).toBeVisible();
+    await expect(staff.getByRole("button", { name: "Take down" })).toHaveCount(0);
+    await member.goto("/account/status");
+    await expect(member.getByRole("heading", { name: "A photograph was removed" })).toBeVisible();
+    await expect(member.getByText("It seems to have been taken from somewhere else.")).toBeVisible();
+    await expect(member.getByText("Ask for a second look")).toBeVisible();
   } else {
     await member.getByText("One of your photographs couldn’t be approved").click();
     await expect(member.getByText("It seems to have been taken from somewhere else.")).toBeVisible();
@@ -333,7 +345,30 @@ test.describe("only once", () => {
     await decide(staff, staff.locator("main"), "Look at the photographs", (dialog) => dialog.getByLabel("Why do you need to see it?").fill("Comparing their age with the report"), "Open them");
     await expect(staff.getByRole("img", { name: "Covered photograph" })).toHaveCount(0);
 
+    // Only the specialist can settle an age. The member does one check, although their account is limited.
     await staff.goto(address);
+    await decide(staff, staff.locator("main"), "Ask for an identity check", (dialog) => dialog.getByLabel("Your reasons").fill("They look younger than the age they gave."), "Ask for it");
+    await expect(staff.getByText(/^Check asked for on/)).toBeVisible();
+    await member.goto("/notifications");
+    await member.getByText("Please confirm your age and identity").click();
+    await member.waitForURL(/\/welcome\/verify$/);
+    await member.goto("/account/status");
+    await expect(member.getByText("it needs to be sure of your age and identity", { exact: false })).toBeVisible();
+    await member.getByRole("link", { name: "Start the check" }).click();
+    await member.waitForURL(/\/welcome\/verify$/);
+    await expect(member.getByText("Our safety team needs to be sure of your age", { exact: false })).toBeVisible();
+    await member.getByRole("button", { name: "Start the check" }).click();
+    await member.waitForURL(/\/demo\/verification\//);
+    await member.getByRole("button", { name: /Everything matches/ }).click();
+    await member.waitForURL(/\/home$/);
+    // Passing doesn't open the account. A person does that, once the case is settled.
+    await expect(member.getByText("Our safety team is looking into something.", { exact: false })).toBeVisible();
+    await member.goto("/welcome/verify");
+    await expect(member).toHaveURL(/\/home$/);
+    await staff.goto("/admin/cases");
+    await staff.getByRole("link", { name: /Possibly under 18 Jordan .*Check answered/ }).click();
+    await expect(staff.getByText("Over 18, and the live picture matched the document.")).toBeVisible();
+
     const close = () => decide(staff, staff.locator("main"), "Close", (dialog) => dialog.getByLabel("What was found and decided").fill("Eighteen, confirmed by the document and the live picture."), "Close the case");
     await close();
     await member.goto("/notifications");

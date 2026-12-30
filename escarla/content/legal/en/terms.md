@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 summary: The agreement between you and Escarla.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## About these terms
@@ -27,7 +27,7 @@ Keep your password to yourself and tell us quickly if you think someone else has
 
 ## The identity check
 
-Before you can like or write to anybody, you confirm your age and identity with a specialist provider, {{verification_provider}}. We receive the outcome, not the document. We ask you to do it again every two years.
+Before you can like or write to anybody, you confirm your age and identity with a specialist provider, {{verification_provider}}. We receive the outcome, not the document. We ask you to do it again every two years, and sooner if our safety team has a reason to doubt somebody’s age or identity.
 
 A checked identity means someone showed a genuine document and that it was theirs. It is not a background check, a character reference or a promise about how they will behave. Please read [meeting safely](/safety#meeting).
 

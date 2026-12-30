@@ -20,4 +20,4 @@ If the result isn’t clear, a person at Escarla looks at it, usually within a d
 
 “Identity checked” means this person showed a genuine document, that it was theirs and that they’re over 18. It doesn’t tell you whether they’re kind, single or honest about their job. Take your time and [meet somewhere public](/safety#meeting).
 
-We ask everyone to repeat the check every two years.
+We ask everyone to repeat the check every two years. If our safety team has a reason to doubt somebody’s age or face, it can ask sooner, and the mark goes until they’ve done it.

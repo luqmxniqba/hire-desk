@@ -182,12 +182,16 @@ create table app.case_events (
   case_id uuid not null references app.moderation_cases (id) on delete cascade,
   actor_id uuid,
   kind text not null check (kind in (
-    'opened', 'note', 'assigned', 'escalated', 'alerted', 'named', 'wrote', 'replied', 'removed', 'action', 'closed', 'reopened'
+    'opened', 'note', 'assigned', 'escalated', 'alerted', 'named', 'wrote', 'replied', 'check_asked', 'check_answered',
+    'removed', 'action', 'closed', 'reopened'
   )),
   body text not null default '',
   created_at timestamptz not null default now()
 );
 create index case_events_case_idx on app.case_events (case_id, created_at);
+
+alter table app.verifications add foreign key (case_id) references app.moderation_cases (id) on delete set null;
+create index verifications_case_idx on app.verifications (case_id) where case_id is not null;
 
 create table app.enforcement_actions (
   id uuid primary key default gen_random_uuid(),
