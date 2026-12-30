@@ -97,6 +97,13 @@ const ownFactor = (userId: string) =>
 const keepFactor = (userId: string, factor: string | null) =>
   asSystem((tx) => tx.updateTable("accounts").set({ second_factor_id: factor }).where("id", "=", userId).execute());
 
+/** The service writes each step of a sign-in into the token, with the second it was taken. */
+function lastCode(steps: unknown): Date | null {
+  const times = (Array.isArray(steps) ? steps : []).map((step: { method?: string; timestamp?: number }) => (step.method === "totp" ? Number(step.timestamp) : 0));
+  const latest = Math.max(0, ...times);
+  return latest > 0 ? new Date(latest * 1000) : null;
+}
+
 type PendingAddress = { user: string; email: string; hash: string; until: number };
 const addressHash = (user: string, email: string, code: string) => keyedHash(`${user}:${email}:${code}`, "email-code");
 
@@ -126,6 +133,7 @@ export const supabaseAuth: AuthProvider = {
       email: state.email,
       aal: claims.aal === "aal2" ? "aal2" : "aal1",
       hasSecondFactor: state.factor,
+      secondStepAt: lastCode(claims.amr),
     };
   },
 

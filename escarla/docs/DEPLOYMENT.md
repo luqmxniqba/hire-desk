@@ -200,7 +200,7 @@ Escarla itself decides when to charge, how much, and what is refunded. It doesn'
 
 Optional. Without it, suggestions come from simple rules and translation is switched off.
 
-Set `ANTHROPIC_API_KEY` and `ASSIST_MODEL`. Before you do, sign the provider's data processing terms, check where the text is processed and for how long it is kept, and name the provider in the privacy policy. The model sees only what a member asks for help with: their own draft, a message they want translated, or the shared parts of two profiles. It never sends anything, and members can switch the help off.
+Set `ANTHROPIC_API_KEY` and `ASSIST_MODEL`. Before you do, sign the provider's data processing terms, check where the text is processed and for how long it is kept, and name the provider in the privacy policy. The model sees only what somebody asks for help with: a member's own draft, a message they want translated, what two connected people have in common and show each other, a question to Support, or, when a reviewer wants a summary, what the reports in a case say. Escarla adds no names, but people may write them. The model never sends anything. Members can switch the help off, and then their words aren't used when another member asks either.
 
 ## Scheduled work
 

@@ -57,7 +57,7 @@ Si bloqueas a alguien no se le avisa, y ninguno de los dos podrá volver a ver a
 
 Cada mensaje pasa por comprobaciones automáticas que buscan fraude, peticiones de dinero, coacción e indicios de que alguien es menor de 18 años. Nuestro equipo lee mensajes solo cuando una comprobación ha retenido uno o cuando alguien ha denunciado una conversación, y cada lectura queda registrada.
 
-Si permites la traducción de mensajes, el texto del mensaje que quieras traducir se envía a nuestro proveedor de lenguaje y no se usa para entrenar sus modelos.
+Cuando tú o la persona con la que hablas pedís una traducción, el texto de ese mensaje se envía a nuestro proveedor de lenguaje. No se usa para entrenar sus modelos.
 
 ## Decisiones automatizadas e inteligencia artificial
 
@@ -65,7 +65,9 @@ El orden en que te sugerimos personas se calcula comparando tus respuestas con l
 
 Las comprobaciones automáticas pueden limitar una cuenta o retener un mensaje hasta que lo mire una persona. Ningún ordenador decide suspender o cerrar una cuenta.
 
-La ayuda para escribir está ahí si la pides. Solo recibe lo que decidas enviarle, y puedes desactivarla.
+La ayuda para escribir está ahí si la pides. Ve tu borrador o tu pregunta. Para darte ideas para un primer mensaje, ve lo que tenéis en común y lo que el perfil de la otra persona ya te enseña. Puedes desactivarla en Ajustes. Entonces nada de lo que has escrito llega al proveedor tampoco cuando lo pide otro miembro.
+
+Cuando quien revisa un caso pide un resumen, el proveedor ve lo que dicen las denuncias, pero no de quién son ni sobre quién.
 
 ## Con quién la compartimos
 
@@ -76,7 +78,7 @@ Usamos empresas que actúan según nuestras instrucciones y bajo contrato:
 | Supabase | Base de datos, inicio de sesión y almacenamiento de fotografías |
 | Vercel | Funcionamiento del sitio web |
 | Resend | Envío de correos |
-| Anthropic | Ayuda para escribir y traducción, si las usas |
+| Anthropic | Ayuda para escribir, traducciones y resúmenes de denuncias, cuando alguien los pide |
 | {{verification_provider}} | Verificación de identidad y edad |
 | {{payment_provider}} | Cobro de pagos |
 

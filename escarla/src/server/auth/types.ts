@@ -7,6 +7,8 @@ export type Session = {
   aal: "aal1" | "aal2";
   /** The account has two-step sign-in, whether or not this session has completed it. */
   hasSecondFactor: boolean;
+  /** When this session last gave a code from an authenticator app. Null when it hasn't. */
+  secondStepAt: Date | null;
 };
 
 /**

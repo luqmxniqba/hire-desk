@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { limits } from "@/lib/vocabulary";
-import { asMember } from "@/server/db";
+import { asSystem } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { assessProfileText } from "@/server/safety/assess";
 import type { Viewer } from "@/server/viewer";
@@ -11,12 +11,17 @@ import { profileTips, type Tip } from "./profile-tips";
 
 export const writtenAs: Record<Locale, string> = { en: "British English", es: "Spanish as spoken in Spain, addressing people as tú" };
 
-/** Members can switch every kind of writing help off in Privacy. */
+/**
+ * Members can switch every kind of writing help off in Privacy. Then nothing they have written goes to
+ * the outside service, whoever asks for the help: the person they are writing to can’t choose that for them.
+ */
+export async function sharesWords(userId: string): Promise<boolean> {
+  const settings = await asSystem((tx) => tx.selectFrom("privacy_settings").select("writing_assistance").where("user_id", "=", userId).executeTakeFirst());
+  return settings?.writing_assistance ?? false;
+}
+
 export async function requireAssistance(viewer: Viewer): Promise<void> {
-  const settings = await asMember(viewer.userId, (tx) =>
-    tx.selectFrom("privacy_settings").select("writing_assistance").where("user_id", "=", viewer.userId).executeTakeFirst(),
-  );
-  if (settings && !settings.writing_assistance) throw new DomainError("assistance_off");
+  if (!(await sharesWords(viewer.userId))) throw new DomainError("assistance_off");
 }
 
 export type ProfileAdvice =

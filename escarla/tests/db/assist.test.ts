@@ -39,6 +39,7 @@ afterAll(async () => {
 beforeEach(async () => {
   provider.clear();
   await helping(ada, true);
+  await helping(ben, true);
 });
 
 describe("ideas for a first message", () => {
@@ -71,11 +72,17 @@ describe("ideas for a first message", () => {
     expect(await refusal(openers())).toBe("assistance_off");
     expect(provider.sent).toEqual([]);
   });
+
+  it("keeps the profile of somebody who has switched help off on our own server", async () => {
+    await helping(ben, false);
+    expect(await openers()).toMatchObject({ source: "rules", ideas: [expect.any(String), expect.any(String), expect.any(String)] });
+    expect(provider.sent).toEqual([]);
+  });
 });
 
 describe("translation", () => {
   const translate = async (text: string, direction: { into: "en" | "es" } | { outOf: "en" | "es" }) =>
-    (await import("@/server/assist/conversation")).translate(as(ada), text, direction);
+    (await import("@/server/assist/conversation")).translate(as(ada), text, "into" in direction ? { ...direction, by: ben } : direction);
 
   it("sends one message and nothing about whose it is", async () => {
     provider.reply({ translation: "¿Nos vemos el domingo?" });
@@ -96,6 +103,17 @@ describe("translation", () => {
     await helping(ada, false);
     expect(await refusal(translate("Hola", { outOf: "es" }))).toBe("assistance_off");
     expect(provider.sent).toHaveLength(2);
+  });
+});
+
+describe("translation of what somebody else wrote", () => {
+  it("is refused when they have switched help off, without saying why", async () => {
+    const { translate } = await import("@/server/assist/conversation");
+    await helping(ben, false);
+    expect(await refusal(translate(as(ada), "Nos vemos el domingo", { into: "en", by: ben }))).toBe("translation_declined");
+    expect(provider.sent).toEqual([]);
+    provider.reply({ translation: "See you on Sunday" });
+    expect(await translate(as(ada), "Nos vemos el domingo", { outOf: "en" })).toBe("See you on Sunday");
   });
 });
 

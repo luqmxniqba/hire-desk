@@ -132,7 +132,7 @@
       },
       "ai": {
         "q": "¿Cómo usáis la inteligencia artificial?",
-        "a": "Para ayudar cuando lo pides: una sugerencia para tu perfil, una idea para un primer mensaje, una traducción. Nunca escribe ni envía nada en tu nombre, y nunca decide sobre una cuenta. Puedes desactivarla."
+        "a": "Para ayudar cuando lo pides: una sugerencia para tu perfil, una idea para un primer mensaje, una traducción. Quienes revisan las denuncias pueden pedirle un resumen. Nunca escribe ni envía nada en tu nombre, y nunca decide sobre una cuenta. Puedes desactivarla."
       },
       "cancel": {
         "q": "¿Es fácil cancelar?",

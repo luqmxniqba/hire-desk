@@ -154,6 +154,8 @@ export const localAuth: AuthProvider = {
       email: row.email,
       aal: row.aal === "aal2" ? "aal2" : "aal1",
       hasSecondFactor: Boolean(row.factor),
+      // Only staff are asked again after a while, and the demonstration never asks them.
+      secondStepAt: null,
     };
   },
 

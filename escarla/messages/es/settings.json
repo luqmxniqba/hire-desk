@@ -60,7 +60,7 @@
     "ranking": "Ordenar las presentaciones para mí",
     "rankingDetail": "Usa lo que habéis escrito tú y los demás para poner primero a quien mejor encaja. Si lo desactivas, aparecen primero las personas nuevas y las que han estado activas hace poco.",
     "assistance": "Ayuda para escribir",
-    "assistanceDetail": "Sugerencias para tu perfil y tus primeros mensajes, solo cuando las pidas. Nunca se envía nada por ti.",
+    "assistanceDetail": "Sugerencias y traducciones, solo cuando las pidas. Nunca se envía nada por ti. Si la desactivas, tus palabras tampoco van al servicio que hay detrás cuando lo pide otro miembro.",
     "blocked": "Miembros bloqueados",
     "blockedBody": "No pueden verte ni tú a ellos. No se les ha avisado.",
     "blockedNone": "No has bloqueado a nadie.",

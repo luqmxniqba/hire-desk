@@ -76,8 +76,11 @@ export const translateText = memberAction(
     const locale = await getLocale();
     const { message: id, draft } = input;
     if (id) {
-      const message = await asMember(viewer.userId, (tx) => readMessage(tx, viewer, input.conversation, id));
-      return { text: await translate(viewer, message.text, { into: locale }) };
+      const { message, other } = await asMember(viewer.userId, async (tx) => ({
+        message: await readMessage(tx, viewer, input.conversation, id),
+        other: await call<string>(tx, sql`app.other_member(${input.conversation}::uuid)`),
+      }));
+      return { text: await translate(viewer, message.text, { into: locale, by: message.mine ? viewer.userId : other }) };
     }
     if (!draft) throw new DomainError("invalid_request");
     return { text: await translate(viewer, draft, { outOf: locale }) };

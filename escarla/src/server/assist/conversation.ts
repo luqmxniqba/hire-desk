@@ -10,7 +10,7 @@ import { DomainError } from "@/server/errors";
 import { assessMessage } from "@/server/safety/assess";
 import type { Viewer } from "@/server/viewer";
 import { ask, assistantConnected } from "./client";
-import { requireAssistance, writtenAs } from "./index";
+import { requireAssistance, sharesWords, writtenAs } from "./index";
 
 type Shared = {
   display_name: string;
@@ -32,18 +32,20 @@ const openersSchema = z.object({
  */
 export async function openersFor(viewer: Viewer, locale: Locale, conversation: string, round: number): Promise<Openers> {
   await requireAssistance(viewer);
-  const { them, mine } = await asMember(viewer.userId, async (tx) => ({
+  const { other, them, mine } = await asMember(viewer.userId, async (tx) => ({
+    other: await call<string | null>(tx, sql`app.other_member(${conversation}::uuid)`),
     them: await call<Shared | null>(
       tx,
       sql`app.view_profile(app.public_id_of(app.other_member(${conversation}::uuid)))`,
     ),
     mine: await tx.selectFrom("profiles").select(["interests", "area_id"]).where("user_id", "=", viewer.userId).executeTakeFirst(),
   }));
-  if (!them) throw new DomainError("conversation_closed");
+  if (!other || !them) throw new DomainError("conversation_closed");
   const v = await getTranslations({ locale, namespace: "vocabulary" });
   const common = them.interests.filter((interest) => mine?.interests.includes(interest));
 
-  const answer = await ask({
+  // Somebody who has switched this help off keeps their profile here. The plain ideas below never leave the server.
+  const answer = !(await sharesWords(other)) ? null : await ask({
     instructions: [
       "You suggest first messages to someone who has just connected with another adult on a dating site for people who value discretion and good conversation.",
       `Write in ${writtenAs[locale]}. Three openers, each about one specific thing in the material, each ending in a question that is easy and pleasant to answer.`,
@@ -95,10 +97,14 @@ function mix<T>(items: T[]): T[] {
 
 const translationSchema = z.object({ translation: z.string() });
 
-/** Only when asked, only this text, and never on its way out: a translated draft goes back in the box. */
-export async function translate(viewer: Viewer, text: string, direction: { into: Locale } | { outOf: Locale }): Promise<string> {
+/**
+ * Only when asked, only this text, and never on its way out: a translated draft goes back in the box.
+ * `by` is whoever wrote it, who may not want their words to go anywhere else.
+ */
+export async function translate(viewer: Viewer, text: string, direction: { into: Locale; by: string } | { outOf: Locale }): Promise<string> {
   if (!assistantConnected()) throw new DomainError("translation_unavailable");
   await requireAssistance(viewer);
+  if ("by" in direction && !(await sharesWords(direction.by))) throw new DomainError("translation_declined");
   if (!text) throw new DomainError("invalid_request");
   let goal: string;
   if ("into" in direction) goal = `Translate into ${writtenAs[direction.into]}.`;

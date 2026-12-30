@@ -57,7 +57,7 @@ Someone you block isn’t told, and neither of you can see the other again.
 
 Every message goes through automatic checks for fraud, requests for money, coercion and signs that someone is under 18. Our staff read messages only when a check has held one back or somebody has reported a conversation, and each time they do it is recorded.
 
-If you allow messages to be translated, the text of a message you ask about is sent to our language provider and is not used to train their models.
+When you or the person you’re writing to asks for a translation, the text of that message goes to our language provider. It isn’t used to train their models.
 
 ## Automated decisions and AI
 
@@ -65,7 +65,9 @@ The order in which we suggest people is worked out by comparing your answers wit
 
 Automatic checks can limit an account or hold a message until a person has looked. No computer decides to suspend or close an account.
 
-Writing help is there if you ask for it. It is given only what you choose to send it, and you can turn it off.
+Writing help is there if you ask for it. It sees your draft or your question. For ideas about a first message, it sees what the two of you have in common and what the other person’s profile already shows you. You can turn it off in Settings. Then nothing you’ve written goes to the provider when another member asks, either.
+
+When a reviewer asks for a summary of a case, the provider sees what the reports say, but not whose they are or who they’re about.
 
 ## Who we share it with
 
@@ -76,7 +78,7 @@ We use companies that act on our instructions, under contract:
 | Supabase | Database, sign-in and photograph storage |
 | Vercel | Running the website |
 | Resend | Sending email |
-| Anthropic | Writing help and translation, if you use them |
+| Anthropic | Writing help, translations and summaries of reports, when somebody asks for them |
 | {{verification_provider}} | Identity and age checks |
 | {{payment_provider}} | Taking payments |
 

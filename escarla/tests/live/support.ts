@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import type { Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { Client, type QueryResultRow } from "pg";
 import { expect, picture, test } from "../e2e/support";
 
@@ -61,6 +61,28 @@ export async function signIn(page: Page, { email, secret }: Pick<Person, "email"
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(secret);
   await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+/** What Supabase's own cookie holds. It's long enough to be kept in pieces. */
+export async function tokenIn(context: BrowserContext) {
+  const parts = (await context.cookies()).filter(({ name }) => name.startsWith("escarla-auth")).sort((a, b) => a.name.localeCompare(b.name));
+  const text = Buffer.from(parts.map(({ value }) => value).join("").replace(/^base64-/, ""), "base64url").toString("utf8");
+  return { parts, session: JSON.parse(text) as { access_token: string; expires_at: number } };
+}
+
+/** Makes this browser believe that its token has run out, so that the next page asks for a new one. */
+export async function letTokenLapse(context: BrowserContext) {
+  const { parts, session } = await tokenIn(context);
+  const old = `base64-${Buffer.from(JSON.stringify({ ...session, expires_at: Math.floor(Date.now() / 1000) - 60 })).toString("base64url")}`;
+  await context.clearCookies({ name: /^escarla-auth/ });
+  const { domain, path, httpOnly, sameSite } = parts[0]!;
+  const size = 3180;
+  await context.addCookies(
+    Array.from({ length: Math.ceil(old.length / size) }, (_, index) => ({
+      name: old.length > size ? `escarla-auth.${index}` : "escarla-auth", value: old.slice(index * size, (index + 1) * size), domain, path, httpOnly, sameSite,
+    })),
+  );
+  return session;
 }
 
 /** Finishes a profile with one photograph, and passes the simulated identity check. */

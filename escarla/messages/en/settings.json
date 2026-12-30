@@ -60,7 +60,7 @@
     "ranking": "Order introductions for me",
     "rankingDetail": "Uses what you and others have written to put likely matches first. When it’s off, new and recently active members come first.",
     "assistance": "Writing help",
-    "assistanceDetail": "Suggestions for your profile and first messages, only when you ask. Nothing is ever sent for you.",
+    "assistanceDetail": "Suggestions and translations, only when you ask. Nothing is ever sent for you. When it’s off, your words don’t go to the service behind it when another member asks, either.",
     "blocked": "Blocked members",
     "blockedBody": "They can’t see you and you can’t see them. They haven’t been told.",
     "blockedNone": "You haven’t blocked anyone.",

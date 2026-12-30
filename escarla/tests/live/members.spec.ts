@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import { answered, finishSetUp, picture } from "../e2e/support";
-import { expect, invent, letter, query, register, settings, settleIn, test } from "./support";
+import { answered, authenticatorCode, finishSetUp, picture } from "../e2e/support";
+import { expect, idOf, invent, letter, letTokenLapse, query, register, settings, settleIn, test } from "./support";
 
 const words = (page: Page, text: string) => page.getByRole("log").getByText(text, { exact: false });
 const box = (page: Page, name: string) => page.getByRole("textbox", { name: `Message ${name}` });
@@ -47,7 +47,7 @@ test("the first owner approves two photographs, and the two people meet and talk
   const dialog = staff.getByRole("dialog");
   await dialog.getByLabel("Enter your password to begin").fill(owner.secret);
   await dialog.getByRole("button", { name: "Set up two-step sign-in" }).click();
-  await finishSetUp(staff);
+  const { secret } = await finishSetUp(staff);
   await staff.waitForURL(/\/admin$/);
 
   // Photographs wait for a person, who sees them only once the review has begun.
@@ -140,6 +140,16 @@ test("the first owner approves two photographs, and the two people meet and talk
   expect(told.subject).toBe("We’ve done what you asked");
   expect(told.text).toMatch(/no longer on Escarla[\s\S]*\/contact\?reference=EH-\d+/);
   expect(told.text).not.toMatch(/intimate|Benedict/i);
+
+  // Twelve hours later the owner is still signed in, but administration wants another code.
+  await query("update auth.mfa_amr_claims set updated_at = now() - interval '13 hours' where session_id in (select id from auth.sessions where user_id = $1)", [await idOf(owner)]);
+  await letTokenLapse(staff.context());
+  const casePage = new URL(staff.url()).pathname;
+  await staff.reload();
+  await expect(staff).toHaveURL((url) => url.pathname === "/sign-in/two-step" && url.searchParams.get("next") === casePage);
+  await staff.getByLabel("Six-digit code").fill(authenticatorCode(secret));
+  await staff.waitForURL(`**${casePage}`);
+  await expect(staff.getByText("No longer shown", { exact: true })).toBeVisible();
 
   // Blocking closes the conversation at once, on the other person's screen as well.
   await a.getByRole("button", { name: "Options for this conversation" }).click();

@@ -132,7 +132,7 @@
       },
       "ai": {
         "q": "How do you use AI?",
-        "a": "To help, when you ask: a suggestion for your profile, an idea for a first message, a translation. It never writes or sends anything in your name, and it never decides about an account. You can switch it off."
+        "a": "To help, when you ask: a suggestion for your profile, an idea for a first message, a translation. Our reviewers can have it sum up a report. It never writes or sends anything in your name, and it never decides about an account. You can switch it off."
       },
       "cancel": {
         "q": "Can I cancel easily?",

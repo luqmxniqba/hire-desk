@@ -78,7 +78,8 @@ export const passTwoStep = publicAction(
     await enforceLimit("code:check", session.userId);
     await (await auth()).passSecondFactor(input.code);
     await openAccount(session.userId, await getLocale());
-    await recordActivity(session.userId, "signed_in");
+    // Staff give another code during a session that is already open.
+    if (session.aal !== "aal2") await recordActivity(session.userId, "signed_in");
     return arrive(safeNext(input.next));
   },
 );

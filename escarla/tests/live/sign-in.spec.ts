@@ -1,5 +1,5 @@
 import { authenticatorCode, finishSetUp } from "../e2e/support";
-import { ask, codeIn, expect, idOf, invent, letter, letters, problem, query, register, settings, settleIn, signIn, test } from "./support";
+import { ask, codeIn, expect, idOf, invent, letter, letters, letTokenLapse, problem, query, register, settings, settleIn, signIn, test, tokenIn } from "./support";
 
 test("somebody joins with a code from their email, and leaves without a trace", async ({ cast }) => {
   const page = await cast.visitor();
@@ -100,24 +100,10 @@ test("a session carries on when its token runs out, and is over once it is ended
   const person = invent("Constance");
   await register(page, person);
 
-  const token = async () => {
-    const parts = (await page.context().cookies()).filter(({ name }) => name.startsWith("escarla-auth")).sort((a, b) => a.name.localeCompare(b.name));
-    const session = JSON.parse(Buffer.from(parts.map(({ value }) => value).join("").replace(/^base64-/, ""), "base64url").toString("utf8")) as { access_token: string; expires_at: number };
-    return { parts, session };
-  };
-  const { parts, session } = await token();
-  const old = `base64-${Buffer.from(JSON.stringify({ ...session, expires_at: Math.floor(Date.now() / 1000) - 60 })).toString("base64url")}`;
-  await page.context().clearCookies({ name: /^escarla-auth/ });
-  const { domain, path, httpOnly, sameSite } = parts[0]!;
-  const size = 3180;
-  await page.context().addCookies(
-    Array.from({ length: Math.ceil(old.length / size) }, (_, index) => ({
-      name: old.length > size ? `escarla-auth.${index}` : "escarla-auth", value: old.slice(index * size, (index + 1) * size), domain, path, httpOnly, sameSite,
-    })),
-  );
+  const { access_token: before } = await letTokenLapse(page.context());
   await page.goto("/welcome");
   await expect(page).toHaveURL(/\/welcome\/about$/);
-  expect((await token()).session.access_token).not.toBe(session.access_token);
+  expect((await tokenIn(page.context())).session.access_token).not.toBe(before);
 
   await query("delete from auth.sessions where user_id = $1", [await idOf(person)]);
   await page.goto("/welcome");
