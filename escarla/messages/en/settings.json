@@ -202,7 +202,7 @@
     },
     "delete": {
       "title": "Delete your account",
-      "body": "Your profile is hidden straight away. After {days} days we erase your account, photographs and messages for good. Sign in before then to change your mind.",
+      "body": "Your profile is hidden straight away. After {days} days we erase your account, photographs and messages for good, except what the law makes us keep. Sign in before then to change your mind.",
       "membership": "Any paid membership is cancelled at the same time.",
       "submit": "Delete my account",
       "confirmTitle": "Delete your account?",

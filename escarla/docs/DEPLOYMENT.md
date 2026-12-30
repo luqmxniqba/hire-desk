@@ -208,7 +208,7 @@ Each job can be run at any time, and running one twice does no harm.
 
 | Job | What it does | Best |
 | --- | --- | --- |
-| `emergencies` | Tells the safety team again about an emergency nobody has taken | every 10 minutes |
+| `emergencies` | Tells the safety team again about an emergency nobody has taken, or an intimate picture that has to come down within a day | every 10 minutes |
 | `email` | Sends anything that couldn't be sent straight away | every 10 minutes |
 | `memberships` | Renews, retries failed payments, starts and ends memberships | every hour |
 | `suspensions` | Lifts suspensions that have ended | every hour |

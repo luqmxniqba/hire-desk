@@ -285,6 +285,15 @@ export interface JobRunsTable {
   detail: Generated<string>;
 }
 
+export interface KeptConversationsTable {
+  conversation_id: string;
+  user_id: string;
+  connected_at: Timestamp;
+  messages: Json;
+  files: Generated<string[]>;
+  kept_at: Generated<Timestamp>;
+}
+
 export interface LikesTable {
   from_user: string;
   to_user: string;
@@ -795,6 +804,7 @@ export interface Database {
   favourites: FavouritesTable;
   interests: InterestsTable;
   job_runs: JobRunsTable;
+  kept_conversations: KeptConversationsTable;
   likes: LikesTable;
   marketing_spend: MarketingSpendTable;
   matches: MatchesTable;

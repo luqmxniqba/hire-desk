@@ -1,8 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { seal } from "@/server/crypto";
+import { seal, unseal } from "@/server/crypto";
 import { asMember, asStaff, asSystem, call, rowsOf, sql } from "@/server/db";
+import { sweepDeletedMedia } from "@/server/photos";
 import { alertAboutReport, remindTeam } from "@/server/safety/alert";
+import { mediaStore } from "@/server/storage";
 import { colleague, connect, newMember, newPhotograph, refusal, report, write, type Look } from "../support/people";
 
 /**
@@ -332,5 +334,45 @@ describe("a report to the authorities", () => {
     await asSystem((tx) => tx.updateTable("authority_reports").set({ made_at: ago(1828) }).where("reference", "=", "NCA-2026-0417").execute());
     await retention();
     expect((await left()).told).toBe(0);
+  });
+
+  it("keeps their conversations when the other person leaves, sealed and without that person’s name", async () => {
+    const cleo = await newMember({ gender: "woman" });
+    const conversation = await connect(ada, ben);
+    const unrelated = await connect(ada, await newMember({ gender: "man" }));
+    await write(ada, unrelated, "Nothing to do with it");
+    await write(ada, conversation, "How old are you?");
+    await write(ben, conversation, "Old enough");
+    const picture = await write(ben, conversation, "", { kind: "image" });
+    const { storage_key: file } = await asSystem((tx) => tx.selectFrom("message_attachments").select("storage_key").where("message_id", "=", picture.message_id).executeTakeFirstOrThrow());
+    for (const size of ["s", "m", "l"]) await mediaStore().put(`${file}/${size}.webp`, Buffer.from("a picture"));
+    const stored = async () => Boolean(await mediaStore().get(`${file}/l.webp`));
+
+    const caseId = await report(cleo, ben, { category: "underage" });
+    await tell(colleague.safety_lead, caseId);
+    await step(colleague.safety_lead, caseId, "close", "Reported, and the account is closed.");
+    await asSystem((tx) => tx.updateTable("accounts").set({ status: "deletion_scheduled", deletion_due_at: ago(1) }).where("id", "=", ada).execute());
+    await retention();
+    await sweepDeletedMedia(1000);
+
+    const kept = () => asSystem((tx) => tx.selectFrom("kept_conversations").selectAll().where("conversation_id", "in", [conversation, unrelated]).execute());
+    const [only, ...others] = await kept();
+    expect(others).toEqual([]);
+    expect(only).toMatchObject({ conversation_id: conversation, user_id: ben, files: [file] });
+    const lines = only!.messages as { from: string; kind: string; body_cipher: string | null; file: string | null }[];
+    expect(lines.map((line) => [line.from, line.kind, line.file])).toEqual([["the other person", "text", null], ["them", "text", null], ["them", "image", file]]);
+    expect(lines.slice(0, 2).map((line) => unseal(line.body_cipher!, "message", conversation))).toEqual(["How old are you?", "Old enough"]);
+    expect(JSON.stringify(only)).not.toContain(ada);
+    expect(await stored()).toBe(true);
+    // Nobody can come across it: not the member it’s about, and not the owner.
+    for (const read of [
+      asMember(ben, (tx) => tx.selectFrom("kept_conversations").select("user_id").execute()),
+      asStaff(colleague.owner, (tx) => tx.selectFrom("kept_conversations").select("user_id").execute()),
+    ]) expect(await refusal(read)).toBe("no_privilege");
+
+    await asSystem((tx) => tx.updateTable("moderation_cases").set({ keep_until: ago(1) }).where("id", "=", caseId).execute());
+    expect((await retention()).kept_conversations).toBe(1);
+    await sweepDeletedMedia(1000);
+    expect([(await kept()).length, await stored()]).toEqual([0, false]);
   });
 });

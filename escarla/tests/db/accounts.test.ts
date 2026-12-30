@@ -269,7 +269,7 @@ describe("keeping things no longer than promised", () => {
     const expected = {
       accounts_erased: 0, abandoned_registrations: 2, ended_conversations: 1, expired_messages: 1, opened_pictures: 1, account_activity: 1, notifications: 1,
       unsuccessful_verifications: 1, closed_reports: 1, support_requests: 1, active_days: 1, email_outbox: 1, payment_records: 0, audit_log: 0,
-      authority_reports: 1, removed_pictures: 1, taken_down: 1,
+      authority_reports: 1, removed_pictures: 1, taken_down: 1, kept_conversations: 0,
     };
     expect(await retention(true)).toEqual(expected);
     expect(await count("messages", sql`id = ${made.old}::uuid`)).toBe(1);

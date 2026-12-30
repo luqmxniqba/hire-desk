@@ -92,7 +92,7 @@ While you have an account we keep your profile until you change or delete it. Yo
 
 {{retention}}
 
-When you delete your account we hide your profile at once, wait 30 days in case you change your mind, and then erase it. What remains is only what the law requires, such as payment records, and what we need to finish a safety case. When we’ve reported somebody to the police or the National Crime Agency, we keep what we know about them for a year.
+When you delete your account we hide your profile at once, wait 30 days in case you change your mind, and then erase it. What remains is only what the law requires, such as payment records, and what we need to finish a safety case. When we’ve reported somebody to the police or the National Crime Agency, we keep what we know about them for a year. That includes their conversations, even with people who have left, whose names we remove.
 
 ## Your rights
 

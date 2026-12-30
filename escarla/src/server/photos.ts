@@ -121,7 +121,8 @@ export async function arrangePhotos(viewer: Viewer, order: string[]): Promise<vo
 /**
  * Deletes the files behind rows that have gone, however they went. Runs straight after a member
  * removes something and again on a schedule, so a failure is only ever a delay. A picture somebody
- * has reported is evidence, and stays until the report itself is deleted.
+ * has reported is evidence, and stays until the report itself is deleted. So does one in a
+ * conversation that has to be kept.
  */
 export async function sweepDeletedMedia(limit = 200): Promise<number> {
   const queued = await asSystem((tx) =>
@@ -130,6 +131,9 @@ export async function sweepDeletedMedia(limit = 200): Promise<number> {
       .select("storage_key")
       .where(({ not, exists, selectFrom }) =>
         not(exists(selectFrom("reports").select("reports.id").whereRef("reports.evidence_media", "=", "media_deletions.storage_key"))),
+      )
+      .where(({ not, exists, selectFrom }) =>
+        not(exists(selectFrom("kept_conversations").select("user_id").where(sql<boolean>`media_deletions.storage_key = any(files)`))),
       )
       .orderBy("queued_at")
       .limit(limit)

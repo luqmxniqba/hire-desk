@@ -1,5 +1,6 @@
 import { createHmac, randomInt } from "node:crypto";
 import { expect, test as base, type BrowserContext, type Page } from "@playwright/test";
+import { demoId } from "../../src/server/demo/ids";
 
 /** Every fictional account signs in with this. */
 export const password = "demonstration";
@@ -11,6 +12,9 @@ type Cast = {
   /** A sample member or colleague, signed in, in a browser of their own. */
   enter(key: string, path?: string): Promise<Page>;
 };
+
+/** Two photographs are taken down by one test, perhaps just as a page in another is fetching them. */
+const comeAndGo = ["oliver/1", "mateo/2"].map((name) => demoId(`photo:${name}`));
 
 /**
  * Tests ask for the people they need. Whatever those people do, the pages they see must not log an
@@ -27,6 +31,7 @@ export const test = base.extend<{ cast: Cast; tolerated: RegExp[] }>({
       contexts.push(context);
       const page = await context.newPage();
       const note = (text: string) => {
+        if (/404 \(Not Found\)/.test(text) && comeAndGo.some((id) => text.includes(`/photo/${id}`))) return;
         if (!tolerated.some((pattern) => pattern.test(text))) problems.push(`${new URL(page.url()).pathname}: ${text.slice(0, 400)}`);
       };
       page.on("pageerror", (error) => note(String(error)));

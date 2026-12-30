@@ -15,7 +15,7 @@ const names: Record<string, string> = {
   opened_pictures: "Pictures shared to open once", account_activity: "Account activity", notifications: "Notifications", unsuccessful_verifications: "Identity checks that didn’t succeed",
   closed_reports: "Closed reports and their evidence", support_requests: "Resolved support requests", active_days: "Days each member was active", email_outbox: "Records of email sent",
   authority_hold: "Everything about somebody we reported", authority_reports: "Reports to the authorities", taken_down: "Intimate pictures taken down", removed_pictures: "Fingerprints of pictures taken down",
-  audit_log: "The audit log", payment_records: "Payment records", deleted_accounts: "Accounts whose deletion is due", accounts: "Accounts whose deletion is due",
+  audit_log: "The audit log", payment_records: "Payment records", kept_conversations: "Conversations kept for a case that no longer needs them", deleted_accounts: "Accounts whose deletion is due", accounts: "Accounts whose deletion is due",
 };
 /** What the name alone doesn't say. */
 const notes: Record<string, string> = {

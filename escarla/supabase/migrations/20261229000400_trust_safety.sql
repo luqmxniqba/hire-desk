@@ -242,6 +242,19 @@ create table app.authority_reports (
 );
 create index authority_reports_case_idx on app.authority_reports (case_id);
 
+-- A conversation goes when either account does. When everything about one of the two has to be kept, it
+-- is set aside here first, still sealed and without the other person's name. Only the server can read it.
+create table app.kept_conversations (
+  conversation_id uuid primary key,
+  user_id uuid not null references app.accounts (id) on delete cascade,
+  connected_at timestamptz not null,
+  -- In order: who wrote it ("them" is the person above), when, what kind, the sealed words and the picture's file.
+  messages jsonb not null,
+  files text[] not null default '{}',
+  kept_at timestamptz not null default now()
+);
+create index kept_conversations_user_idx on app.kept_conversations (user_id);
+
 create table app.appeals (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references app.accounts (id) on delete cascade,

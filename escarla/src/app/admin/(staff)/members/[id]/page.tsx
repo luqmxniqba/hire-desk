@@ -166,6 +166,7 @@ export default async function MemberPage({ params }: PageProps<"/admin/members/[
                 ["Language", languages[member.locale] ?? member.locale],
                 ["Identity", member.verified ? "Verified" : "Not verified"],
                 ["Membership", planNames[member.plan]],
+                ...(member.public_id ? [["Profile", `/members/${member.public_id}`] as [string, string]] : []),
               ]}
             />
             {may("members.contact_reveal") ? <div className="mt-4"><ContactDetails member={id} /></div> : null}

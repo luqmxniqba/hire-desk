@@ -838,6 +838,23 @@ language plpgsql security definer
 set search_path = ''
 as $$
 begin
+  insert into app.kept_conversations (conversation_id, user_id, connected_at, messages, files)
+  select c.id, them.user_id, t.created_at,
+    coalesce(jsonb_agg(jsonb_build_object(
+      'id', m.id, 'from', case when m.sender_id = them.user_id then 'them' else 'the other person' end, 'at', m.created_at,
+      'kind', m.kind, 'state', m.state, 'body_cipher', m.body_cipher, 'file', a.storage_key
+    ) order by m.created_at) filter (where m.id is not null), '[]'),
+    coalesce(array_agg(a.storage_key) filter (where a.storage_key is not null), '{}')
+  from app.conversation_members mine
+  join app.conversation_members them on them.conversation_id = mine.conversation_id and them.user_id <> mine.user_id
+  join app.conversations c on c.id = mine.conversation_id
+  join app.matches t on t.id = c.match_id
+  left join app.messages m on m.conversation_id = c.id
+  left join app.message_attachments a on a.message_id = m.id
+  where mine.user_id = p_user and app.on_hold(them.user_id)
+  group by c.id, them.user_id, t.created_at
+  on conflict (conversation_id) do nothing;
+
   -- Everything personal hangs off auth.users and goes with it. What remains: closed-case records
   -- without a name, aggregate counts, and the audit entry written here.
   perform app.write_audit('account.erased', 'member', p_user::text);
@@ -918,6 +935,10 @@ begin
     perform app.purge_account(a.id) from app.accounts a where app.erasure_due(a);
   end if;
   results := results || jsonb_build_object('accounts_erased', n);
+
+  select count(*) into n from app.kept_conversations where not app.on_hold(user_id);
+  if not p_dry_run then delete from app.kept_conversations where not app.on_hold(user_id); end if;
+  results := results || jsonb_build_object('kept_conversations', n);
 
   cutoff := now() - make_interval(days => app.retention_days('abandoned_registrations'));
   select count(*) into n from auth.users u where app.registration_abandoned(u.id, cutoff);

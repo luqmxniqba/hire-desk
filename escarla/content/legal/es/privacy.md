@@ -92,7 +92,7 @@ Mientras tengas cuenta conservamos tu perfil hasta que lo cambies o lo elimines.
 
 {{retention}}
 
-Cuando eliminas tu cuenta ocultamos tu perfil al momento, esperamos 30 días por si cambias de idea y después lo borramos. Solo queda lo que exige la ley, como los registros de pago, y lo necesario para terminar un caso de seguridad. Cuando hemos denunciado a alguien a la policía o a la National Crime Agency, conservamos durante un año lo que sabemos de esa persona.
+Cuando eliminas tu cuenta ocultamos tu perfil al momento, esperamos 30 días por si cambias de idea y después lo borramos. Solo queda lo que exige la ley, como los registros de pago, y lo necesario para terminar un caso de seguridad. Cuando hemos denunciado a alguien a la policía o a la National Crime Agency, conservamos durante un año lo que sabemos de esa persona. Eso incluye sus conversaciones, también con quienes ya se han ido, cuyos nombres quitamos.
 
 ## Tus derechos
 

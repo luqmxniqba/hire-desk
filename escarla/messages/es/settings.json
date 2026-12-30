@@ -202,7 +202,7 @@
     },
     "delete": {
       "title": "Eliminar tu cuenta",
-      "body": "Tu perfil se oculta de inmediato. A los {days} días borramos para siempre tu cuenta, tus fotografías y tus mensajes. Inicia sesión antes si cambias de idea.",
+      "body": "Tu perfil se oculta de inmediato. A los {days} días borramos para siempre tu cuenta, tus fotografías y tus mensajes, salvo lo que la ley nos obliga a conservar. Inicia sesión antes si cambias de idea.",
       "membership": "Cualquier suscripción de pago se cancela al mismo tiempo.",
       "submit": "Eliminar mi cuenta",
       "confirmTitle": "¿Eliminar tu cuenta?",
