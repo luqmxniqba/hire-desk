@@ -33,7 +33,7 @@ const variants: Partial<Record<EmailTemplate, (string | undefined)[]>> = {
   membership_renewed: [undefined, "year", "failed", "changed"],
   membership_cancelled: [undefined, "refunded", "ended"],
   refund_update: ["received", "approved", "declined"],
-  staff_emergency: [undefined, "again"],
+  staff_emergency: [undefined, "again", "reply"],
 };
 
 describe("emails", () => {

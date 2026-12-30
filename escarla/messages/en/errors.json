@@ -18,6 +18,8 @@
   "appeal_exists": "You’ve already appealed this decision. We’ll be in touch when it has been reviewed.",
   "reason_required": "Please give a reason of at least eight characters. It goes in the audit log.",
   "case_closed": "This case is closed. Reopen it first.",
+  "case_needs_second_person": "You closed this case, and whoever reported it has asked for a second look. Somebody else has to take it.",
+  "case_needs_safety_lead": "A safety lead or the owner closes an emergency.",
   "appeal_needs_second_person": "Someone other than the person who made the decision has to review the appeal.",
   "standard_is_free": "Standard is free, so it has no price to set.",
   "cooling_off_is_a_right": "A cooling-off refund is a legal right and can’t be declined.",

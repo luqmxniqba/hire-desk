@@ -123,6 +123,28 @@ test("two people like each other, talk, share a picture, and one of them blocks 
   await expect(b.getByRole("log").getByText("Opened", { exact: true })).toBeVisible();
   await expect(a.getByRole("button", { name: "Open once" })).toHaveCount(0);
 
+  // One message is reported, without blocking anybody. When a person removes it, it goes while they watch.
+  await a.getByRole("log").locator("[class*='group/message']").filter({ hasText: "Small world." }).getByRole("button", { name: "Options for this message" }).click();
+  await a.getByRole("menuitem", { name: "Report message" }).click();
+  const report = a.getByRole("dialog");
+  await report.getByText("Something else", { exact: true }).click();
+  await report.getByRole("button", { name: "Continue" }).click();
+  await report.getByRole("switch", { name: `Block ${second.name} too` }).click({ force: true });
+  await report.getByRole("button", { name: "Send report" }).click();
+  await expect(report.getByText(/^Your reference is /)).toBeVisible();
+  await report.getByRole("button", { name: "Done" }).click();
+  const reviewer = await cast.enter("staff-moderator", "/admin/cases");
+  await reviewer.getByRole("link", { name: new RegExp(`Something else ${second.name} `) }).click();
+  await reviewer.getByRole("button", { name: "Remove the message" }).click();
+  const removal = reviewer.getByRole("dialog", { name: "Remove this message" });
+  await removal.getByLabel("Your reasons").fill("Asked for by both of them.");
+  await removal.getByRole("button", { name: "Remove it" }).click();
+  await expect(removal).toBeHidden();
+  await expect(reviewer.getByText("No longer shown", { exact: true })).toBeVisible();
+  await expect(words(a, "Small world.")).toHaveCount(0);
+  await expect(words(b, "Small world.")).toHaveCount(0);
+  await expect(words(b, "This message was removed.")).toBeVisible();
+
   // Archiving tidies it away until the next message.
   await a.getByRole("button", { name: "Options for this conversation" }).click();
   await a.getByRole("menuitem", { name: "Archive" }).click();

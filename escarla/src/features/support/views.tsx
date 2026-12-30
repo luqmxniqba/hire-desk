@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { homeRegion, regions } from "@/i18n/config";
 import { regionalFormat } from "@/i18n/format";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import type { ReportCategory } from "@/lib/vocabulary";
 import { asMember, rowsOf, sql } from "@/server/db";
@@ -12,6 +12,7 @@ import type { Viewer } from "@/server/viewer";
 import { AskForm } from "./ask-form";
 import { PastPeople } from "./past-people";
 import { ReplyForm } from "./reply-form";
+import { ReportForm } from "./report-form";
 
 function Section({ title, body, children }: { title: string; body?: string; children: ReactNode }) {
   return (
@@ -23,6 +24,8 @@ function Section({ title, body, children }: { title: string; body?: string; chil
   );
 }
 
+type Report = { reference: string; category: ReportCategory; closed: boolean; created_at: string; conversation: string | null };
+
 /** Ask, follow what was asked, and report. `base` differs because suspended members reach it by another door. */
 export async function SupportOverview({ viewer, base }: { viewer: Viewer; base: string }) {
   const t = await getTranslations("support");
@@ -30,7 +33,7 @@ export async function SupportOverview({ viewer, base }: { viewer: Viewer; base: 
   const format = regionalFormat(await getLocale());
   const { tickets, reports, past } = await asMember(viewer.userId, async (tx) => ({
     tickets: await tx.selectFrom("support_tickets").select(["id", "reference", "subject", "status", "updated_at"]).orderBy("updated_at", "desc").limit(50).execute(),
-    reports: await rowsOf<{ reference: string; category: ReportCategory; closed: boolean; created_at: string }>(tx, sql`app.my_reports()`),
+    reports: await rowsOf<Report>(tx, sql`app.my_reports()`),
     past: await rowsOf<{ public_id: string; display_name: string; ended_at: string }>(tx, sql`app.my_past_connections()`),
   }));
   return (
@@ -68,12 +71,16 @@ export async function SupportOverview({ viewer, base }: { viewer: Viewer; base: 
           <Section title={t("reports.title")} body={t("reports.body")}>
             <ul className="divide-y divide-line border-y border-line">
               {reports.map((report) => (
-                <li key={report.reference} className="flex items-baseline justify-between gap-4 py-3.5">
-                  <span>
-                    {t("reports.item", { category: c(report.category), date: format.dateTime(new Date(report.created_at), "short") })}
-                    <span className="type-small block text-muted">{report.reference}</span>
-                  </span>
-                  <span className="type-small shrink-0 text-muted">{t(report.closed ? "reports.closed" : "reports.open")}</span>
+                <li key={`${report.reference} ${report.created_at}`}>
+                  <Link href={report.conversation ? `${base}/${report.conversation}` : `${base}/report/${report.reference}`} className="group flex items-baseline justify-between gap-4 py-3.5">
+                    <span>
+                      <span className="underline-offset-4 group-hover:underline">
+                        {t("reports.item", { category: c(report.category), date: format.dateTime(new Date(report.created_at), "short") })}
+                      </span>
+                      <span className="type-small block text-muted">{report.reference}</span>
+                    </span>
+                    <span className="type-small shrink-0 text-muted">{t(report.closed ? "reports.closed" : "reports.open")}</span>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -98,14 +105,15 @@ export async function SupportThread({ viewer, id }: { viewer: Viewer; id: string
     if (!ticket) return null;
     // Opening the question is reading the reply.
     await tx.updateTable("notifications").set({ read_at: new Date() }).where("kind", "=", "support").where("subject_id", "=", id).where("read_at", "is", null).execute();
-    return { ticket, messages: await tx.selectFrom("support_messages").select(["id", "author_kind", "body", "created_at"]).where("ticket_id", "=", id).orderBy("id").execute() };
+    const report = (await rowsOf<Report>(tx, sql`app.my_reports()`)).find(({ conversation }) => conversation === id);
+    return { ticket, report, messages: await tx.selectFrom("support_messages").select(["id", "author_kind", "body", "created_at"]).where("ticket_id", "=", id).orderBy("id").execute() };
   });
   if (!found) notFound();
-  const { ticket, messages } = found;
+  const { ticket, report, messages } = found;
   return (
     <>
       <p className="type-small -mt-6 mb-9 text-muted lg:-mt-9">
-        {t("requests.reference", { reference: ticket.reference })} · {t(`requests.status.${ticket.status}`)}
+        {t("requests.reference", { reference: ticket.reference })} · {report ? t(report.closed ? "reports.closed" : "reports.open") : t(`requests.status.${ticket.status}`)}
       </p>
       <ol className="grid gap-8">
         {messages.map((message) => {
@@ -121,9 +129,34 @@ export async function SupportThread({ viewer, id }: { viewer: Viewer; id: string
           );
         })}
       </ol>
-      <ReplyForm ticket={ticket.id} closed={ticket.status === "resolved"} />
+      <ReplyForm ticket={ticket.id} note={report?.closed ? t("reports.againBody") : !report && ticket.status === "resolved" ? t("ticket.closed") : undefined} />
     </>
   );
+}
+
+/** A report nobody has written about yet: add to it, or ask us to look again once it's closed. */
+export async function ReportThread({ viewer, reference, base }: { viewer: Viewer; reference: string; base: string }) {
+  const report = await ownReport(viewer, reference);
+  if (!report) notFound();
+  const t = await getTranslations("support");
+  const c = await getTranslations("vocabulary.reportCategory");
+  const format = regionalFormat(await getLocale());
+  if (report.conversation) redirect({ href: `${base}/${report.conversation}`, locale: await getLocale() });
+  return (
+    <>
+      <p className="type-small -mt-6 mb-9 text-muted lg:-mt-9">
+        {t("reports.item", { category: c(report.category), date: format.dateTime(new Date(report.created_at), "day") })} · {t(report.closed ? "reports.closed" : "reports.open")}
+      </p>
+      <h2 className="type-title">{t(report.closed ? "reports.again" : "reports.add")}</h2>
+      <p className="mt-2 max-w-prose text-muted">{t(report.closed ? "reports.againBody" : "reports.addBody")}</p>
+      <ReportForm report={report.reference} base={base} emergency={regions[homeRegion].emergencyNumber} />
+    </>
+  );
+}
+
+async function ownReport(viewer: Viewer, reference: string) {
+  if (!/^EC-\d+$/.test(reference)) return undefined;
+  return (await asMember(viewer.userId, (tx) => rowsOf<Report>(tx, sql`app.my_reports()`))).find((report) => report.reference === reference);
 }
 
 export async function ticketTitle(viewer: Viewer, id: string): Promise<string | null> {

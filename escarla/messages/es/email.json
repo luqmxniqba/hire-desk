@@ -116,10 +116,10 @@
     "action": "Leer el resultado"
   },
   "support_reply": {
-    "subject": "Una respuesta de Escarla",
-    "title": "Hemos respondido a tu consulta",
-    "body": "Inicia sesión para leer nuestra respuesta. Puedes contestar desde la misma página.",
-    "action": "Leer la respuesta"
+    "subject": "Un mensaje de Escarla",
+    "title": "Te hemos escrito",
+    "body": "Inicia sesión para leer nuestro mensaje. Puedes contestar desde la misma página.",
+    "action": "Leer el mensaje"
   },
   "contact_received": {
     "subject": "Tenemos tu mensaje ({reference})",
@@ -247,6 +247,12 @@
       "subject": "Nadie se ha asignado la emergencia {reference} de Escarla",
       "title": "Una emergencia sigue esperando",
       "body": "Nadie se ha asignado todavía el caso {reference}. Ábrelo ahora, asígnatelo y sigue los pasos que aparecen al principio de la página.\nSi no puedes, llama por teléfono a alguien del equipo que pueda. Este aviso se repite hasta que alguien se haga cargo.",
+      "action": "Abrir el caso"
+    },
+    "reply": {
+      "subject": "Nuevo mensaje sobre la emergencia {reference} de Escarla",
+      "title": "Han escrito sobre una emergencia",
+      "body": "Hay un mensaje nuevo en el caso {reference}. Ábrelo ahora y léelo.\nEste correo no dice de qué se trata, porque el correo electrónico no es privado.",
       "action": "Abrir el caso"
     }
   }

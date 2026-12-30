@@ -1,11 +1,12 @@
 "use server";
 
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { memberAction } from "@/server/action";
 import { answerFor } from "@/server/assist/support";
 import { asMember, asSystem, call, sql } from "@/server/db";
 import { queueEmail } from "@/server/email";
+import { alertAboutMessage } from "@/server/safety/alert";
 import { ticketTopics } from "./topics";
 
 /** Support answers everybody, including people whose account is paused, suspended or on its way out. */
@@ -47,6 +48,23 @@ export const addToTicket = memberAction(
   },
   async ({ viewer, input }) => {
     await asMember(viewer.userId, (tx) => call(tx, sql`app.add_to_ticket(${input.ticket}::uuid, ${input.message})`));
+    await alertAboutMessage(input.ticket);
     return null;
+  },
+);
+
+/** The first thing somebody says about a report they've made. What follows goes through addToTicket. */
+export const writeAboutReport = memberAction(
+  {
+    input: z.object({ report: z.string().regex(/^EC-\d+$/), message: z.string({ error: "required" }).trim().min(1, "required").max(4000, "too_long") }),
+    limit: "support",
+    allow: [...anyone],
+  },
+  async ({ viewer, input }) => {
+    const t = await getTranslations("support.reports");
+    const subject = t("subject", { reference: input.report });
+    const id = await asMember(viewer.userId, (tx) => call<string>(tx, sql`app.write_about_report(${input.report}, ${subject}, ${input.message})`));
+    await alertAboutMessage(id);
+    return { id };
   },
 );

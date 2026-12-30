@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { asMember, asStaff, asSystem, call, database, rowsOf, sql } from "@/server/db";
 import { seal, unseal } from "@/server/crypto";
 import { env } from "@/server/env";
-import { alertAbout, alertTeam, remindTeam } from "@/server/safety/alert";
+import { alertAboutReport, alertTeam, remindTeam } from "@/server/safety/alert";
 import { openCase } from "@/server/safety/cases";
 import { colleague, connect, decide, givePlan, newColleague, newMember, newPhotograph, refusal, report, sample, standingOf, write } from "../support/people";
 
@@ -30,9 +30,12 @@ describe("reporting", () => {
       const item = await theCase(await report(ada, await newMember({ gender: "man" }), { category }));
       return { priority: item.priority, hours: Math.round((new Date(item.due_at).getTime() - new Date(item.opened_at).getTime()) / 36e5) };
     };
-    expect(await minutes("harassment")).toEqual({ priority: "routine", hours: 48 });
-    expect(await minutes("scam_or_fraud")).toEqual({ priority: "urgent", hours: 12 });
-    expect(await minutes("underage")).toEqual({ priority: "emergency", hours: 1 });
+    // In the groups, and with the hours, that the public reporting page promises.
+    for (const category of ["immediate_danger", "underage", "coercion_or_trafficking"]) expect(await minutes(category), category).toEqual({ priority: "emergency", hours: 1 });
+    for (const category of ["intimate_image_abuse", "soliciting_payment", "scam_or_fraud", "unwanted_images", "harassment", "hate"]) {
+      expect(await minutes(category), category).toEqual({ priority: "urgent", hours: 12 });
+    }
+    for (const category of ["impersonation", "stolen_photographs", "other"]) expect(await minutes(category), category).toEqual({ priority: "routine", hours: 48 });
   });
 
   it("gathers reports about one person in one case, at the priority of the gravest", async () => {
@@ -100,7 +103,9 @@ describe("the precaution after an emergency report", () => {
     expect(await noticesOf(ben)).toEqual([]);
     expect(await step(colleague.moderator, caseId, "note", "Asked the specialist for a second reading.")).toBeNull();
     // Whoever closes the case is told whose account opened again, so that the member hears about it.
-    expect(await step(colleague.moderator, caseId, "close", "Identity check confirms their age.")).toBe(ben);
+    // Only somebody senior can say that an emergency is over.
+    expect(await refusal(step(colleague.moderator, caseId, "close", "Looks fine to me."))).toBe("case_needs_safety_lead");
+    expect(await step(colleague.safety_lead, caseId, "close", "Identity check confirms their age.")).toBe(ben);
     expect(await standingOf(ben)).toBe("active");
     expect((await introducedTo(ben)).length).toBeGreaterThan(0);
     expect(await noticesOf(ben)).toEqual([{ kind: "safety", subject_id: null, data: { hold: "ended" } }]);
@@ -134,7 +139,7 @@ describe("the precaution after an emergency report", () => {
   it("stays while another emergency about the same person is open, or a person has limited them", async () => {
     const caseId = await report(ada, ben, { category: "underage" });
     await decide(ben, { kind: "restriction", caseId });
-    await step(colleague.moderator, caseId, "close", "Dealt with by a restriction.");
+    await step(colleague.safety_lead, caseId, "close", "Dealt with by a restriction.");
     expect(await standingOf(ben)).toBe("restricted");
   });
 });
@@ -229,7 +234,7 @@ describe("decisions", () => {
     await settle(ben, { deletion_due_at: new Date(Date.now() - 1000) });
     await asSystem((tx) => call(tx, sql`app.run_retention(false)`));
     expect(await standingOf(ben)).toBe("deletion_scheduled");
-    await step(colleague.moderator, caseId, "close", "Reported to the authorities.");
+    await step(colleague.safety_lead, caseId, "close", "Reported to the authorities.");
     await asSystem((tx) => call(tx, sql`app.run_retention(false)`));
     expect(await standingOf(ben)).toBeUndefined();
     // The case is kept, without a name.
@@ -282,7 +287,7 @@ describe("working on a case", () => {
     expect(await refusal(step(colleague.moderator, caseId, "note", "short"))).toBe("reason_required");
     await step(colleague.moderator, caseId, "escalate", "Needs a second opinion today.");
     expect(await theCase(caseId)).toMatchObject({ status: "escalated", priority: "emergency" });
-    await step(colleague.moderator, caseId, "close", "Settled between them.");
+    await step(colleague.safety_lead, caseId, "close", "Settled between them.");
     expect(await refusal(step(colleague.moderator, caseId, "assign"))).toBe("case_closed");
     await step(colleague.moderator, caseId, "reopen", "More has come in.");
     const events = await asStaff(colleague.moderator, (tx) => tx.selectFrom("case_events").select("kind").where("case_id", "=", caseId).orderBy("id").execute());
@@ -309,14 +314,14 @@ describe("an emergency", () => {
   it("is sent at once to everyone who may act on it, without saying what it is about", async () => {
     const caseId = await report(ada, ben, { category: "immediate_danger" });
     const { reference } = await theCase(caseId);
-    await alertAbout(reference);
+    await alertAboutReport(reference);
     const sent = await alerts(caseId);
     expect(sent.map(({ to }) => to)).toEqual(["owner", "safety_lead"]);
     expect(sent[0]!.payload).toEqual({ path: `/admin/cases/${caseId}`, reference, hours: 1 });
     const events = await asSystem((tx) => tx.selectFrom("case_events").select(["kind", "body"]).where("case_id", "=", caseId).orderBy("id").execute());
     expect(events.at(-1)).toEqual({ kind: "alerted", body: "Emailed to 2 colleagues." });
     // More reports about the same person within minutes don't write again.
-    await alertAbout(reference);
+    await alertAboutReport(reference);
     expect(await told(caseId)).toHaveLength(2);
   });
 
@@ -332,7 +337,7 @@ describe("an emergency", () => {
 
   it("is only for emergencies", async () => {
     const caseId = await report(ada, ben, { category: "harassment" });
-    await alertAbout((await theCase(caseId)).reference);
+    await alertAboutReport((await theCase(caseId)).reference);
     expect(await told(caseId)).toEqual([]);
   });
 

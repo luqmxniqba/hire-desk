@@ -10,15 +10,17 @@ import { env } from "@/server/env";
  * that rings a phone. Email isn't private, so it carries a reference and a link and nothing else.
  */
 
-type Occasion = "reported" | "escalated" | "waiting";
+type Occasion = "reported" | "escalated" | "replied" | "waiting";
 /**
  * Minutes since the last alert about the same case before there is another. Several reports about
- * one person need one alert; a colleague asking for help is always passed on.
+ * one person need one alert. A colleague asking for help, and a new message from whoever reported
+ * it, are always passed on.
  */
-const quiet: Record<Occasion, number> = { reported: 10, escalated: 0, waiting: 30 };
+const quiet: Record<Occasion, number> = { reported: 10, escalated: 0, replied: 0, waiting: 30 };
+const wording: Partial<Record<Occasion, string>> = { replied: "reply", waiting: "again" };
 
 export async function alertTeam(tx: Tx, caseId: string, occasion: Occasion, except?: string): Promise<boolean> {
-  const item = await tx.selectFrom("moderation_cases").select(["reference", "priority", "status"]).where("id", "=", caseId).executeTakeFirst();
+  const item = await tx.selectFrom("moderation_cases").select(["reference", "priority", "status", "assigned_to"]).where("id", "=", caseId).executeTakeFirst();
   if (!item || item.priority !== "emergency" || item.status === "closed") return false;
   const earlier = await tx
     .selectFrom("case_events")
@@ -33,8 +35,9 @@ export async function alertTeam(tx: Tx, caseId: string, occasion: Occasion, exce
     .selectFrom("staff")
     .innerJoin("role_permissions as may", "may.role", "staff.role")
     .select("staff.user_id")
+    .distinct()
     .where("staff.active", "=", true)
-    .where("may.permission", "=", "members.suspend");
+    .where((is) => is.or([is("may.permission", "=", "members.suspend"), is("staff.user_id", "=", item.assigned_to)]));
   if (except) responders = responders.where("staff.user_id", "<>", except);
   const people = await responders.execute();
   const { safetyAlertEmails } = env();
@@ -43,7 +46,7 @@ export async function alertTeam(tx: Tx, caseId: string, occasion: Occasion, exce
   const email = {
     template: "staff_emergency" as const,
     locale: defaultLocale,
-    data: { path: `/admin/cases/${caseId}`, reference: item.reference, hours, ...(occasion === "waiting" ? { variant: "again" } : {}) },
+    data: { path: `/admin/cases/${caseId}`, reference: item.reference, hours, ...(wording[occasion] ? { variant: wording[occasion] } : {}) },
   };
   for (const { user_id } of people) await queueEmail(tx, { ...email, userId: user_id });
   for (const to of safetyAlertEmails) await queueEmail(tx, { ...email, userId: null, to });
@@ -56,16 +59,26 @@ export async function alertTeam(tx: Tx, caseId: string, occasion: Occasion, exce
   return true;
 }
 
-/** After a report that is already saved. Whatever goes wrong here must not reach the person who reported. */
-export async function alertAbout(reference: string): Promise<void> {
+/** After a report that is already saved, by its case's reference. */
+export const alertAboutReport = (reference: string) =>
+  quietly(reference, async (tx) => {
+    const item = await tx.selectFrom("moderation_cases").select("id").where("reference", "=", reference).executeTakeFirst();
+    if (item) await alertTeam(tx, item.id, "reported");
+  });
+
+/** After a message to Support, which may be about a report. */
+export const alertAboutMessage = (ticket: string) =>
+  quietly(ticket, async (tx) => {
+    const found = await tx.selectFrom("support_tickets").select("case_id").where("id", "=", ticket).executeTakeFirst();
+    if (found?.case_id) await alertTeam(tx, found.case_id, "replied");
+  });
+
+/** Whatever goes wrong here must not reach the person who wrote. The scheduled job finds the case and tries again. */
+async function quietly(about: string, work: (tx: Tx) => Promise<void>): Promise<void> {
   try {
-    await asSystem(async (tx) => {
-      const item = await tx.selectFrom("moderation_cases").select("id").where("reference", "=", reference).executeTakeFirst();
-      if (item) await alertTeam(tx, item.id, "reported");
-    });
+    await asSystem(work);
   } catch (error) {
-    // The scheduled job finds the case and tries again.
-    console.error("[safety] the team was not told about", reference, error);
+    console.error("[safety] the team was not told about", about, error);
   }
 }
 

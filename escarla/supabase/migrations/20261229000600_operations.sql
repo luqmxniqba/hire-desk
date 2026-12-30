@@ -31,8 +31,9 @@ create table app.support_tickets (
   contact_name text check (char_length(contact_name) between 1 and 80),
   contact_cipher text,
   locale text not null default 'en',
-  -- Set when the message was a report, so the reply and the safety case stay together.
-  case_id uuid references app.moderation_cases (id) on delete set null,
+  -- Set when it is about a safety case. Only the people who may read the case can read it, and it is
+  -- deleted with the case.
+  case_id uuid references app.moderation_cases (id) on delete cascade,
   topic text not null check (topic in ('account', 'membership', 'verification', 'safety', 'privacy', 'other')),
   subject text not null check (char_length(subject) between 3 and 120),
   status app.ticket_status not null default 'open',
@@ -46,6 +47,7 @@ create table app.support_tickets (
 );
 create index support_tickets_queue_idx on app.support_tickets (status, priority, created_at);
 create index support_tickets_user_idx on app.support_tickets (user_id, created_at desc);
+create unique index support_tickets_case_idx on app.support_tickets (case_id, user_id) nulls not distinct where case_id is not null;
 create trigger support_tickets_touch before update on app.support_tickets
   for each row execute function app.touch_updated_at();
 

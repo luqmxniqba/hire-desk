@@ -96,7 +96,7 @@ describe("a member", () => {
       "my_connections", "my_favourites", "my_notifications", "my_past_connections", "my_reports", "my_sent_likes", "my_sessions", "open_ticket",
       "other_member", "other_read_at", "pass_member", "photo_access", "public_id_of", "remove_photo", "report_priority", "reveal_attachment", "send_like", "send_message",
       "setting", "short_id", "signal_typing", "staff_can", "submit_appeal", "submit_report", "touch_activity", "uid", "unblock_member", "valid_interests",
-      "view_profile", "viewer", "withdraw_like",
+      "view_profile", "viewer", "withdraw_like", "write_about_report",
     ]);
   });
 
@@ -206,9 +206,10 @@ describe("a member", () => {
 describe("a colleague", () => {
   it("can call only these functions", async () => {
     expect(await functionsFor("escarla_staff")).toEqual([
-      "current_mrr_minor", "decide_appeal", "decide_refund", "decide_verification", "enforce", "find_account", "is_staff", "open_photographs",
-      "read_evidence", "read_held_message", "release_message", "reply_to_ticket", "reveal_contact", "review_photo", "review_signal", "save_promotion",
-      "set_price", "set_retention", "set_staff", "setting", "staff_can", "staff_member_overview", "uid", "update_case", "verify_audit_chain", "write_audit",
+      "current_mrr_minor", "decide_appeal", "decide_refund", "decide_verification", "enforce", "find_account", "is_staff", "name_subject",
+      "open_photographs", "pass_to_safety", "read_evidence", "read_held_message", "release_message", "reply_to_ticket", "reveal_contact", "review_photo",
+      "review_signal", "save_promotion", "set_price", "set_retention", "set_staff", "setting", "staff_can", "staff_member_overview", "take_down", "uid",
+      "update_case", "verify_audit_chain", "write_audit", "write_to_reporter",
     ]);
   });
 

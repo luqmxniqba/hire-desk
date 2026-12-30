@@ -1,7 +1,7 @@
 ---
 title: Procedimiento de denuncias
 summary: Cómo denunciar algo, qué hacemos y cómo recurrir.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## Si alguien está en peligro
@@ -34,7 +34,7 @@ Cuando denuncias un mensaje guardamos una copia sellada de ese mensaje y de los 
 
 Revisores formados leen todas las denuncias. Un programa puede ordenarlas o resumir una muy larga, pero nunca decide qué pasa con una cuenta.
 
-Los revisores pueden no hacer nada, retirar una fotografía, dar un aviso, limitar una cuenta, suspenderla o cerrarla. Una persona con más experiencia mira todas las denuncias del primer grupo.
+Los revisores pueden no hacer nada, retirar una fotografía o un mensaje, dar un aviso, limitar una cuenta, suspenderla o cerrarla. Una persona con más experiencia mira todas las denuncias del primer grupo.
 
 ## Cuándo avisamos a otros
 
@@ -42,11 +42,13 @@ Avisamos a la policía cuando creemos que alguien corre un riesgo de daño grave
 
 ## Qué te contamos
 
-Verás en Soporte que hemos recibido tu denuncia y, después, que se ha cerrado. Puede que no podamos decirte exactamente qué hicimos con otra persona.
+Verás en Soporte que hemos recibido tu denuncia y, después, que se ha cerrado. Ábrela allí para añadir algo. Si tenemos alguna pregunta te escribiremos en ese mismo sitio, y te enviaremos un correo que solo dice que tienes un mensaje. Si no tienes cuenta, responderemos a la dirección que nos diste.
+
+Puede que no podamos decirte exactamente qué hicimos con otra persona.
 
 ## Recursos
 
-Si hemos actuado sobre tu cuenta o retirado una fotografía, el aviso explica por qué y tiene un botón para recurrir. Si denunciaste algo y crees que nos equivocamos, responde al aviso en Soporte.
+Si hemos actuado sobre tu cuenta o retirado una fotografía, el aviso explica por qué y tiene un botón para recurrir. Si denunciaste algo y crees que nos equivocamos, abre la denuncia en Soporte y cuéntanos por qué. Si no tienes cuenta, usa el formulario de contacto e indica tu referencia.
 
 El recurso lo lee alguien que no participó la primera vez. Nuestro objetivo es responder en cinco días laborables. Si nos equivocamos, lo arreglaremos y lo diremos.
 

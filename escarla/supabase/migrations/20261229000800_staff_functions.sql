@@ -107,23 +107,38 @@ $$;
 
 -- Photographs ------------------------------------------------------------------------------------
 
-create function app.review_photo(p_photo uuid, p_approve boolean, p_reason text default null) returns void
+-- Declining a photograph nobody has seen yet is a review. Taking down one that was on show is a decision
+-- about the member, which they can read and appeal like any other.
+create function app.review_photo(
+  p_photo uuid, p_approve boolean, p_reason text default null,
+  p_message text default '', p_category app.report_category default 'other', p_case uuid default null
+) returns void
 language plpgsql security definer
 set search_path = ''
 as $$
-declare target uuid;
+declare
+  me uuid := app.require_permission('cases.manage');
+  target uuid;
+  previous app.photo_status;
+  v_action uuid;
 begin
-  perform app.require_permission('cases.manage');
+  select user_id, status into target, previous from app.photos where id = p_photo for update;
+  if not found then perform app.refuse('not_found'); end if;
+  if target = me then perform app.refuse('not_permitted'); end if;
   update app.photos set status = case when p_approve then 'approved'::app.photo_status else 'rejected'::app.photo_status end,
-    rejection_reason = case when p_approve then null else p_reason end
-    where id = p_photo returning user_id into target;
-  if target is null then perform app.refuse('not_found'); end if;
-  perform app.write_audit(case when p_approve then 'photo.approved' else 'photo.rejected' end, 'photo', p_photo::text, p_reason);
-  if not p_approve then
-    perform app.notify(target, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
-  else
+    rejection_reason = case when p_approve then null else p_reason end where id = p_photo;
+  if p_approve then
+    perform app.write_audit('photo.approved', 'photo', p_photo::text, p_reason);
     -- Good news needs no notification, only a page that no longer says "waiting".
     perform app.broadcast('user:' || target::text, 'notification', '{"kind":"photo"}'::jsonb);
+  elsif previous = 'approved' then
+    insert into app.enforcement_actions (user_id, case_id, photo_id, kind, category, member_message, created_by)
+    values (target, p_case, p_photo, 'photo_removal', p_category, p_message, me) returning id into v_action;
+    perform app.write_audit('photo.taken_down', 'photo', p_photo::text, p_reason);
+    perform app.notify(target, 'safety', null, v_action, '{"action":"photo_removal"}'::jsonb);
+  else
+    perform app.write_audit('photo.rejected', 'photo', p_photo::text, p_reason);
+    perform app.notify(target, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
   end if;
 end
 $$;
@@ -145,6 +160,16 @@ $$;
 
 -- Cases ------------------------------------------------------------------------------------------
 
+-- When whoever reported something thinks we got it wrong, somebody who didn't close it looks again.
+create function app.require_fresh_eyes(p_case app.moderation_cases, p_person uuid) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+begin
+  if p_case.status <> 'closed' and p_case.closed_by = p_person then perform app.refuse('case_needs_second_person'); end if;
+end
+$$;
+
 -- Returns the member whose account opened again because this case closed, so that they can be told.
 create function app.update_case(p_case uuid, p_action text, p_note text default '', p_assignee uuid default null) returns uuid
 language plpgsql security definer
@@ -158,6 +183,12 @@ begin
   select * into current_case from app.moderation_cases where id = p_case for update;
   if not found then perform app.refuse('not_found'); end if;
   if current_case.status = 'closed' and p_action not in ('note', 'reopen') then perform app.refuse('case_closed'); end if;
+  if p_action = 'assign' then perform app.require_fresh_eyes(current_case, coalesce(p_assignee, me)); end if;
+  if p_action = 'close' then
+    perform app.require_fresh_eyes(current_case, me);
+    -- Somebody senior has to have looked at every emergency.
+    if current_case.priority = 'emergency' and not app.staff_can('members.suspend') then perform app.refuse('case_needs_safety_lead'); end if;
+  end if;
 
   if p_action = 'assign' then
     update app.moderation_cases set assigned_to = coalesce(p_assignee, me), status = 'in_review',
@@ -178,6 +209,7 @@ begin
     update app.moderation_cases set status = 'closed', outcome = p_note, closed_at = now(), closed_by = me,
       first_response_at = coalesce(first_response_at, now()) where id = p_case;
     update app.reports set status = 'resolved', resolved_at = now() where case_id = p_case and status in ('open', 'in_review');
+    update app.support_tickets set status = 'resolved', resolved_at = now() where case_id = p_case and status <> 'resolved';
     insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'closed', p_note);
     -- The automatic precaution ends with the last emergency. Anything a person decided stays.
     update app.accounts a set held_since = null where a.id = current_case.subject_id and a.held_since is not null and not exists (
@@ -193,12 +225,105 @@ begin
       from (select distinct reporter_id from app.reports where case_id = p_case and reporter_id is not null) r;
   elsif p_action = 'reopen' then
     update app.moderation_cases set status = 'in_review', closed_at = null, closed_by = null, outcome = null where id = p_case;
+    update app.reports set status = 'in_review', resolved_at = null where case_id = p_case;
     insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'reopened', p_note);
   else
     perform app.refuse('not_found');
   end if;
   perform app.write_audit('case.' || p_action, 'case', p_case::text, nullif(p_note, ''));
   return reopened;
+end
+$$;
+
+-- A report from outside, or one passed on by Support, doesn't come attached to an account. This says whose
+-- it turned out to be about, so that what is decided and what is already known sit together.
+create function app.name_subject(p_case uuid, p_member uuid, p_reason text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('cases.manage');
+  why text := app.require_reason(p_reason);
+begin
+  if exists (select 1 from app.reports r where r.case_id = p_case and r.reporter_id = p_member)
+    or not exists (select 1 from app.accounts a where a.id = p_member) then perform app.refuse('member_unavailable'); end if;
+  update app.moderation_cases set subject_id = p_member where id = p_case and subject_id is null and status <> 'closed';
+  if not found then perform app.refuse('not_found'); end if;
+  update app.reports set subject_id = p_member where case_id = p_case;
+  insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'named', why);
+  perform app.write_audit('case.named', 'case', p_case::text, why, jsonb_build_object('member', p_member));
+end
+$$;
+
+-- Takes down the photograph or the message that was reported, so that nobody can see it again. The copy kept
+-- as evidence stays until the report itself is deleted. Returns the conversation it was in, if there was one.
+create function app.take_down(p_report uuid, p_why text, p_message text, p_reason text) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('cases.manage');
+  why text := app.require_reason(p_reason);
+  item app.reports;
+  v_conversation uuid;
+begin
+  select * into item from app.reports where id = p_report and removed_at is null for update;
+  if not found or num_nonnulls(item.photo_id, item.message_id) = 0 then perform app.refuse('not_found'); end if;
+  if item.photo_id is not null then
+    if not exists (select 1 from app.photos where id = item.photo_id and status = 'approved') then perform app.refuse('not_found'); end if;
+    perform app.review_photo(item.photo_id, false, p_why, p_message, item.category, item.case_id);
+  else
+    update app.messages set state = 'removed' where id = item.message_id returning conversation_id into v_conversation;
+    delete from app.message_attachments where message_id = item.message_id;
+    perform app.broadcast('conversation:' || v_conversation::text, 'message', jsonb_build_object('id', item.message_id));
+  end if;
+  update app.reports set removed_at = now() where photo_id = item.photo_id or message_id = item.message_id;
+  insert into app.case_events (case_id, actor_id, kind, body) values (item.case_id, me, 'removed', why);
+  perform app.write_audit('case.taken_down', 'case', item.case_id::text, why);
+  return v_conversation;
+end
+$$;
+
+-- What the safety team and somebody who reported something say to each other belongs to the case.
+-- Returns the conversation, and who to tell: a member's id, or nothing when the words have to go to a
+-- visitor by email.
+create function app.write_to_reporter(p_report uuid, p_subject text, p_body text)
+returns table (ticket_id uuid, member_id uuid)
+language plpgsql security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  me uuid := app.require_permission('cases.manage');
+  v_case app.moderation_cases;
+  v_reporter uuid;
+  v_ticket uuid;
+begin
+  select r.reporter_id into v_reporter from app.reports r where r.id = p_report;
+  select c.* into v_case from app.moderation_cases c join app.reports r on r.case_id = c.id where r.id = p_report for update of c;
+  if not found then perform app.refuse('not_found'); end if;
+  perform app.require_fresh_eyes(v_case, me);
+
+  update app.support_tickets t set status = 'waiting_on_member', resolved_at = null, assigned_to = me,
+    first_response_at = coalesce(t.first_response_at, now())
+    where t.case_id = v_case.id and t.user_id is not distinct from v_reporter returning t.id into v_ticket;
+  if v_ticket is null then
+    -- Somebody who has left can't be written to.
+    if v_reporter is null then perform app.refuse('member_unavailable'); end if;
+    insert into app.support_tickets (user_id, case_id, locale, topic, subject, priority, status, assigned_to, first_response_at)
+    values (v_reporter, v_case.id, (select a.locale from app.accounts a where a.id = v_reporter), 'safety', p_subject, v_case.priority,
+      'waiting_on_member', me, now())
+    returning id into v_ticket;
+  end if;
+  insert into app.support_messages (ticket_id, author_kind, author_id, body) values (v_ticket, 'staff', me, p_body);
+
+  -- Writing is a first response, and whoever writes has the case unless somebody already did.
+  update app.moderation_cases c set assigned_to = coalesce(c.assigned_to, me), first_response_at = coalesce(c.first_response_at, now()),
+    status = case when c.status = 'open' then 'in_review'::app.case_status else c.status end where c.id = v_case.id;
+  insert into app.case_events (case_id, actor_id, kind) values (v_case.id, me, 'wrote');
+  if v_reporter is not null then perform app.notify(v_reporter, 'support', null, v_ticket); end if;
+  perform app.write_audit('case.wrote', 'case', v_case.id::text);
+  return query select v_ticket, v_reporter;
 end
 $$;
 
@@ -261,7 +386,7 @@ declare
   why text := app.require_reason(p_note);
   item record;
 begin
-  select ap.id, ap.user_id, ap.action_id, ap.status, e.created_by into item
+  select ap.id, ap.user_id, ap.action_id, ap.status, e.created_by, e.photo_id into item
     from app.appeals ap join app.enforcement_actions e on e.id = ap.action_id where ap.id = p_appeal for update of ap;
   if not found or item.status in ('upheld', 'overturned') then perform app.refuse('not_found'); end if;
   if item.created_by = me then perform app.refuse('appeal_needs_second_person'); end if;
@@ -270,6 +395,7 @@ begin
     decided_at = now(), decided_by = me, decision_note = why where id = p_appeal;
   if p_overturn then
     update app.enforcement_actions set revoked_at = now() where id = item.action_id;
+    update app.photos set status = 'approved', rejection_reason = null where id = item.photo_id and removed_at is null;
     perform app.settle_account(item.user_id);
   end if;
   perform app.write_audit(case when p_overturn then 'appeal.overturned' else 'appeal.upheld' end, 'member', item.user_id::text, why);
@@ -331,12 +457,42 @@ begin
     status = case when p_resolve then 'resolved'::app.ticket_status else 'waiting_on_member'::app.ticket_status end,
     assigned_to = coalesce(assigned_to, me), first_response_at = coalesce(first_response_at, now()),
     resolved_at = case when p_resolve then now() end
-    where id = p_ticket returning user_id into target;
+    where id = p_ticket and case_id is null returning user_id into target;
   if not found then perform app.refuse('not_found'); end if;
   insert into app.support_messages (ticket_id, author_kind, author_id, body) values (p_ticket, 'staff', me, p_body);
   if target is not null then perform app.notify(target, 'support', null, p_ticket); end if;
   perform app.write_audit('support.replied', 'ticket', p_ticket::text);
   return target;
+end
+$$;
+
+-- A question to Support that turns out to be about somebody's safety becomes a case, and from then on only
+-- the safety team reads it. The clock started when they wrote, not when somebody here noticed.
+create function app.pass_to_safety(p_ticket uuid, p_category app.report_category, p_note text) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('support.reply');
+  why text := app.require_reason(p_note);
+  v_priority app.priority := app.report_priority(p_category);
+  v_ticket app.support_tickets;
+  v_last app.support_messages;
+  v_case uuid;
+begin
+  select * into v_ticket from app.support_tickets where id = p_ticket and case_id is null for update;
+  if not found then perform app.refuse('not_found'); end if;
+  select * into v_last from app.support_messages where ticket_id = p_ticket and author_kind = 'member' order by id desc limit 1;
+  insert into app.moderation_cases (category, priority, opened_at, due_at)
+  values (p_category, v_priority, v_last.created_at, v_last.created_at + app.report_deadline(v_priority)) returning id into v_case;
+  insert into app.reports (case_id, reporter_id, category, details, source, created_at)
+  values (v_case, v_ticket.user_id, p_category, left(v_last.body, 2000), 'support', v_last.created_at);
+  insert into app.case_events (case_id, kind, body) values (v_case, 'opened', p_category::text);
+  insert into app.case_events (case_id, actor_id, kind, body) values (v_case, me, 'note', why);
+  update app.support_tickets set case_id = v_case, topic = 'safety', priority = v_priority, status = 'open', resolved_at = null,
+    assigned_to = null where id = p_ticket;
+  perform app.write_audit('support.passed_on', 'case', v_case::text, why, jsonb_build_object('category', p_category));
+  return v_case;
 end
 $$;
 
@@ -463,10 +619,11 @@ $$;
 grant execute on function
   app.reveal_contact(uuid, text), app.find_account(text), app.staff_member_overview(uuid), app.open_photographs(uuid[], text),
   app.decide_verification(uuid, boolean, text),
-  app.review_photo(uuid, boolean, text), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
+  app.review_photo(uuid, boolean, text, text, app.report_category, uuid), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
   app.enforce(uuid, app.enforcement_kind, app.report_category, text, text, uuid, integer),
   app.decide_appeal(uuid, boolean, text), app.review_signal(uuid, app.signal_status, text),
   app.release_message(uuid, boolean, text), app.reply_to_ticket(uuid, text, boolean),
+  app.name_subject(uuid, uuid, text), app.take_down(uuid, text, text, text), app.write_to_reporter(uuid, text, text), app.pass_to_safety(uuid, app.report_category, text),
   app.set_price(text, app.billing_interval, char, integer, text),
   app.save_promotion(text, smallint, smallint, text, app.billing_interval, timestamptz, integer, boolean),
   app.decide_refund(uuid, boolean, text), app.set_retention(text, integer, text),

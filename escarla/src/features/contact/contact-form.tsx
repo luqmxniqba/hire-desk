@@ -10,24 +10,29 @@ import { reportCategories } from "@/lib/vocabulary";
 import { sendContactMessage } from "./actions";
 import { contactTopics, type ContactTopic } from "./topics";
 
-export function ContactForm({ topic: initial, emergency }: { topic?: ContactTopic; emergency: string }) {
+export function ContactForm({ topic: initial, about, emergency }: {
+  topic?: ContactTopic;
+  /** The reference of an earlier message that this one adds to. */
+  about?: string;
+  emergency: string;
+}) {
   const t = useTranslations("site.contact");
   const categories = useTranslations("vocabulary.reportCategory");
   const [topic, setTopic] = useState<ContactTopic | "">(initial ?? "");
-  const [reference, setReference] = useState<string | null>(null);
+  const [sent, setSent] = useState<{ reference: string | null } | null>(null);
   const done = useRef<HTMLDivElement>(null);
-  const { onSubmit, pending, error, fields } = useAction(sendContactMessage, { onSuccess: (sent) => setReference(sent.reference) });
+  const { onSubmit, pending, error, fields } = useAction(sendContactMessage, { onSuccess: setSent });
 
   useEffect(() => {
-    if (reference) done.current?.focus();
-  }, [reference]);
+    if (sent) done.current?.focus();
+  }, [sent]);
 
-  if (reference) {
+  if (sent) {
     return (
       <div ref={done} tabIndex={-1} className="border-t border-line-strong pt-8 outline-none">
         <h2 className="type-heading">{t("sentTitle")}</h2>
         <p className="mt-4 text-ink-soft">{t("sentBody", { number: emergency })}</p>
-        <p className="figures-tabular mt-4 font-medium">{t("reference", { reference })}</p>
+        {sent.reference ? <p className="figures-tabular mt-4 font-medium">{t("reference", { reference: sent.reference })}</p> : null}
       </div>
     );
   }
@@ -39,18 +44,26 @@ export function ContactForm({ topic: initial, emergency }: { topic?: ContactTopi
           {error}
         </Notice>
       ) : null}
-      <Field label={t("topic")} error={fields.topic}>
-        <Select name="topic" value={topic} onChange={(event) => setTopic(event.target.value as ContactTopic)} required>
-          <option value="" disabled hidden>
-            {t("topicChoose")}
-          </option>
-          {contactTopics.map((value) => (
-            <option key={value} value={value}>
-              {t(`topics.${value}`)}
+      {about ? (
+        <>
+          <p className="text-ink-soft">{t("adding", { reference: about })}</p>
+          <input type="hidden" name="reference" value={about} />
+          <input type="hidden" name="topic" value="other" />
+        </>
+      ) : (
+        <Field label={t("topic")} error={fields.topic}>
+          <Select name="topic" value={topic} onChange={(event) => setTopic(event.target.value as ContactTopic)} required>
+            <option value="" disabled hidden>
+              {t("topicChoose")}
             </option>
-          ))}
-        </Select>
-      </Field>
+            {contactTopics.map((value) => (
+              <option key={value} value={value}>
+                {t(`topics.${value}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
       {topic === "report" ? (
         <>
           <Notice tone="danger" title={t("urgentTitle")}>

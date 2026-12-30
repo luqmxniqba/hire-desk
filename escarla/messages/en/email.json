@@ -116,10 +116,10 @@
     "action": "Read the outcome"
   },
   "support_reply": {
-    "subject": "A reply from Escarla",
-    "title": "We’ve replied to your request",
-    "body": "Sign in to read our answer. You can write back from the same page.",
-    "action": "Read the reply"
+    "subject": "A message from Escarla",
+    "title": "We’ve written to you",
+    "body": "Sign in to read our message. You can write back from the same page.",
+    "action": "Read the message"
   },
   "contact_received": {
     "subject": "We have your message ({reference})",
@@ -247,6 +247,12 @@
       "subject": "Nobody has taken Escarla emergency {reference}",
       "title": "An emergency is still waiting",
       "body": "Case {reference} hasn’t been taken yet. Please open it now, take it, and follow the steps at the top of the page.\nIf you can’t, phone a colleague who can. This reminder repeats until somebody takes the case.",
+      "action": "Open the case"
+    },
+    "reply": {
+      "subject": "New message about Escarla emergency {reference}",
+      "title": "Somebody has written about an emergency",
+      "body": "There’s a new message in case {reference}. Please open it now and read it.\nThis email doesn’t say what it’s about, because email isn’t private.",
       "action": "Open the case"
     }
   }

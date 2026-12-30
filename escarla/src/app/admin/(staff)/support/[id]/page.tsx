@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { passToSafety } from "@/features/admin/actions";
+import { ChoiceField, ReasonField, StaffDialog } from "@/features/admin/forms";
 import { ReplyToTicket } from "@/features/admin/reply";
-import { languages, planNames, ticketStatuses, ticketTopics } from "@/features/admin/labels";
+import { categories, languages, planNames, ticketStatuses, ticketTopics } from "@/features/admin/labels";
+import { Thread } from "@/features/admin/thread";
 import { Facts, Member, PageTitle, PriorityState, Section, State, textLink } from "@/features/admin/ui";
-import { day, moment } from "@/features/admin/words";
-import { cn } from "@/lib/cn";
+import { day } from "@/features/admin/words";
 import type { Plan } from "@/lib/vocabulary";
 import { asStaff, call, sql } from "@/server/db";
 import { canStaff, requireStaff } from "@/server/staff";
@@ -34,6 +36,8 @@ export default async function TicketPage({ params }: PageProps<"/admin/support/[
   });
   if (!found) notFound();
   const { ticket, plan, messages, team } = found;
+  // What is said about a safety case is read and answered in the case.
+  if (ticket.case_id) redirect(`/admin/cases/${ticket.case_id}`);
   const language = languages[ticket.locale] ?? "English";
   const writer = ticket.user_id ? (ticket.display_name ?? "The member") : (ticket.contact_name ?? "The visitor");
   return (
@@ -49,17 +53,7 @@ export default async function TicketPage({ params }: PageProps<"/admin/support/[
       </PageTitle>
       <div className="grid gap-x-14 gap-y-14 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="max-w-2xl">
-          <ol className="grid gap-8">
-            {messages.map((message) => (
-              <li key={message.id} className={cn("border-s-2 ps-5", message.author_kind === "staff" ? "border-ornament" : "border-line")}>
-                <p className="type-small text-muted">
-                  <span className="font-medium text-ink">{message.author_kind === "staff" ? (message.author_id ? (team.get(message.author_id) ?? "A former colleague") : "Escarla") : writer}</span>
-                  <span className="ms-3">{moment(message.created_at)}</span>
-                </p>
-                <p className="mt-1.5 whitespace-pre-line [overflow-wrap:anywhere]">{message.body}</p>
-              </li>
-            ))}
-          </ol>
+          <Thread lines={messages} writer={writer} team={team} />
           {canStaff(viewer, "support.reply") ? (
             <ReplyToTicket
               ticket={id}
@@ -80,13 +74,25 @@ export default async function TicketPage({ params }: PageProps<"/admin/support/[
                 ["With", ticket.assigned_to ? (team.get(ticket.assigned_to) ?? "A former colleague") : "Nobody yet"],
               ]}
             />
-            {ticket.case_id ? (
-              <p className="type-small mt-4">
-                This is also a safety report.{" "}
-                {canStaff(viewer, "reports.read") ? <Link href={`/admin/cases/${ticket.case_id}`} className={textLink}>Open the case</Link> : "The safety team has it as a case."}
-              </p>
-            ) : null}
           </Section>
+          {canStaff(viewer, "support.reply") ? (
+            <Section title="Is somebody at risk?">
+              <p className="type-small mb-4 text-muted">If this is about anyone’s safety, or about what another member did, the safety team takes it from here.</p>
+              <StaffDialog
+                label="Pass to the safety team"
+                title="Pass this to the safety team"
+                description="It becomes a case, they’re told at once if it’s an emergency, and it leaves Support. If somebody could be hurt now, call 999 first."
+                action={passToSafety}
+                values={{ ticket: id }}
+                confirm="Pass it on"
+                done="The safety team has it."
+                goTo="/admin/support"
+              >
+                <ChoiceField name="category" label="What it’s about" empty="Choose one" options={Object.entries(categories)} />
+                <ReasonField label="What they should know" hint="Kept with the case. They can read everything said here." />
+              </StaffDialog>
+            </Section>
+          ) : null}
         </aside>
       </div>
     </>

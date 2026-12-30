@@ -59,6 +59,7 @@
     "name": "Your name",
     "email": "Email address",
     "topic": "What it’s about",
+    "adding": "This adds to {reference}. Use the same email address as before, so that we can put the two together.",
     "topicChoose": "Choose a subject",
     "topics": {
       "access": "I can’t get into my account",

@@ -17,8 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage({ searchParams }: PageProps<"/[locale]/contact">) {
   const t = await getTranslations("site.contact");
-  const { topic } = await searchParams;
+  const { topic, reference } = await searchParams;
   const chosen = contactTopics.find((value) => value === topic) as ContactTopic | undefined;
+  const about = typeof reference === "string" && /^EH-\d{1,12}$/.test(reference) ? reference : undefined;
   return (
     <>
       <PageHead title={t("title")} lead={t("lead")} />
@@ -34,7 +35,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/[locale]
           <h2 className="type-heading mb-8">{t("formTitle")}</h2>
           <NextIntlClientProvider messages={await clientMessages("common", "site.contact", "vocabulary.reportCategory")}>
             <ToastProvider>
-              <ContactForm topic={chosen} emergency={regions[homeRegion].emergencyNumber} />
+              <ContactForm topic={chosen} about={about} emergency={regions[homeRegion].emergencyNumber} />
             </ToastProvider>
           </NextIntlClientProvider>
         </section>

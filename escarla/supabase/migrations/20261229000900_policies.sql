@@ -196,7 +196,7 @@ grant select (id, user_id, status, provider, over_18, photo_matched, failure_cod
   on app.verifications to escarla_staff;
 create policy "staff read verifications" on app.verifications for select to escarla_staff using (app.staff_can('verification.read'));
 
-grant select (id, case_id, reporter_id, subject_id, category, details, source, message_id, photo_id, status, created_at, resolved_at)
+grant select (id, case_id, reporter_id, subject_id, category, details, source, message_id, photo_id, status, removed_at, created_at, resolved_at)
   on app.reports to escarla_staff;
 create policy "staff read reports" on app.reports for select to escarla_staff using (app.staff_can('reports.read'));
 
@@ -232,8 +232,13 @@ grant select on app.risk_signals to escarla_staff;
 create policy "staff read signals" on app.risk_signals for select to escarla_staff using (app.staff_can('risk.read'));
 
 grant select on app.support_tickets, app.support_messages to escarla_staff;
-create policy "staff read tickets" on app.support_tickets for select to escarla_staff using (app.staff_can('support.read'));
-create policy "staff read ticket messages" on app.support_messages for select to escarla_staff using (app.staff_can('support.read'));
+-- What is said about a safety case is for the people who work on cases, and not for Support.
+create policy "staff read tickets" on app.support_tickets for select to escarla_staff using (
+  case when case_id is null then (select app.staff_can('support.read')) else (select app.staff_can('reports.read')) end
+);
+create policy "staff read ticket messages" on app.support_messages for select to escarla_staff using (
+  exists (select 1 from app.support_tickets t where t.id = ticket_id)
+);
 
 grant select on app.subscriptions, app.payments, app.refund_requests, app.promotions to escarla_staff;
 create policy "staff read subscriptions" on app.subscriptions for select to escarla_staff using (app.staff_can('billing.read'));
@@ -337,11 +342,13 @@ as $$
 $$;
 
 -- What became of the reports this member made. The reference and whether it is closed, never the outcome.
-create function app.my_reports() returns table (reference text, category app.report_category, closed boolean, created_at timestamptz)
+create function app.my_reports()
+returns table (reference text, category app.report_category, closed boolean, created_at timestamptz, conversation uuid)
 language sql stable security definer
 set search_path = ''
 as $$
-  select c.reference, r.category, c.status = 'closed', r.created_at
+  select c.reference, r.category, c.status = 'closed', r.created_at,
+    (select t.id from app.support_tickets t where t.case_id = c.id and t.user_id = r.reporter_id)
   from app.reports r join app.moderation_cases c on c.id = r.case_id
   where r.reporter_id = app.uid()
   order by r.created_at desc
@@ -367,17 +374,63 @@ begin
 end
 $$;
 
--- Writing again reopens a question that had been answered.
+-- Somebody writes again, as a member or, without one, from the contact form. That reopens a question that had
+-- been answered. About a report that was closed it asks us to look again, so the case opens too: `closed_by`
+-- stays, and that person can't be the one to look.
+create function app.continue_ticket(p_ticket uuid, p_author uuid, p_body text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare v_case uuid;
+begin
+  update app.support_tickets set status = 'open', resolved_at = null
+    where id = p_ticket and user_id is not distinct from p_author returning case_id into v_case;
+  if not found then perform app.refuse('not_found'); end if;
+  insert into app.support_messages (ticket_id, author_kind, author_id, body) values (p_ticket, 'member', p_author, p_body);
+  if v_case is null then return; end if;
+  insert into app.case_events (case_id, kind) values (v_case, 'replied');
+  update app.moderation_cases set status = 'open', assigned_to = null, closed_at = null, outcome = null,
+    due_at = now() + app.report_deadline(priority) where id = v_case and status = 'closed';
+  if found then
+    update app.reports set status = 'open', resolved_at = null where case_id = v_case;
+    insert into app.case_events (case_id, kind) values (v_case, 'reopened');
+  end if;
+end
+$$;
+
 create function app.add_to_ticket(p_ticket uuid, p_body text) returns void
 language plpgsql security definer
 set search_path = ''
 as $$
 begin
-  update app.support_tickets set status = 'open', resolved_at = null where id = p_ticket and user_id = app.uid();
-  if not found then perform app.refuse('not_found'); end if;
-  insert into app.support_messages (ticket_id, author_kind, author_id, body) values (p_ticket, 'member', app.uid(), p_body);
+  if app.uid() is null then perform app.refuse('signed_out'); end if;
+  perform app.continue_ticket(p_ticket, app.uid(), p_body);
 end
 $$;
 
-grant execute on function app.my_past_connections(), app.my_reports(), app.open_ticket(text, text, text), app.add_to_ticket(uuid, text)
-  to authenticated;
+-- Whoever reported something can add to it, or ask us to look again.
+create function app.write_about_report(p_reference text, p_subject text, p_body text) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.uid();
+  v_case app.moderation_cases;
+  v_ticket uuid;
+begin
+  if me is null then perform app.refuse('signed_out'); end if;
+  select c.* into v_case from app.moderation_cases c
+    where c.reference = p_reference and exists (select 1 from app.reports r where r.case_id = c.id and r.reporter_id = me) for update;
+  if not found then perform app.refuse('not_found'); end if;
+  select t.id into v_ticket from app.support_tickets t where t.case_id = v_case.id and t.user_id = me;
+  if v_ticket is null then
+    insert into app.support_tickets (user_id, case_id, locale, topic, subject, priority)
+    values (me, v_case.id, (select locale from app.accounts where id = me), 'safety', p_subject, v_case.priority) returning id into v_ticket;
+  end if;
+  perform app.add_to_ticket(v_ticket, p_body);
+  return v_ticket;
+end
+$$;
+
+grant execute on function app.my_past_connections(), app.my_reports(), app.open_ticket(text, text, text), app.add_to_ticket(uuid, text),
+  app.write_about_report(text, text, text) to authenticated;

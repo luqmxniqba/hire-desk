@@ -1,7 +1,7 @@
 ---
 title: Reporting procedures
 summary: How to report something, what we do with it, and how to appeal.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## If someone is in danger
@@ -34,7 +34,7 @@ When you report a message we keep a sealed copy of it and of the messages around
 
 Trained reviewers read every report. Software may sort them or summarise a long one, but it never decides what happens to an account.
 
-Reviewers can take no action, remove a picture, give a warning, limit an account, suspend it or close it. A senior reviewer looks at every report in the first group.
+Reviewers can take no action, remove a picture or a message, give a warning, limit an account, suspend it or close it. A senior reviewer looks at every report in the first group.
 
 ## When we involve others
 
@@ -42,11 +42,13 @@ We contact the police when we believe someone is at risk of serious harm. We rep
 
 ## What we tell you
 
-You’ll see in Support that we’ve received your report, and again when it’s closed. We may not be able to say exactly what we did about another person.
+You’ll see in Support that we’ve received your report, and again when it’s closed. Open it there to add something. If we have a question we’ll write to you in the same place, and send an email that says only that a message is waiting. If you don’t have an account, we’ll reply to the address you gave us.
+
+We may not be able to say exactly what we did about another person.
 
 ## Appeals
 
-If we’ve acted on your account, or taken down a photograph, the notice says why and has a button to appeal. If you reported something and think we got it wrong, reply to the notice in Support.
+If we’ve acted on your account, or taken down a photograph, the notice says why and has a button to appeal. If you reported something and think we got it wrong, open the report in Support and tell us why. If you don’t have an account, use the contact form and give your reference.
 
 An appeal is read by somebody who wasn’t involved the first time. We aim to answer within five working days. If we were wrong we’ll put it right and say so.
 

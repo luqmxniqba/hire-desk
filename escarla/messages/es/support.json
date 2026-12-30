@@ -54,7 +54,15 @@
     "body": "No podemos contarte qué se decidió sobre otra persona, pero aquí verás cuándo hemos terminado.",
     "open": "En revisión",
     "closed": "Cerrada",
-    "item": "{category}, {date}"
+    "item": "{category}, {date}",
+    "subject": "Tu denuncia {reference}",
+    "add": "Añadir algo a esta denuncia",
+    "addBody": "Cualquier cosa que pueda ayudar: qué pasó, cuándo, o si se ha vuelto a poner en contacto contigo.",
+    "again": "Pedir que lo revisemos",
+    "againBody": "Hemos terminado con esta denuncia. Si crees que nos equivocamos, dinos por qué. Lo leerá alguien que no participó, y nuestro objetivo es responder en cinco días laborables.",
+    "message": "¿Qué deberíamos saber?",
+    "send": "Enviar",
+    "sent": "Enviado al equipo de seguridad."
   },
   "past": {
     "title": "Denunciar a alguien con quien ya no tienes conexión",

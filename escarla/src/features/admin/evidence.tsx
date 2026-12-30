@@ -7,8 +7,9 @@ import { Field, Textarea } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { useFormat } from "@/i18n/format";
 import { cn } from "@/lib/cn";
-import { openEvidence, openPhotographs, readHeld, revealContact } from "./actions";
-import { FormError } from "./forms";
+import { openEvidence, openPhotographs, readHeld, revealContact, reviewPhoto } from "./actions";
+import { ChoiceField, FormError, StaffDialog } from "./forms";
+import { photoReasons } from "./labels";
 
 /** Asks why before showing anything. The reason and the time go in the audit log before the answer comes back. */
 function Ask({ note, confirm, onSubmit, pending, error, fields }: { note: string; confirm: string; onSubmit: React.FormEventHandler<HTMLFormElement>; pending: boolean; error: string | null; fields: Record<string, string> }) {
@@ -186,8 +187,24 @@ export function MemberPhotographs({ photos, mayOpen, children }: { photos: Staff
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={urls[photo.id] ?? photo.veil} alt={urls[photo.id] ? photo.alt || "No description" : "Covered photograph"} className="aspect-4/5 w-full bg-sunk object-cover" />
             <p className="type-caption mt-1 text-muted">
-              {[photo.status === "pending" ? "Waiting for review" : photo.status === "rejected" ? "Not approved" : "", audience[photo.audience]].filter(Boolean).join(", ") || " "}
+              {[photo.status === "pending" ? "Waiting for review" : photo.status === "rejected" ? "Not shown" : "", audience[photo.audience]].filter(Boolean).join(", ") || " "}
             </p>
+            {urls[photo.id] && photo.status === "approved" ? (
+              <StaffDialog
+                label="Take down"
+                variant="quiet"
+                className="h-auto py-1"
+                title="Take this photograph down"
+                description="Nobody else will be able to see it. They’re told why, in their own language, and can appeal."
+                action={reviewPhoto}
+                values={{ photo: photo.id, decision: "decline" }}
+                confirm="Take it down"
+                tone="danger"
+                done="It’s no longer shown."
+              >
+                <ChoiceField name="why" label="What they will read" empty="Choose one" options={Object.entries(photoReasons)} />
+              </StaffDialog>
+            ) : null}
           </li>
         ))}
       </ul>

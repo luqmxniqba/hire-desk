@@ -54,7 +54,15 @@
     "body": "We can’t tell you what was decided about somebody else, but you’ll see here when we’ve finished.",
     "open": "Being looked at",
     "closed": "Closed",
-    "item": "{category}, {date}"
+    "item": "{category}, {date}",
+    "subject": "Your report {reference}",
+    "add": "Add to this report",
+    "addBody": "Anything that might help: what happened, when, or whether they’ve been in touch again.",
+    "again": "Ask us to look again",
+    "againBody": "We’ve finished with this report. If you think we got it wrong, tell us why. Somebody who wasn’t involved will read it and aim to answer within five working days.",
+    "message": "What should we know?",
+    "send": "Send",
+    "sent": "Sent to the safety team."
   },
   "past": {
     "title": "Report someone you’re no longer connected with",

@@ -277,7 +277,7 @@ export const cases: Case[] = [
   {
     subject: "grant",
     category: "harassment",
-    priority: "routine",
+    priority: "urgent",
     status: "closed",
     assignedTo: "staff-safety",
     openedHours: 700,

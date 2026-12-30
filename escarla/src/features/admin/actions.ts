@@ -1,9 +1,10 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { defaultLocale, isLocale } from "@/i18n/config";
 import type { EvidenceLine } from "@/features/safety/source";
-import { photoRefusals, plans, reportCategories } from "@/lib/vocabulary";
+import { photoRefusals, plans, reportCategories, type PhotoRefusal } from "@/lib/vocabulary";
 import { staffAction } from "@/server/action";
 import { summariseCase } from "@/server/assist/moderation";
 import { auth } from "@/server/auth";
@@ -132,14 +133,24 @@ export const reviewPhoto = staffAction(
       .refine(({ decision, why }) => decision === "approve" || why, { path: ["why"], message: "choose_one" }),
   },
   async ({ viewer, input }) => {
-    const owner = await asStaff(viewer.userId, async (tx) => {
-      await call(tx, sql`app.review_photo(${input.photo}::uuid, ${input.decision === "approve"}, ${input.why ?? null})`);
-      return (await tx.selectFrom("photos").select("user_id").where("id", "=", input.photo).executeTakeFirst())?.user_id;
-    });
-    if (owner) publish({ topic: userTopic(owner), event: "notification", payload: {} });
+    const photo = await asStaff(viewer.userId, (tx) =>
+      tx.selectFrom("photos as f").innerJoin("accounts as a", "a.id", "f.user_id").select(["f.user_id", "f.status", "a.locale"]).where("f.id", "=", input.photo).executeTakeFirst(),
+    );
+    if (!photo) throw new DomainError("not_found");
+    const message = input.why ? await refusalFor(input.why, photo.locale) : "";
+    await asStaff(viewer.userId, (tx) => call(tx, sql`app.review_photo(${input.photo}::uuid, ${input.decision === "approve"}, ${input.why ?? null}, ${message})`));
+    // One that others could see until now is a decision about the member. Any other is only a review.
+    if (input.decision === "decline" && photo.status === "approved") await tell(photo.user_id, "safety_decision", { path: "/account/status" });
+    else publish({ topic: userTopic(photo.user_id), event: "notification", payload: {} });
     return null;
   },
 );
+
+/** Why a photograph can't be shown, in the words and the language the member will read. */
+async function refusalFor(why: PhotoRefusal, locale: string): Promise<string> {
+  const t = await getTranslations({ locale: isLocale(locale) ? locale : defaultLocale, namespace: "profile.photos.rejectedWhy" });
+  return t(why);
+}
 
 // Cases ----------------------------------------------------------------------------------------------
 
@@ -174,6 +185,67 @@ export const summarise = staffAction({ permission: "cases.manage", input: z.obje
   );
   return summary;
 });
+
+/** Whose account a report from outside turned out to be about: their page here, or their email address. */
+export const nameSubject = staffAction(
+  { permission: "cases.manage", input: z.object({ case: id, member: z.string({ error: "required" }).trim().min(3, "required").max(300, "too_long"), reason }) },
+  async ({ viewer, input }) => {
+    const written = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.exec(input.member)?.[0];
+    await asStaff(viewer.userId, async (tx) => {
+      const member = written ?? (await call<string | null>(tx, sql`app.find_account(${input.member})`));
+      if (!member) throw new DomainError("not_found");
+      await call(tx, sql`app.name_subject(${input.case}::uuid, ${member}::uuid, ${input.reason})`);
+    });
+    return null;
+  },
+);
+
+/** Takes down the photograph or message that was reported. Evidence keeps its own copy. */
+export const takeDown = staffAction(
+  {
+    permission: "cases.manage",
+    input: z.object({ report: id, kind: z.enum(["photo", "message"]), why: z.enum(photoRefusals, "choose_one").optional(), reason })
+      .refine(({ kind, why }) => kind === "message" || why, { path: ["why"], message: "choose_one" }),
+  },
+  async ({ viewer, input }) => {
+    const about = await asStaff(viewer.userId, (tx) =>
+      tx.selectFrom("reports as r").innerJoin("accounts as a", "a.id", "r.subject_id").select(["a.id", "a.locale", "r.message_id"]).where("r.id", "=", input.report).executeTakeFirst(),
+    );
+    if (!about) throw new DomainError("not_found");
+    const message = input.why ? await refusalFor(input.why, about.locale) : "";
+    const conversation = await asStaff(viewer.userId, (tx) =>
+      call<string | null>(tx, sql`app.take_down(${input.report}::uuid, ${input.why ?? null}, ${message}, ${input.reason})`),
+    );
+    if (conversation) publish({ topic: conversationTopic(conversation), event: "message", payload: { id: about.message_id! } });
+    else await tell(about.id, "safety_decision", { path: "/account/status" });
+    return null;
+  },
+);
+
+/** Written in the case, read in Support by a member, or by email by somebody without an account. */
+export const writeToReporter = staffAction(
+  { permission: "cases.manage", input: z.object({ report: id, body: z.string({ error: "required" }).trim().min(2, "too_short").max(4000, "too_long") }) },
+  async ({ viewer, input }) => {
+    const about = await asStaff(viewer.userId, (tx) =>
+      tx
+        .selectFrom("reports as r")
+        .innerJoin("moderation_cases as c", "c.id", "r.case_id")
+        .leftJoin("accounts as a", "a.id", "r.reporter_id")
+        .select(["c.reference", "a.locale"])
+        .where("r.id", "=", input.report)
+        .executeTakeFirst(),
+    );
+    if (!about) throw new DomainError("not_found");
+    const t = await getTranslations({ locale: isLocale(about.locale) ? about.locale : defaultLocale, namespace: "support.reports" });
+    const subject = t("subject", { reference: about.reference });
+    const [sent] = await asStaff(viewer.userId, (tx) =>
+      rowsOf<{ ticket_id: string; member_id: string | null }>(tx, sql`app.write_to_reporter(${input.report}::uuid, ${subject}, ${input.body})`),
+    );
+    if (sent!.member_id) await tell(sent!.member_id, "support_reply", { path: `/support/${sent!.ticket_id}` });
+    else await replyByEmail(sent!.ticket_id, input.body);
+    return null;
+  },
+);
 
 export const openEvidence = staffAction(
   { permission: "evidence.read", input: z.object({ report: id, reason }) },
@@ -273,19 +345,33 @@ export const replyToTicket = staffAction(
       await tell(member, "support_reply", { path: `/support/${input.ticket}` });
       return null;
     }
-    // Somebody without an account: the reply itself goes to the address they wrote from.
-    await asSystem(async (tx) => {
-      const ticket = await tx.selectFrom("support_tickets").select(["reference", "contact_cipher", "locale"]).where("id", "=", input.ticket).executeTakeFirstOrThrow();
-      const to = unsealOrNull(ticket.contact_cipher, "note", "contact");
-      if (!to) return;
-      await queueEmail(tx, {
-        template: "contact_reply",
-        userId: null,
-        to,
-        locale: isLocale(ticket.locale) ? ticket.locale : defaultLocale,
-        data: { reply: input.body, reference: ticket.reference, path: "/contact" },
-      });
+    await replyByEmail(input.ticket, input.body);
+    return null;
+  },
+);
+
+/** For somebody without an account: the reply itself goes to the address they wrote from. */
+async function replyByEmail(ticketId: string, reply: string) {
+  await asSystem(async (tx) => {
+    const ticket = await tx.selectFrom("support_tickets").select(["reference", "contact_cipher", "locale"]).where("id", "=", ticketId).executeTakeFirstOrThrow();
+    const to = unsealOrNull(ticket.contact_cipher, "note", "contact");
+    if (!to) return;
+    await queueEmail(tx, {
+      template: "contact_reply",
+      userId: null,
+      to,
+      locale: isLocale(ticket.locale) ? ticket.locale : defaultLocale,
+      data: { reply, reference: ticket.reference, path: `/contact?reference=${ticket.reference}` },
     });
+  });
+}
+
+/** A question that turns out to be about somebody's safety. It leaves Support and becomes a case. */
+export const passToSafety = staffAction(
+  { permission: "support.reply", input: z.object({ ticket: id, category: z.enum(reportCategories, "choose_one"), reason }) },
+  async ({ viewer, input }) => {
+    const opened = await asStaff(viewer.userId, (tx) => call<string>(tx, sql`app.pass_to_safety(${input.ticket}::uuid, ${input.category}::app.report_category, ${input.reason})`));
+    await asSystem((tx) => alertTeam(tx, opened, "reported", viewer.userId));
     return null;
   },
 );

@@ -32,6 +32,8 @@ export const domainErrorKeys = [
   "appeal_exists",
   "reason_required",
   "case_closed",
+  "case_needs_second_person",
+  "case_needs_safety_lead",
   "appeal_needs_second_person",
   "standard_is_free",
   "cooling_off_is_a_right",

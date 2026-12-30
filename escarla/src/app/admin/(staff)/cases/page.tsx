@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Due } from "@/features/admin/due";
 import { caseStatuses, categories } from "@/features/admin/labels";
+import { newMessage } from "@/features/admin/queues";
 import { Nothing, PageTitle, PriorityState, Rows, State, Views } from "@/features/admin/ui";
 import { day, plural } from "@/features/admin/words";
 import { asStaff, sql } from "@/server/db";
@@ -17,8 +18,9 @@ export default async function CasesPage({ searchParams }: PageProps<"/admin/case
     let query = tx
       .selectFrom("moderation_cases as c")
       .leftJoin("profiles as p", "p.user_id", "c.subject_id")
-      .select(["c.id", "c.reference", "c.subject_id", "c.category", "c.priority", "c.status", "c.assigned_to", "c.opened_at", "c.due_at", "c.first_response_at", "c.closed_at", "p.display_name"])
+      .select(["c.id", "c.reference", "c.subject_id", "c.category", "c.priority", "c.status", "c.assigned_to", "c.opened_at", "c.due_at", "c.closed_at", "p.display_name"])
       .select((eb) => eb.selectFrom("reports").select(({ fn }) => fn.countAll<number>().as("n")).whereRef("reports.case_id", "=", "c.id").as("reports"))
+      .select(newMessage.as("heard"))
       .limit(100);
     if (view === "closed") query = query.where("c.status", "=", "closed").orderBy("c.closed_at", "desc");
     else {
@@ -60,8 +62,9 @@ export default async function CasesPage({ searchParams }: PageProps<"/admin/case
                   </span>
                 </span>
                 <span className="type-small flex items-baseline gap-5 md:justify-end">
+                  {row.heard ? <State tone="caution">New message</State> : null}
                   <State tone={row.status === "escalated" ? "danger" : "neutral"}>{caseStatuses[row.status]}</State>
-                  {row.status === "closed" ? <span className="text-muted">{row.closed_at ? day(row.closed_at) : ""}</span> : row.first_response_at ? <span className="text-muted">Answered</span> : <Due at={new Date(row.due_at).toISOString()} />}
+                  {row.status === "closed" ? <span className="text-muted">{row.closed_at ? day(row.closed_at) : ""}</span> : row.status === "open" ? <Due at={new Date(row.due_at).toISOString()} /> : <span className="text-muted">Answered</span>}
                 </span>
               </Link>
             </li>

@@ -23,7 +23,7 @@ const limits = {
   "message:burst": { limit: 12, window: 15 },
   "report": { limit: 20, window: 60 * 60 },
   "assist": { limit: 40, window: 60 * 60 },
-  "support": { limit: 10, window: 60 * 60 },
+  "support": { limit: 30, window: 60 * 60 },
   "export": { limit: 3, window: 24 * 60 * 60 },
   "verification": { limit: 6, window: 24 * 60 * 60 },
   "contact": { limit: 5, window: 60 * 60 },

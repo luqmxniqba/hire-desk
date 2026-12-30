@@ -18,6 +18,8 @@
   "appeal_exists": "Ya has recurrido esta decisión. Te escribiremos cuando la hayamos revisado.",
   "reason_required": "Indica un motivo de al menos ocho caracteres. Quedará en el registro de auditoría.",
   "case_closed": "Este caso está cerrado. Ábrelo de nuevo primero.",
+  "case_needs_second_person": "Cerraste este caso y quien lo denunció ha pedido que se revise. Tiene que hacerlo otra persona.",
+  "case_needs_safety_lead": "Las emergencias las cierra alguien con responsabilidad en seguridad.",
   "appeal_needs_second_person": "El recurso debe revisarlo una persona distinta de quien tomó la decisión.",
   "standard_is_free": "Standard es gratis, así que no tiene precio.",
   "cooling_off_is_a_right": "El reembolso por desistimiento es un derecho legal y no se puede rechazar.",

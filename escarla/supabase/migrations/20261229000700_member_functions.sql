@@ -691,13 +691,14 @@ $$;
 
 -- Reporting --------------------------------------------------------------------------------------
 
+-- The public reporting page (content/legal/*/reporting.md) makes the same promise in words.
 create function app.report_priority(p_category app.report_category) returns app.priority
 language sql immutable
 set search_path = ''
 as $$
   select case
     when p_category in ('underage', 'immediate_danger', 'coercion_or_trafficking') then 'emergency'::app.priority
-    when p_category in ('intimate_image_abuse', 'soliciting_payment', 'scam_or_fraud', 'unwanted_images')
+    when p_category in ('intimate_image_abuse', 'soliciting_payment', 'scam_or_fraud', 'unwanted_images', 'harassment', 'hate')
       then 'urgent'::app.priority
     else 'routine'::app.priority
   end

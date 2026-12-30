@@ -16,6 +16,13 @@ export function afterWorkingDays(from: Date, days: number): Date {
   return date;
 }
 
+/** Somebody has written about a case, and nobody on the team has done anything with it since. For a query that calls cases `c`. */
+export const newMessage = sql<boolean>`exists (
+  select 1 from app.case_events said where said.case_id = c.id and said.kind = 'replied' and not exists (
+    select 1 from app.case_events since where since.case_id = c.id and since.id > said.id and since.actor_id is not null
+  )
+)`;
+
 const iso = (date: Date | string | null | undefined) => (date ? new Date(date).toISOString() : null);
 
 /** Everything a person has to do, for the areas this member of staff looks after. */
@@ -28,15 +35,25 @@ export async function readQueues(viewer: Viewer): Promise<Queue[]> {
         .selectFrom("moderation_cases")
         .select(({ fn }) => [
           fn.countAll<number>().as("open"),
-          fn.countAll<number>().filterWhere("first_response_at", "is", null).as("unanswered"),
-          fn.countAll<number>().filterWhere("priority", "=", "emergency").filterWhere("first_response_at", "is", null).as("emergencies"),
-          fn.min("due_at").filterWhere("first_response_at", "is", null).as("due"),
+          fn.countAll<number>().filterWhere("status", "=", "open").as("unanswered"),
+          fn.countAll<number>().filterWhere("priority", "=", "emergency").filterWhere("status", "=", "open").as("emergencies"),
+          fn.min("due_at").filterWhere("status", "=", "open").as("due"),
         ])
         .where("status", "<>", "closed")
         .executeTakeFirstOrThrow();
+      const heard = await tx
+        .selectFrom("moderation_cases as c")
+        .select(({ fn }) => fn.countAll<number>().as("n"))
+        .where("c.status", "<>", "closed")
+        .where(newMessage)
+        .executeTakeFirstOrThrow();
+      const notes = [
+        ...(Number(row.unanswered) > 0 ? [`${plural(Number(row.unanswered), "hasn’t", "haven’t")} had a first response`] : []),
+        ...(Number(heard.n) > 0 ? [plural(Number(heard.n), "new message", "new messages")] : []),
+      ];
       queues.push({
         href: "/admin/cases", name: "Cases", waiting: Number(row.open), emergencies: Number(row.emergencies), due: iso(row.due),
-        note: Number(row.unanswered) > 0 ? `${plural(Number(row.unanswered), "hasn’t", "haven’t")} had a first response` : "All have had a first response",
+        note: notes.join(", ") || "All have had a first response",
       });
     }
     if (may("cases.manage")) {
@@ -69,6 +86,7 @@ export async function readQueues(viewer: Viewer): Promise<Queue[]> {
         .selectFrom("support_tickets")
         .select(({ fn }) => [fn.countAll<number>().as("n"), fn.countAll<number>().filterWhere("priority", "<>", "routine").as("first")])
         .where("status", "=", "open")
+        .where("case_id", "is", null)
         .executeTakeFirstOrThrow();
       queues.push({
         href: "/admin/support", name: "Support requests", waiting: Number(tickets.n), due: null,

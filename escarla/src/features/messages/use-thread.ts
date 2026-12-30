@@ -19,6 +19,16 @@ function merge(current: Message[], incoming: Message[]): Message[] {
   return [...byId.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
 }
 
+/** A page is complete between its ends, so anything of theirs that is missing from it has been taken down. */
+function withoutRemoved(current: Message[], { messages, older }: Page): Message[] {
+  const [first] = messages;
+  const last = messages.at(-1);
+  const here = new Set(messages.map((message) => message.id));
+  const gone = (message: Message) =>
+    !message.mine && !here.has(message.id) && !(last && message.at > last.at) && !(older && first && message.at < first.at);
+  return current.some(gone) ? current.filter((message) => !gone(message)) : current;
+}
+
 /** Answers can overtake each other on the way here, and nobody can un-read something. */
 const later = (current: string | null, next: string | null) => (current && (!next || next < current) ? current : next);
 
@@ -75,8 +85,15 @@ export function useThread(thread: Thread, starter?: string) {
     [base, locale, router],
   );
 
+  // Only the answer to the latest question may say that something is gone.
+  const asked = useRef(0);
   const catchUp = useCallback(() => {
-    fetchPage().then((page) => page && absorb(page), () => undefined);
+    const turn = ++asked.current;
+    fetchPage().then((page) => {
+      if (!page) return;
+      if (turn === asked.current) setMessages((current) => withoutRemoved(current, page));
+      absorb(page);
+    }, () => undefined);
   }, [absorb, fetchPage]);
 
   const loadOlder = useCallback(async () => {

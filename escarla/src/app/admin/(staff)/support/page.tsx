@@ -22,6 +22,8 @@ export default async function SupportPage({ searchParams }: PageProps<"/admin/su
       .leftJoin("accounts as a", "a.id", "t.user_id")
       .select(["t.id", "t.reference", "t.subject", "t.topic", "t.status", "t.priority", "t.updated_at", "t.user_id", "t.contact_name", "p.display_name", sql<string>`coalesce(a.locale, t.locale)`.as("locale")])
       .where("t.status", "=", views[view]!)
+      // Conversations about a safety case are held in the case.
+      .where("t.case_id", "is", null)
       .orderBy(sql`case when t.status = 'open' then array_position(array['emergency','urgent','routine']::app.priority[], t.priority) end`)
       // The longest wait first while something is owed; the newest first once it isn't.
       .orderBy("t.updated_at", view === "waiting" ? "asc" : "desc")
@@ -30,6 +32,7 @@ export default async function SupportPage({ searchParams }: PageProps<"/admin/su
     tally: await tx
       .selectFrom("support_tickets")
       .select(({ fn }) => [fn.countAll<number>().filterWhere("status", "=", "open").as("open"), fn.countAll<number>().filterWhere("status", "=", "waiting_on_member").as("answered")])
+      .where("case_id", "is", null)
       .executeTakeFirstOrThrow(),
   }));
   return (

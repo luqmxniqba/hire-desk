@@ -243,6 +243,7 @@ export interface EnforcementActionsTable {
   id: Generated<string>;
   user_id: string;
   case_id: string | null;
+  photo_id: string | null;
   kind: EnforcementKind;
   category: ReportCategory;
   member_message: Generated<string>;
@@ -574,6 +575,7 @@ export interface ReportsTable {
   photo_id: string | null;
   evidence_cipher: string | null;
   evidence_media: string | null;
+  removed_at: Timestamp | null;
   status: Generated<ReportStatus>;
   created_at: Generated<Timestamp>;
   resolved_at: Timestamp | null;

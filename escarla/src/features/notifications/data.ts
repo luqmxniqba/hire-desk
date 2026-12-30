@@ -45,7 +45,7 @@ function read(row: Row): { kind: NoticeKind; href: string | null } | null {
       if (data.refund) return { kind: data.refund === "approved" ? "refund_approved" : "refund_declined", href: "/settings/membership" };
       return { kind: "membership", href: "/settings/membership" };
     case "safety":
-      if (data.outcome === "reviewed") return { kind: "reviewed", href: null };
+      if (data.outcome === "reviewed") return { kind: "reviewed", href: "/support" };
       if (data.hold === "ended") return { kind: "reopened", href: "/home" };
       return { kind: data.appeal ? "appeal" : "safety", href: "/account/status" };
     case "photo":
