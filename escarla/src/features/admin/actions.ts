@@ -2,7 +2,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { defaultLocale, isLocale } from "@/i18n/config";
+import { defaultLocale, isLocale, locales } from "@/i18n/config";
 import type { EvidenceLine } from "@/features/safety/source";
 import { photoRefusals, plans, reportCategories, type PhotoRefusal } from "@/lib/vocabulary";
 import { staffAction } from "@/server/action";
@@ -13,6 +13,7 @@ import { keyedHash, unsealOrNull } from "@/server/crypto";
 import { asStaff, asSystem, call, rowsOf, sql } from "@/server/db";
 import { enforcementKindValues, staffRoleValues } from "@/server/db/types.generated";
 import { queueEmail } from "@/server/email";
+import type { EmailData, EmailTemplate } from "@/server/email/templates";
 import { isDemo } from "@/server/env";
 import { DomainError } from "@/server/errors";
 import { isJobName, runJob, type JobResult } from "@/server/jobs";
@@ -143,23 +144,32 @@ export const reviewPhoto = staffAction(
       .refine(({ decision, why }) => decision === "approve" || why, { path: ["why"], message: "choose_one" }),
   },
   async ({ viewer, input }) => {
-    const photo = await asStaff(viewer.userId, (tx) =>
-      tx.selectFrom("photos as f").innerJoin("accounts as a", "a.id", "f.user_id").select(["f.user_id", "f.status", "a.locale"]).where("f.id", "=", input.photo).executeTakeFirst(),
+    const words = input.why ? await refusals(input.why) : "{}";
+    const happened = await asStaff(viewer.userId, (tx) =>
+      rowsOf<Concerned>(tx, sql`app.review_photo(${input.photo}::uuid, ${input.decision === "approve"}, ${input.why ?? null}, ${words}::jsonb)`),
     );
-    if (!photo) throw new DomainError("not_found");
-    const message = input.why ? await refusalFor(input.why, photo.locale) : "";
-    await asStaff(viewer.userId, (tx) => call(tx, sql`app.review_photo(${input.photo}::uuid, ${input.decision === "approve"}, ${input.why ?? null}, ${message})`));
-    // One that others could see until now is a decision about the member. Any other is only a review.
-    if (input.decision === "decline" && photo.status === "approved") await tell(photo.user_id, "safety_decision", { path: "/account/status" });
-    else publish({ topic: userTopic(photo.user_id), event: "notification", payload: {} });
+    await tellThem(happened);
     return null;
   },
 );
 
 /** Why a photograph can't be shown, in the words and the language the member will read. */
-async function refusalFor(why: PhotoRefusal, locale: string): Promise<string> {
-  const t = await getTranslations({ locale: isLocale(locale) ? locale : defaultLocale, namespace: "profile.photos.rejectedWhy" });
-  return t(why);
+/** Why a photograph was declined, in every language: copies of it may belong to people who don't share one. */
+async function refusals(why: PhotoRefusal): Promise<string> {
+  const words = locales.map(async (locale) => [locale, (await getTranslations({ locale, namespace: "profile.photos.rejectedWhy" }))(why)] as const);
+  return JSON.stringify(Object.fromEntries(await Promise.all(words)));
+}
+
+/** Somebody whose photograph or message was dealt with. `decided` when others could see it until now. */
+type Concerned = { owner_id: string; conversation_id: string | null; message_id: string | null; decided: boolean };
+
+async function tellThem(concerned: Concerned[]): Promise<void> {
+  for (const { owner_id: owner, conversation_id: conversation, message_id: message, decided } of concerned) {
+    if (conversation && message) publish({ topic: conversationTopic(conversation), event: "message", payload: { id: message } });
+    // One that others could see until now is a decision about the member. Any other is only a review.
+    else if (decided) await tell(owner, "safety_decision", { path: "/account/status" });
+    else publish({ topic: userTopic(owner), event: "notification", payload: {} });
+  }
 }
 
 // Cases ----------------------------------------------------------------------------------------------
@@ -197,6 +207,18 @@ export const summarise = staffAction({ permission: "cases.manage", input: z.obje
 });
 
 /** Whose account a report from outside turned out to be about: their page here, or their email address. */
+/** What was reported to the police or the National Crime Agency. It also puts a hold on deleting anything. */
+export const toldAuthority = staffAction(
+  {
+    permission: "members.suspend",
+    input: z.object({ case: id, authority: z.enum(["nca", "police", "other"], "choose_one"), reference: z.string({ error: "required" }).trim().min(1, "required").max(120, "too_long") }),
+  },
+  async ({ viewer, input }) => {
+    await asStaff(viewer.userId, (tx) => call(tx, sql`app.record_authority_report(${input.case}::uuid, ${input.authority}, ${input.reference})`));
+    return null;
+  },
+);
+
 export const nameSubject = staffAction(
   { permission: "cases.manage", input: z.object({ case: id, member: z.string({ error: "required" }).trim().min(3, "required").max(300, "too_long"), reason }) },
   async ({ viewer, input }) => {
@@ -214,20 +236,30 @@ export const nameSubject = staffAction(
 export const takeDown = staffAction(
   {
     permission: "cases.manage",
-    input: z.object({ report: id, kind: z.enum(["photo", "message"]), why: z.enum(photoRefusals, "choose_one").optional(), reason })
+    input: z.object({ report: id, photo: id.optional(), kind: z.enum(["photo", "message"]), why: z.enum(photoRefusals, "choose_one").optional(), everywhere: yes, reason })
       .refine(({ kind, why }) => kind === "message" || why, { path: ["why"], message: "choose_one" }),
   },
   async ({ viewer, input }) => {
-    const about = await asStaff(viewer.userId, (tx) =>
-      tx.selectFrom("reports as r").innerJoin("accounts as a", "a.id", "r.subject_id").select(["a.id", "a.locale", "r.message_id"]).where("r.id", "=", input.report).executeTakeFirst(),
-    );
-    if (!about) throw new DomainError("not_found");
-    const message = input.why ? await refusalFor(input.why, about.locale) : "";
-    const conversation = await asStaff(viewer.userId, (tx) =>
-      call<string | null>(tx, sql`app.take_down(${input.report}::uuid, ${input.why ?? null}, ${message}, ${input.reason})`),
-    );
-    if (conversation) publish({ topic: conversationTopic(conversation), event: "message", payload: { id: about.message_id! } });
-    else await tell(about.id, "safety_decision", { path: "/account/status" });
+    // A copy of a picture from a conversation may be on somebody's profile, and they are told why it went.
+    const why = input.why ?? "revealing";
+    const words = await refusals(why);
+    const { down, asked } = await asStaff(viewer.userId, async (tx) => ({
+      down: await rowsOf<Concerned>(
+        tx,
+        sql`app.take_down(${input.report}::uuid, ${why}, ${words}::jsonb, ${input.reason}, ${input.everywhere}, ${input.photo ?? null}::uuid)`,
+      ),
+      asked: await tx
+        .selectFrom("reports as r")
+        .leftJoin("support_tickets as t", (join) => join.onRef("t.case_id", "=", "r.case_id").on("t.user_id", "is", null))
+        .select(["r.reporter_id", "t.id as ticket_id"])
+        .where("r.id", "=", input.report)
+        .where("r.pictured", "is not", null)
+        .executeTakeFirst(),
+    }));
+    await tellThem(down);
+    // Whoever asked for a picture of them to go hears that it has, without waiting for the case to be closed.
+    if (asked?.reporter_id) await tell(asked.reporter_id, "report_removed", { path: "/support" });
+    else if (asked?.ticket_id) await tellOutsider(asked.ticket_id, "report_removed", { variant: "outside" });
     return null;
   },
 );
@@ -252,7 +284,7 @@ export const writeToReporter = staffAction(
       rowsOf<{ ticket_id: string; member_id: string | null }>(tx, sql`app.write_to_reporter(${input.report}::uuid, ${subject}, ${input.body})`),
     );
     if (sent!.member_id) await tell(sent!.member_id, "support_reply", { path: `/support/${sent!.ticket_id}` });
-    else await replyByEmail(sent!.ticket_id, input.body);
+    else await tellOutsider(sent!.ticket_id, "contact_reply", { reply: input.body });
     return null;
   },
 );
@@ -295,7 +327,7 @@ export const reviewSignal = staffAction(
 );
 
 const categoryFor = {
-  payment_solicitation: "soliciting_payment", duplicate_photo: "stolen_photographs", velocity: "scam_or_fraud", copied_messages: "scam_or_fraud",
+  payment_solicitation: "soliciting_payment", duplicate_photo: "stolen_photographs", removed_picture: "intimate_image_abuse", velocity: "scam_or_fraud", copied_messages: "scam_or_fraud",
   suspicious_link: "scam_or_fraud", off_platform_pressure: "scam_or_fraud", possible_minor: "underage", coercive_language: "harassment", profile_text: "soliciting_payment",
 } as const;
 
@@ -355,23 +387,23 @@ export const replyToTicket = staffAction(
       await tell(member, "support_reply", { path: `/support/${input.ticket}` });
       return null;
     }
-    await replyByEmail(input.ticket, input.body);
+    await tellOutsider(input.ticket, "contact_reply", { reply: input.body });
     return null;
   },
 );
 
-/** For somebody without an account: the reply itself goes to the address they wrote from. */
-async function replyByEmail(ticketId: string, reply: string) {
+/** For somebody without an account: everything they need to know goes to the address they wrote from. */
+async function tellOutsider(ticketId: string, template: EmailTemplate, about: EmailData) {
   await asSystem(async (tx) => {
     const ticket = await tx.selectFrom("support_tickets").select(["reference", "contact_cipher", "locale"]).where("id", "=", ticketId).executeTakeFirstOrThrow();
     const to = unsealOrNull(ticket.contact_cipher, "note", "contact");
     if (!to) return;
     await queueEmail(tx, {
-      template: "contact_reply",
+      template,
       userId: null,
       to,
       locale: isLocale(ticket.locale) ? ticket.locale : defaultLocale,
-      data: { reply, reference: ticket.reference, path: `/contact?reference=${ticket.reference}` },
+      data: { ...about, reference: ticket.reference, path: `/contact?reference=${ticket.reference}` },
     });
   });
 }

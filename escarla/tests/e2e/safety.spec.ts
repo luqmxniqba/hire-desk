@@ -46,7 +46,7 @@ test("a report is read by a person, who decides, and a different person hears th
   await expect(evidence.getByRole("alert")).toBeVisible();
   await evidence.getByLabel("Why do you need to see it?").fill(`Reading what was reported under ${reference}`);
   await evidence.getByRole("button", { name: "Open", exact: true }).click();
-  await expect(evidence.getByText("A sealed copy, made when the report was sent.", { exact: false })).toBeVisible();
+  await expect(evidence.getByText("A sealed copy, kept with the report.", { exact: false })).toBeVisible();
   await expect(evidence.getByRole("listitem").first()).toBeVisible();
   await safety.keyboard.press("Escape");
 

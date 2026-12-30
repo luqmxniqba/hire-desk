@@ -127,6 +127,18 @@
     "body": "Lo ha estudiado alguien que no participó en la primera decisión. Inicia sesión para leer el resultado.",
     "action": "Leer el resultado"
   },
+  "report_removed": {
+    "subject": "Hemos hecho lo que nos pediste",
+    "title": "Ya está retirado",
+    "body": "Lo que nos pediste retirar ya no está en Escarla y hemos impedido que se vuelva a subir.\nSi algo sigue sin estar bien, inicia sesión y escríbenos. En el Centro de seguridad encontrarás personas con las que hablar a cualquier hora.",
+    "action": "Abrir Soporte",
+    "outside": {
+      "subject": "Hemos hecho lo que nos pediste",
+      "title": "Ya está retirado",
+      "body": "Lo que nos pediste retirar ya no está en Escarla y hemos impedido que se vuelva a subir.\nSi algo sigue sin estar bien, escríbenos desde el enlace de abajo. En el Centro de seguridad de nuestro sitio encontrarás personas con las que hablar a cualquier hora.",
+      "action": "Escribirnos"
+    }
+  },
   "support_reply": {
     "subject": "Un mensaje de Escarla",
     "title": "Te hemos escrito",
@@ -265,6 +277,12 @@
       "subject": "Novedades sobre la emergencia {reference} de Escarla",
       "title": "Hay novedades sobre una emergencia",
       "body": "Ha llegado algo nuevo al caso {reference}. Ábrelo ahora y léelo.\nEste correo no dice de qué se trata, porque el correo electrónico no es privado.",
+      "action": "Abrir el caso"
+    },
+    "removal": {
+      "subject": "El caso {reference} de Escarla tiene un plazo legal",
+      "title": "Un caso tiene un plazo legal",
+      "body": "El caso {reference} tiene que estar resuelto antes del {by}. Ábrelo hoy, hazte cargo de él y sigue los pasos que aparecen al principio de la página.\nEste correo no dice de qué se trata porque el correo electrónico no es privado.",
       "action": "Abrir el caso"
     }
   }

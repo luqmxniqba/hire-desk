@@ -4,6 +4,7 @@ import { PreviewRetention } from "@/features/admin/audit-check";
 import { ReasonField, StaffDialog, TextField } from "@/features/admin/forms";
 import { PageTitle, Section, Table } from "@/features/admin/ui";
 import { count, moment, plural } from "@/features/admin/words";
+import { spanOf } from "@/lib/span";
 import { asStaff } from "@/server/db";
 import { requireStaff } from "@/server/staff";
 
@@ -13,6 +14,7 @@ const names: Record<string, string> = {
   abandoned_registrations: "Unfinished registrations", ended_conversations: "Conversations that have ended", expired_messages: "Messages past a member’s own limit",
   opened_pictures: "Pictures shared to open once", account_activity: "Account activity", notifications: "Notifications", unsuccessful_verifications: "Identity checks that didn’t succeed",
   closed_reports: "Closed reports and their evidence", support_requests: "Resolved support requests", active_days: "Days each member was active", email_outbox: "Records of email sent",
+  authority_hold: "Everything about somebody we reported", authority_reports: "Reports to the authorities", taken_down: "Intimate pictures taken down", removed_pictures: "Fingerprints of pictures taken down",
   audit_log: "The audit log", payment_records: "Payment records", deleted_accounts: "Accounts whose deletion is due", accounts: "Accounts whose deletion is due",
 };
 /** What the name alone doesn't say. */
@@ -20,10 +22,14 @@ const notes: Record<string, string> = {
   abandoned_registrations: "", notifications: "", email_outbox: "",
   ended_conversations: "So that either person can still report them", account_activity: "Sign-ins and security changes, as the member sees them",
   unsuccessful_verifications: "The outcome only. No documents are held", closed_reports: "Counted from the day the case closed", support_requests: "Counted from the day they were resolved",
-  active_days: "For counting active members", audit_log: "What staff did, and why", payment_records: "Kept for tax, even after an account closes",
+  authority_hold: "From the day the police or the National Crime Agency were told", authority_reports: "Who was told, when, and their reference",
+  taken_down: "Nobody can see them, and then the file goes for good", removed_pictures: "No picture can be rebuilt from them", active_days: "For counting active members", audit_log: "What staff did, and why", payment_records: "Kept for tax, even after an account closes",
 };
 // Written the way the privacy policy writes it.
-const span = (days: number) => (days % 365 === 0 ? plural(days / 365, "year") : plural(days, "day"));
+const span = (days: number) => {
+  const { unit, count } = spanOf(days);
+  return plural(count, unit === "years" ? "year" : "day");
+};
 
 export default async function RetentionPage() {
   const viewer = await requireStaff("retention.manage");
@@ -46,7 +52,16 @@ export default async function RetentionPage() {
             <span key="d" className="whitespace-nowrap">{span(policy.retain_days)}</span>,
             <span key="b" className="text-muted">{policy.basis}</span>,
             <StaffDialog key="e" label="Edit" variant="quiet" className="h-8" title={names[policy.key] ?? policy.key} description="A shorter period deletes what is already older on the next run, and it can’t be brought back." action={setRetention} values={{ key: policy.key }} confirm="Save" done="Saved.">
-              <TextField name="days" label="Days to keep it" type="number" inputMode="numeric" min={1} max={3650} defaultValue={policy.retain_days} />
+              <TextField
+                name="days"
+                label="Days to keep it"
+                hint={policy.least_days ? `The law asks for at least ${plural(policy.least_days, "day")}.` : undefined}
+                type="number"
+                inputMode="numeric"
+                min={policy.least_days ?? 1}
+                max={3650}
+                defaultValue={policy.retain_days}
+              />
               <ReasonField hint="Kept in the audit log. If the law decides the period, say which one." />
             </StaffDialog>,
           ],

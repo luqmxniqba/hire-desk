@@ -11,6 +11,10 @@ export const retentionKeys = [
   "email_outbox",
   "unsuccessful_verifications",
   "closed_reports",
+  "authority_hold",
+  "authority_reports",
+  "taken_down",
+  "removed_pictures",
   "support_requests",
   "payment_records",
   "audit_log",
@@ -31,6 +35,7 @@ export const policyFacts = cache(async () =>
     );
     return {
       responseHours,
+      removalHours: await call<{ down: number; again: number }>(tx, sql`app.setting('removal_hours')`),
       retention: retentionKeys.flatMap((key) => (days.has(key) ? [{ key, days: days.get(key)! }] : [])),
     };
   }),

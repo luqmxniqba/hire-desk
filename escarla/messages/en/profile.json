@@ -215,6 +215,7 @@
     "send": "Send report",
     "sentTitle": "Thank you. We have your report.",
     "sentBody": "Your reference is {reference}. We aim to look at it within {hours, plural, one {# hour} other {# hours}}. You’ll see in Support when it’s closed.",
+    "sentRemoval": "Your reference is {reference}. We take intimate pictures down as soon as we can, and within {hours} hours at the most. You’ll hear from us as soon as it’s done.",
     "blocked": "You won’t see each other again.",
     "help": "Helplines and advice",
     "titleConversation": "Report this conversation",

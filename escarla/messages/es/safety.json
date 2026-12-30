@@ -121,8 +121,10 @@
       "stop": "No pagues ni envíes más. Pagar casi siempre lleva a otra exigencia.",
       "keep": "Guarda los mensajes. Haz capturas antes de bloquear.",
       "tell": "Denúncialo aquí. Lo tratamos como urgente.",
+      "down": "Si hay una imagen íntima tuya en Escarla, pídenos que la retiremos. Lo hacemos en 48 horas como mucho y no necesitas tener una cuenta.",
       "hash": "StopNCII.org puede ayudar a frenar la difusión de una imagen sin que esta salga de tu dispositivo."
-    }
+    },
+    "action": "Pedir que se retire una imagen"
   },
   "helplines": {
     "title": "Teléfonos de ayuda",

@@ -65,7 +65,7 @@ create type app.enforcement_kind as enum (
 );
 create type app.appeal_status as enum ('submitted', 'in_review', 'upheld', 'overturned');
 create type app.signal_kind as enum (
-  'payment_solicitation', 'duplicate_photo', 'velocity', 'copied_messages', 'suspicious_link',
+  'payment_solicitation', 'duplicate_photo', 'removed_picture', 'velocity', 'copied_messages', 'suspicious_link',
   'off_platform_pressure', 'possible_minor', 'coercive_language', 'profile_text'
 );
 create type app.signal_status as enum ('open', 'actioned', 'dismissed');

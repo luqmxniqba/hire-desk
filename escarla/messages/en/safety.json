@@ -121,8 +121,10 @@
       "stop": "Don’t pay and don’t send more. Paying nearly always leads to another demand.",
       "keep": "Keep the messages. Take screenshots before you block.",
       "tell": "Report it here. We treat it as urgent.",
+      "down": "If there’s an intimate picture of you on Escarla, ask us to take it down. We do it within 48 hours at the most, and you don’t need an account.",
       "hash": "StopNCII.org can help stop a picture spreading without the picture ever leaving your device."
-    }
+    },
+    "action": "Ask us to take a picture down"
   },
   "helplines": {
     "title": "Helplines",

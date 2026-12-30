@@ -133,15 +133,18 @@ describe("asking us to look again", () => {
 });
 
 describe("taking something down", () => {
+  const words = JSON.stringify({ en: "It seems to have been taken from somewhere else.", es: "Parece que procede de otro sitio." });
   const takeDown = (who: string, reportId: string) =>
-    asStaff(who, (tx) => call<string | null>(tx, sql`app.take_down(${reportId}::uuid, 'copied', 'It seems to have been taken from somewhere else.', 'Matches the originals they sent us.')`));
+    asStaff(who, (tx) =>
+      rowsOf<{ owner_id: string; conversation_id: string | null; message_id: string | null; decided: boolean }>(
+        tx, sql`app.take_down(${reportId}::uuid, 'copied', ${words}::jsonb, 'Matches the originals they sent us.')`));
 
   it("hides a photograph from everybody, tells its owner why, and can be appealed", async () => {
     const photo = await newPhotograph(ben);
     const caseId = await report(ada, ben, { category: "stolen_photographs", source: "photo", photo });
     const { id } = await reportOf(caseId);
     expect(await refusal(takeDown(colleague.support, id))).toBe("not_permitted");
-    await takeDown(colleague.moderator, id);
+    expect(await takeDown(colleague.moderator, id)).toEqual([{ owner_id: ben, conversation_id: null, message_id: null, decided: true }]);
     const status = () => asSystem(async (tx) => (await tx.selectFrom("photos").select("status").where("id", "=", photo).executeTakeFirstOrThrow()).status);
     expect(await status()).toBe("rejected");
     expect((await reportOf(caseId)).removed_at).not.toBeNull();
@@ -156,6 +159,13 @@ describe("taking something down", () => {
     expect(await status()).toBe("approved");
   });
 
+  it("explains itself in the language of whoever put the photograph up", async () => {
+    await asSystem((tx) => tx.updateTable("accounts").set({ locale: "es" }).where("id", "=", ben).execute());
+    const photo = await newPhotograph(ben);
+    await takeDown(colleague.moderator, (await reportOf(await report(ada, ben, { category: "stolen_photographs", source: "photo", photo }))).id);
+    expect(await asMember(ben, (tx) => tx.selectFrom("enforcement_actions").select("member_message").execute())).toEqual([{ member_message: "Parece que procede de otro sitio." }]);
+  });
+
   it("removes a message and its picture from the conversation, and keeps the evidence", async () => {
     const conversation = await connect(ada, ben);
     await write(ada, conversation);
@@ -166,7 +176,7 @@ describe("taking something down", () => {
     expect(await seenBy(ada)).toEqual([{ state: "delivered", width: 800 }]);
     const caseId = await report(ada, ben, { category: "unwanted_images", source: "message", message: message_id, evidence: seal("sealed", "evidence", "report") });
     const { id } = await reportOf(caseId);
-    expect(await takeDown(colleague.moderator, id)).toBe(conversation);
+    expect(await takeDown(colleague.moderator, id)).toEqual([{ owner_id: ben, conversation_id: conversation, message_id, decided: false }]);
     // Whoever received it no longer sees it at all, and whoever sent it sees that it was removed.
     expect(await seenBy(ada)).toEqual([]);
     expect(await seenBy(ben)).toEqual([{ state: "removed", width: null }]);
@@ -178,7 +188,7 @@ describe("taking something down", () => {
   it("is a review, and no decision about the member, when nobody had seen the photograph yet", async () => {
     const photo = await newPhotograph(ben);
     await asSystem((tx) => tx.updateTable("photos").set({ status: "pending" }).where("id", "=", photo).execute());
-    await asStaff(colleague.moderator, (tx) => call(tx, sql`app.review_photo(${photo}::uuid, false, 'unclear', 'Too dark')`));
+    await asStaff(colleague.moderator, (tx) => call(tx, sql`app.review_photo(${photo}::uuid, false, 'unclear', '{"en":"Too dark"}'::jsonb)`));
     expect(await asMember(ben, (tx) => tx.selectFrom("enforcement_actions").select("id").execute())).toEqual([]);
     expect(await asMember(ben, (tx) => tx.selectFrom("notifications").select("kind").execute())).toEqual([{ kind: "photo" }]);
   });

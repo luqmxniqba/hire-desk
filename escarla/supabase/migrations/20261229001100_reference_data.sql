@@ -3,6 +3,7 @@
 insert into app.settings (key, value, description) values
   ('demonstration_mode', 'false', 'True only in a demonstration. Allows fictional members to exist.'),
   ('report_response_hours', '{"emergency": 1, "urgent": 12, "routine": 48}', 'Target hours to first review, by priority.'),
+  ('removal_hours', '{"down": 48, "again": 24}', 'Hours by which an intimate picture is down after a report by the person in it, at most 48 by law, and to look again if they question the answer.'),
   ('cooling_off_days', '14', 'Statutory cooling-off period at the start of a subscription and on annual renewal.'),
   ('reminder_lead_days', '{"month": 7, "year": 21}', 'How far ahead of a payment a reminder notice is sent.'),
   ('deletion_grace_days', '30', 'Days a member can change their mind after asking for deletion.'),
@@ -93,18 +94,22 @@ insert into app.plan_prices (plan_slug, billing_interval, currency, amount_minor
   ('premium', 'month', 'EUR', 4599), ('premium', 'year', 'EUR', 44100),
   ('elite', 'month', 'EUR', 9199), ('elite', 'year', 'EUR', 88200);
 
-insert into app.retention_policies (key, description, retain_days, basis) values
-  ('abandoned_registrations', 'Registrations never completed', 60, 'Storage limitation'),
-  ('ended_conversations', 'Conversations after a connection ends, so either person can still report them', 90, 'Safety and dispute handling'),
-  ('account_activity', 'Sign-ins and security changes shown to the member', 180, 'Account security'),
-  ('notifications', 'In-app notifications', 90, 'Storage limitation'),
-  ('unsuccessful_verifications', 'Outcomes of checks that did not succeed. No documents are held', 90, 'Fraud prevention'),
-  ('closed_reports', 'Closed safety cases and the evidence attached to them', 730, 'Online safety duties and legal claims'),
-  ('support_requests', 'Support requests after they are resolved', 730, 'Service delivery and legal claims'),
-  ('active_days', 'Which days an account was used, for aggregate counts', 400, 'Service analytics'),
-  ('email_outbox', 'Record of emails sent', 90, 'Service delivery'),
-  ('audit_log', 'Administrative audit trail', 2190, 'Accountability and legal claims'),
-  ('payment_records', 'Invoices and payments. Kept for tax even after an account closes', 2190, 'Tax and accounting law');
+insert into app.retention_policies (key, description, retain_days, least_days, basis) values
+  ('abandoned_registrations', 'Registrations never completed', 60, null, 'Storage limitation'),
+  ('ended_conversations', 'Conversations after a connection ends, so either person can still report them', 90, null, 'Safety and dispute handling'),
+  ('account_activity', 'Sign-ins and security changes shown to the member', 180, null, 'Account security'),
+  ('notifications', 'In-app notifications', 90, null, 'Storage limitation'),
+  ('unsuccessful_verifications', 'Outcomes of checks that did not succeed. No documents are held', 90, null, 'Fraud prevention'),
+  ('closed_reports', 'Closed safety cases and the evidence attached to them', 730, null, 'Online safety duties and legal claims'),
+  ('authority_hold', 'Everything about somebody we reported to the authorities, from the day of the report', 366, 366, 'Online Safety Act 2023, section 66, and the reporting regulations (SI 2026/268)'),
+  ('authority_reports', 'What we reported to the authorities, and their reference', 1827, 1827, 'The same regulations'),
+  ('taken_down', 'Intimate pictures that were taken down, out of everybody’s sight, before the file is deleted', 90, null, 'Appeals, and requests from the police'),
+  ('removed_pictures', 'Fingerprints of intimate pictures that were taken down. No picture can be rebuilt from them', 1827, null, 'So that the same picture can’t be uploaded again'),
+  ('support_requests', 'Support requests after they are resolved', 730, null, 'Service delivery and legal claims'),
+  ('active_days', 'Which days an account was used, for aggregate counts', 400, null, 'Service analytics'),
+  ('email_outbox', 'Record of emails sent', 90, null, 'Service delivery'),
+  ('audit_log', 'Administrative audit trail', 2190, null, 'Accountability and legal claims'),
+  ('payment_records', 'Invoices and payments. Kept for tax even after an account closes', 2557, 2557, 'Tax and accounting law: six years from the end of the financial year, so nearly seven from the payment');
 
 insert into app.role_permissions (role, permission)
 select r::app.staff_role, p from (values

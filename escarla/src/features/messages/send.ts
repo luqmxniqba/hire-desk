@@ -69,6 +69,8 @@ export async function deliver(viewer: Viewer, outgoing: Outgoing): Promise<Outco
           width: outgoing.image.width,
           height: outgoing.image.height,
           veil_data: outgoing.image.veilData,
+          content_hash: outgoing.image.contentHash,
+          perceptual_hash: outgoing.image.perceptualHash,
           view_once: outgoing.once,
         })
       : null;

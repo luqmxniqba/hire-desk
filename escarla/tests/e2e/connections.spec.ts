@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
 import { answered, expect, picture, test } from "./support";
 
+// A picture that was taken down before is refused, and the browser makes a note of every refusal.
+test.use({ tolerated: [/422 \(Unprocessable Entity\) .*\/picture\?/] });
+
 /** Two sample members who suit each other and have not met. One pair for each size of screen. */
 const pairs = {
   phone: { first: { key: "saoirse", name: "Saoirse" }, second: { key: "arjun", name: "Arjun" } },
@@ -121,6 +124,10 @@ test("two people like each other, talk, share a picture, and one of them blocks 
   await shown.getByRole("button", { name: "Close" }).click();
   await expect(a.getByRole("log").getByText("Opened", { exact: true })).toBeVisible();
   await expect(b.getByRole("log").getByText("Opened", { exact: true })).toBeVisible();
+  // It stays that way when something else arrives while its thirty seconds are still running.
+  await say(b, first.name, "Did you spot the heron?");
+  await expect(words(a, "Did you spot the heron?")).toBeVisible();
+  await expect(a.getByRole("log").getByText("Opened", { exact: true })).toBeVisible();
   await expect(a.getByRole("button", { name: "Open once" })).toHaveCount(0);
 
   // One message is reported, without blocking anybody. When a person removes it, it goes while they watch.
@@ -144,6 +151,47 @@ test("two people like each other, talk, share a picture, and one of them blocks 
   await expect(words(a, "Small world.")).toHaveCount(0);
   await expect(words(b, "Small world.")).toHaveCount(0);
   await expect(words(b, "This message was removed.")).toBeVisible();
+
+  // An intimate picture is different. Whoever is in it only has to say so, and it can’t come back.
+  const intimate = await picture(b);
+  const send = async () => {
+    await b.getByRole("button", { name: "More", exact: true }).click();
+    await b.getByRole("menuitem", { name: "Share a picture" }).click();
+    await share.locator("input[type=file]").setInputFiles(intimate);
+    await share.getByRole("button", { name: "Send picture" }).click();
+  };
+  await send();
+  await expect(share).toBeHidden({ timeout: 20_000 });
+  const bubble = a.getByRole("log").locator("[class*='group/message']").filter({ has: a.getByRole("button", { name: /^(Show|Open|Uncover)/ }) }).last();
+  await bubble.getByRole("button", { name: "Options for this message" }).click();
+  await a.getByRole("menuitem", { name: "Report message" }).click();
+  await report.getByText("Intimate images shared or threatened", { exact: true }).click();
+  await report.getByRole("button", { name: "Continue" }).click();
+  await report.getByText("Yes", { exact: true }).click();
+  await expect(report.getByText(/within 48 hours at the most, along with every copy/)).toBeVisible();
+  await report.getByRole("switch", { name: `Block ${second.name} too` }).click({ force: true });
+  await report.getByRole("button", { name: "Send report" }).click();
+  await expect(report.getByText("Please accept this to continue.")).toBeVisible();
+  await report.getByText(/It’s an intimate picture, the person in it never agreed/).click();
+  await report.getByRole("button", { name: "Send report" }).click();
+  await expect(report.getByText(/We take intimate pictures down as soon as we can/)).toBeVisible();
+  await report.getByRole("button", { name: "Done" }).click();
+  await reviewer.goto("/admin/cases");
+  await reviewer.getByRole("link", { name: new RegExp(`Intimate image abuse ${second.name} .*Take down: \\d+ h left`) }).click();
+  await expect(reviewer.getByText("They say the picture is of them", { exact: false })).toBeVisible();
+  await reviewer.getByRole("button", { name: "Remove the message" }).click();
+  await expect(removal.getByText("Every copy on Escarla comes down with it", { exact: false })).toBeVisible();
+  await removal.getByLabel("Your reasons").fill("It is them, and they never agreed to it.");
+  await removal.getByRole("button", { name: "Remove it" }).click();
+  await expect(removal).toBeHidden();
+  await expect(reviewer.getByText("It can’t be uploaded again.", { exact: false })).toBeVisible();
+  await expect(words(b, "This message was removed.")).toHaveCount(2);
+  await send();
+  await expect(share.getByText(/We can’t accept this picture, because it was taken down before/)).toBeVisible({ timeout: 20_000 });
+  await share.getByRole("button", { name: "Close", exact: true }).click();
+  await a.goto("/notifications");
+  await expect(a.getByText("We’ve taken down the picture you told us about")).toBeVisible();
+  await a.goto(address);
 
   // Archiving tidies it away until the next message.
   await a.getByRole("button", { name: "Options for this conversation" }).click();

@@ -107,6 +107,9 @@ create table app.message_attachments (
   width integer not null,
   height integer not null,
   veil_data text not null default '',
+  -- Fingerprints, so that every copy of a picture that has to come down can be found.
+  content_hash text,
+  perceptual_hash bit(64),
   view_once boolean not null default false,
   revealed_at timestamptz,
   expires_at timestamptz

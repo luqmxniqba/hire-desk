@@ -73,6 +73,8 @@ create table app.retention_policies (
   key text primary key,
   description text not null,
   retain_days integer not null check (retain_days between 0 and 3650),
+  -- Where the law says how long at least. Nobody can go below it.
+  least_days integer check (least_days between 1 and retain_days),
   basis text not null,
   updated_at timestamptz not null default now(),
   updated_by uuid

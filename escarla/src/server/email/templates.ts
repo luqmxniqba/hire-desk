@@ -25,6 +25,7 @@ export const emailTemplates = [
   "safety_decision",
   "account_reopened",
   "appeal_decision",
+  "report_removed",
   "support_reply",
   "contact_received",
   "contact_reply",

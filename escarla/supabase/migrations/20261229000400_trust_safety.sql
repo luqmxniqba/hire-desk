@@ -148,7 +148,11 @@ create table app.moderation_cases (
   due_at timestamptz not null,
   closed_at timestamptz,
   -- Kept when whoever reported it asks us to look again, because it then needs somebody else.
-  closed_by uuid
+  closed_by uuid,
+  -- Somebody asks us to take down an intimate picture of them. By law it has to be gone by then.
+  remove_by timestamptz,
+  -- Reported to the authorities. Until then nothing about the person it concerns is deleted.
+  keep_until timestamptz
 );
 create index moderation_cases_queue_idx on app.moderation_cases (status, priority, due_at);
 create index moderation_cases_subject_idx on app.moderation_cases (subject_id);
@@ -160,6 +164,9 @@ create table app.reports (
   subject_id uuid references app.accounts (id) on delete set null,
   category app.report_category not null,
   details text not null default '' check (char_length(details) <= 2000),
+  -- For an intimate picture: whoever reports it has declared, in good faith, that they are the
+  -- person in it, or act for them. Only then does the legal deadline apply.
+  pictured text check (pictured in ('self', 'represented')),
   source text not null default 'profile' check (source in ('profile', 'message', 'photo', 'support')),
   message_id uuid references app.messages (id) on delete set null,
   photo_id uuid references app.photos (id) on delete set null,
@@ -183,7 +190,7 @@ create table app.case_events (
   actor_id uuid,
   kind text not null check (kind in (
     'opened', 'note', 'assigned', 'escalated', 'alerted', 'named', 'wrote', 'replied', 'check_asked', 'check_answered',
-    'removed', 'action', 'closed', 'reopened'
+    'removed', 'copies', 'action', 'told_authority', 'closed', 'reopened'
   )),
   body text not null default '',
   created_at timestamptz not null default now()
@@ -209,6 +216,31 @@ create table app.enforcement_actions (
   revoked_at timestamptz
 );
 create index enforcement_user_idx on app.enforcement_actions (user_id, created_at desc);
+
+-- Pictures that were taken down because somebody in them never agreed to them being here. Only a
+-- fingerprint, which the picture can't be rebuilt from, so that it can't be uploaded again.
+create table app.removed_pictures (
+  id uuid primary key default gen_random_uuid(),
+  content_hash text not null,
+  perceptual_hash bit(64),
+  case_id uuid references app.moderation_cases (id) on delete set null,
+  -- The decision it came with, so that winning an appeal lifts the block too.
+  action_id uuid references app.enforcement_actions (id) on delete set null,
+  created_at timestamptz not null default now()
+);
+create index removed_pictures_content_idx on app.removed_pictures (content_hash);
+
+-- What was reported to the police or the National Crime Agency. Outlives the case it came from.
+create table app.authority_reports (
+  id uuid primary key default gen_random_uuid(),
+  case_id uuid references app.moderation_cases (id) on delete set null,
+  case_reference text not null,
+  authority text not null check (authority in ('nca', 'police', 'other')),
+  reference text not null check (char_length(reference) between 1 and 120),
+  made_by uuid not null,
+  made_at timestamptz not null default now()
+);
+create index authority_reports_case_idx on app.authority_reports (case_id);
 
 create table app.appeals (
   id uuid primary key default gen_random_uuid(),

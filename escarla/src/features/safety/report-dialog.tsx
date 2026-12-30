@@ -13,9 +13,11 @@ import { homeRegion, regions } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { emergencyCategories, limits, reportCategories, type ReportCategory } from "@/lib/vocabulary";
 import { report } from "./actions";
+import { legalRemovalHours } from "./pictured";
+import { PicturedFields } from "./pictured-fields";
 import type { ReportSource } from "./source";
 
-type Receipt = { reference: string; hours: number; blocked: boolean; grave: boolean };
+type Receipt = { reference: string; hours: number; blocked: boolean; grave: boolean; removal: boolean };
 
 /**
  * Two short steps and a receipt. The gravest reasons come first, nothing is required beyond the
@@ -53,7 +55,7 @@ function ReportSteps({ person, source, open, onOpenChange, onBlocked }: Paramete
     return (
       <Dialog open={open} onOpenChange={onOpenChange} title={t("sentTitle")}>
         <div role="status" className="grid gap-4">
-          <p>{t("sentBody", { reference: receipt.reference, hours: receipt.hours })}</p>
+          <p>{receipt.removal ? t("sentRemoval", { reference: receipt.reference, hours: legalRemovalHours }) : t("sentBody", { reference: receipt.reference, hours: receipt.hours })}</p>
           {receipt.blocked ? <p className="text-muted">{t("blocked")}</p> : null}
           {receipt.grave ? <Notice tone="caution">{t("danger", { number: emergency })}</Notice> : null}
         </div>
@@ -88,6 +90,8 @@ function ReportSteps({ person, source, open, onOpenChange, onBlocked }: Paramete
             category,
             details: form.get("details"),
             block: form.get("block"),
+            pictured: form.get("pictured") ?? undefined,
+            truth: form.get("truth"),
             source: source.kind,
             ...(source.kind === "photo" ? { photo: source.photo } : {}),
             ...(source.kind === "message" ? { message: source.message } : {}),
@@ -132,9 +136,10 @@ function ReportSteps({ person, source, open, onOpenChange, onBlocked }: Paramete
             {category && emergencyCategories.includes(category) ? (
               <Notice tone="danger">{t("danger", { number: emergency })}</Notice>
             ) : null}
+            {/* The dialog has just changed under the reader's hands, so the focus goes to what is new. */}
+            {category === "intimate_image_abuse" ? <PicturedFields fields={fields} which={source.kind === "message" && !source.message} autoFocus /> : null}
             <Field label={t("details")} hint={t("detailsHint")} error={fields.details} optional>
-              {/* The dialog has just changed under the reader's hands, so the focus goes to what is new. */}
-              <Textarea name="details" limit={limits.reportDetails} autoFocus />
+              <Textarea name="details" limit={limits.reportDetails} autoFocus={category !== "intimate_image_abuse"} />
             </Field>
             {source.kind === "message" ? <p className="type-small text-muted">{t("attached", { name })}</p> : null}
             <Switch name="block" defaultChecked label={t("block", { name })} className="border-t border-line" />

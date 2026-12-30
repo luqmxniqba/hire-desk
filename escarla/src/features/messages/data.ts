@@ -25,16 +25,15 @@ type Row = {
   veil_data: string | null;
   view_once: boolean | null;
   revealed_at: Date | string | null;
-  expires_at: Date | string | null;
 };
 
 function pictureOf(row: Row, mine: boolean): Picture | null {
   if (row.width === null || row.height === null) return null;
   const once = Boolean(row.view_once);
-  const over = row.expires_at !== null && new Date(row.expires_at).getTime() < Date.now();
   let state: Picture["state"];
-  if (mine) state = !once ? "open" : row.revealed_at ? "opened" : "sent";
-  else state = !row.revealed_at ? "veiled" : once ? (over ? "opened" : "veiled") : "open";
+  if (!row.revealed_at) state = !mine ? "veiled" : once ? "sent" : "open";
+  // Whoever has it open keeps their thirty seconds: this is what the conversation says underneath.
+  else state = once ? "opened" : "open";
   return { width: row.width, height: row.height, veil: row.veil_data ?? "", once, state };
 }
 
@@ -60,7 +59,7 @@ const selectMessages = (tx: Tx, conversation: string) =>
     .leftJoin("message_attachments as a", "a.message_id", "m.id")
     .select([
       "m.id", "m.client_id", "m.sender_id", "m.kind", "m.body_cipher", "m.state", "m.caution", "m.created_at",
-      "a.width", "a.height", "a.veil_data", "a.view_once", "a.revealed_at", "a.expires_at",
+      "a.width", "a.height", "a.veil_data", "a.view_once", "a.revealed_at",
     ])
     .where("m.conversation_id", "=", conversation);
 

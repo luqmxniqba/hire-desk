@@ -253,6 +253,9 @@ describe("keeping things no longer than promised", () => {
       await tx.insertInto("active_days").values([402, 398].map((days) => ({ user_id: ada, day: ago(days).toISOString().slice(0, 10) }))).execute();
       await tx.insertInto("email_outbox").values([91, 89].map((days) => ({ user_id: ada, template: "new_like", status: "sent", created_at: ago(days) }))).execute();
       await tx.insertInto("verifications").values([91, 89].map((days) => ({ user_id: joining.new, status: "failed" as const, provider: "simulated", provider_reference_hash: randomUUID(), started_at: ago(days) }))).execute();
+      await tx.insertInto("authority_reports").values([1828, 1826].map((days) => ({ case_reference: "EC-1", authority: "police", reference: `CAD ${days}`, made_by: colleague.owner, made_at: ago(days) }))).execute();
+      await tx.insertInto("removed_pictures").values([1828, 1826].map((days) => ({ content_hash: randomUUID(), created_at: ago(days) }))).execute();
+      await tx.insertInto("reports").values([91, 89].map((days) => ({ category: "intimate_image_abuse" as const, status: "resolved" as const, evidence_media: `test/${randomUUID()}`, removed_at: ago(days) }))).execute();
       await tx.updateTable("moderation_cases").set({ status: "closed", closed_at: ago(731) }).where("id", "=", closed).execute();
       await tx.updateTable("support_tickets").set({ status: "resolved", resolved_at: ago(731), created_at: ago(740) }).where("id", "=", resolved).execute();
       await tx.updateTable("support_tickets").set({ created_at: ago(740) }).where("id", "=", waiting).execute();
@@ -266,6 +269,7 @@ describe("keeping things no longer than promised", () => {
     const expected = {
       accounts_erased: 0, abandoned_registrations: 2, ended_conversations: 1, expired_messages: 1, opened_pictures: 1, account_activity: 1, notifications: 1,
       unsuccessful_verifications: 1, closed_reports: 1, support_requests: 1, active_days: 1, email_outbox: 1, payment_records: 0, audit_log: 0,
+      authority_reports: 1, removed_pictures: 1, taken_down: 1,
     };
     expect(await retention(true)).toEqual(expected);
     expect(await count("messages", sql`id = ${made.old}::uuid`)).toBe(1);
@@ -294,6 +298,20 @@ describe("keeping things no longer than promised", () => {
     await set(colleague.owner, 90);
     expect((await retention(true)).account_activity).toBeGreaterThan(0);
     await set(colleague.owner, 180);
+  });
+
+  it("is never shorter than the law allows, whoever asks", async () => {
+    const floors = await asSystem((tx) => tx.selectFrom("retention_policies").select(["key", "least_days"]).where("least_days", "is not", null).orderBy("key").execute());
+    expect(floors).toEqual([
+      { key: "authority_hold", least_days: 366 },
+      { key: "authority_reports", least_days: 1827 },
+      { key: "payment_records", least_days: 2557 },
+    ]);
+    const set = (key: string, days: number) => asStaff(colleague.owner, (tx) => call(tx, sql`app.set_retention(${key}, ${days}, 'As the accountant advised')`));
+    for (const { key, least_days } of floors) {
+      expect(await refusal(set(key, least_days! - 1))).toBe("retention_too_short");
+      await set(key, least_days!);
+    }
   });
 });
 

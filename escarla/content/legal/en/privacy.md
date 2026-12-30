@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 summary: What we collect, why, who sees it and how long we keep it.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## Who is responsible
@@ -26,6 +26,7 @@ updated: 2026-12-29
 | City or area | To show roughly how far apart people are. We don’t use your device’s location. | Contract |
 | Intentions, interests, languages, lifestyle, introduction, answers | Your profile, and the reasons we suggest somebody. | Contract |
 | Photographs | Your profile. We remove hidden details such as where a picture was taken. | Contract |
+| A short code worked out from each picture | To recognise a picture that’s already on another account, or one we’ve taken down. The picture can’t be rebuilt from it. | Legal obligation; legitimate interests |
 | Likes, connections, blocks, private notes | To run the service. | Contract |
 | Messages | To deliver them. They are encrypted where they are stored. | Contract |
 | Reports, evidence and decisions | To keep people safe and meet our duties under online safety law. | Legal obligation; legitimate interests |
@@ -91,7 +92,7 @@ While you have an account we keep your profile until you change or delete it. Yo
 
 {{retention}}
 
-When you delete your account we hide your profile at once, wait 30 days in case you change your mind, and then erase it. What remains is only what the law requires, such as payment records, and what we need to finish a safety case.
+When you delete your account we hide your profile at once, wait 30 days in case you change your mind, and then erase it. What remains is only what the law requires, such as payment records, and what we need to finish a safety case. When we’ve reported somebody to the police or the National Crime Agency, we keep what we know about them for a year.
 
 ## Your rights
 

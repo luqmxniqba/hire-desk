@@ -215,6 +215,7 @@
     "send": "Enviar denuncia",
     "sentTitle": "Gracias. Tenemos tu denuncia.",
     "sentBody": "Tu referencia es {reference}. Nuestro objetivo es mirarla en {hours, plural, one {# hora} other {# horas}}. Verás en Soporte cuándo se cierra.",
+    "sentRemoval": "Tu referencia es {reference}. Retiramos las imágenes íntimas en cuanto podemos y, como mucho, en {hours} horas. Te avisaremos en cuanto esté hecho.",
     "blocked": "No volveréis a veros.",
     "help": "Teléfonos de ayuda y consejos",
     "titleConversation": "Denunciar esta conversación",

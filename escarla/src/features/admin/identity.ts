@@ -4,7 +4,6 @@ import type { AccountStatus, VerificationStatus } from "@/server/db/types.genera
 import { canStaff } from "@/server/staff";
 import { verificationProvider } from "@/server/verification";
 import type { Viewer } from "@/server/viewer";
-import { day } from "./words";
 
 type Check = { status: VerificationStatus; started_at: Date; expires_at: Date | null };
 
@@ -19,8 +18,8 @@ export const latestCheck = (tx: Tx, userId: string): Promise<Check | undefined> 
     .executeTakeFirst();
 
 export function identity(check: Check | undefined): string {
-  if (check?.status === "requested") return `Check asked for on ${day(check.started_at)}`;
-  if (check?.status === "needs_review") return "Waiting for a person, under Identity checks";
+  if (check?.status === "requested") return "Waiting for their check";
+  if (check?.status === "needs_review") return "Needs a person to decide";
   if (check?.status === "verified") return !check.expires_at || check.expires_at > new Date() ? "Verified" : "Has to be checked again";
   return "Not verified";
 }

@@ -16,6 +16,16 @@ Llama al 999 en el Reino Unido o al 112 en España. Después denúncialo aquí c
 
 Nunca decimos a nadie quién le ha denunciado.
 
+## Una imagen íntima tuya
+
+Si hay en Escarla una imagen íntima tuya que nunca autorizaste, pídenos que la retiremos. Otra persona puede pedirlo por ti y nadie necesita tener una cuenta. Elige Denunciar en el perfil, la fotografía o el mensaje, o [cuéntanoslo aquí](/contact?topic=intimate).
+
+La retiramos en cuanto podemos y, como mucho, en {{removal}}. Con ella se van todas las copias que encontremos en Escarla, e impedimos que se vuelva a subir. Te avisamos en cuanto esté hecho.
+
+Si creemos que debe quedarse, porque no es una imagen íntima o porque ni sales en ella ni actúas en nombre de quien sale, te escribimos para explicarte por qué. Si crees que nos equivocamos, dínoslo: otra persona lo mirará de nuevo en {{removal_again}}.
+
+[StopNCII.org](https://stopncii.org) puede ayudarte a que no aparezca en otros sitios, y en el [Centro de seguridad](/safety#helplines) encontrarás personas con las que hablar.
+
 ## Con qué rapidez lo miramos
 
 | Tipo de denuncia | Nuestro objetivo es empezar en |
@@ -30,6 +40,8 @@ Una denuncia del primer grupo limita la cuenta al momento, antes de que nadie la
 
 Cuando denuncias un mensaje guardamos una copia sellada de ese mensaje y de los que lo rodean, para que borrar la conversación no destruya las pruebas. Cuando denuncias una fotografía, la conservamos. Solo pueden abrir las pruebas las personas que revisan el caso, y cada vez que lo hacen queda registrado.
 
+Una imagen íntima que hemos retirado se guarda durante un tiempo breve donde nadie puede verla, por si alguien recurre o la policía la necesita, y después se borra. [Cuánto tiempo conservamos las cosas](/legal/privacy#cuanto-tiempo-la-conservamos).
+
 ## Quién decide
 
 Revisores formados leen todas las denuncias. Un programa puede ordenarlas o resumir una muy larga, pero nunca decide qué pasa con una cuenta.
@@ -38,7 +50,7 @@ Los revisores pueden no hacer nada, retirar una fotografía o un mensaje, dar un
 
 ## Cuándo avisamos a otros
 
-Avisamos a la policía cuando creemos que alguien corre un riesgo de daño grave. Comunicamos el abuso y la explotación sexual infantil a la National Crime Agency. Conservamos lo que se nos exige y no avisamos a la persona denunciada.
+Avisamos a la policía cuando creemos que alguien corre un riesgo de daño grave. Comunicamos el abuso y la explotación sexual infantil a la National Crime Agency. Conservamos durante un año lo que exige la ley y no avisamos a la persona denunciada.
 
 ## Qué te contamos
 
@@ -50,7 +62,7 @@ Puede que no podamos decirte exactamente qué hicimos con otra persona.
 
 Si hemos actuado sobre tu cuenta o retirado una fotografía, el aviso explica por qué y tiene un botón para recurrir. Si denunciaste algo y crees que nos equivocamos, abre la denuncia en Soporte y cuéntanos por qué. Si no tienes cuenta, usa el formulario de contacto e indica tu referencia.
 
-El recurso lo lee alguien que no participó la primera vez. Nuestro objetivo es responder en cinco días laborables. Si nos equivocamos, lo arreglaremos y lo diremos.
+El recurso lo lee alguien que no participó la primera vez. Nuestro objetivo es responder en cinco días laborables, o en {{removal_again}} si se trata de una imagen íntima tuya. Si nos equivocamos, lo arreglaremos y lo diremos.
 
 ## Quejas sobre cómo tratamos las denuncias
 

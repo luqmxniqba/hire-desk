@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
 import { useAction } from "@/components/ui/use-action";
-import { reportCategories } from "@/lib/vocabulary";
+import { legalRemovalHours } from "@/features/safety/pictured";
+import { PicturedFields } from "@/features/safety/pictured-fields";
+import { reportCategories, type ReportCategory } from "@/lib/vocabulary";
 import { sendContactMessage } from "./actions";
 import { contactTopics, type ContactTopic } from "./topics";
 
@@ -19,7 +21,8 @@ export function ContactForm({ topic: initial, about, emergency }: {
   const t = useTranslations("site.contact");
   const categories = useTranslations("vocabulary.reportCategory");
   const [topic, setTopic] = useState<ContactTopic | "">(initial ?? "");
-  const [sent, setSent] = useState<{ reference: string | null } | null>(null);
+  const [category, setCategory] = useState<ReportCategory>("other");
+  const [sent, setSent] = useState<{ reference: string | null; removal: boolean } | null>(null);
   const done = useRef<HTMLDivElement>(null);
   const { onSubmit, pending, error, fields } = useAction(sendContactMessage, { onSuccess: setSent });
 
@@ -31,6 +34,7 @@ export function ContactForm({ topic: initial, about, emergency }: {
     return (
       <div ref={done} tabIndex={-1} className="border-t border-line-strong pt-8 outline-none">
         <h2 className="type-heading">{t("sentTitle")}</h2>
+        {sent.removal ? <p className="mt-4">{t("sentRemoval", { hours: legalRemovalHours })}</p> : null}
         <p className="mt-4 text-ink-soft">{t("sentBody", { number: emergency })}</p>
         {sent.reference ? <p className="figures-tabular mt-4 font-medium">{t("reference", { reference: sent.reference })}</p> : null}
       </div>
@@ -70,7 +74,7 @@ export function ContactForm({ topic: initial, about, emergency }: {
             {t("urgentBody", { number: emergency })}
           </Notice>
           <Field label={t("category")} error={fields.category}>
-            <Select name="category" defaultValue="other">
+            <Select name="category" value={category} onChange={(event) => setCategory(event.target.value as ReportCategory)}>
               {reportCategories.map((value) => (
                 <option key={value} value={value}>
                   {categories(value)}
@@ -80,6 +84,8 @@ export function ContactForm({ topic: initial, about, emergency }: {
           </Field>
         </>
       ) : null}
+      {topic === "intimate" ? <PicturedFields answers={["self", "represented"]} fields={fields} /> : null}
+      {topic === "report" && category === "intimate_image_abuse" ? <PicturedFields fields={fields} /> : null}
       <div className="grid gap-7 sm:grid-cols-2">
         <Field label={t("name")} error={fields.name}>
           <Input name="name" autoComplete="name" maxLength={80} required />
@@ -88,7 +94,7 @@ export function ContactForm({ topic: initial, about, emergency }: {
           <Input name="email" type="email" autoComplete="email" inputMode="email" maxLength={254} required />
         </Field>
       </div>
-      <Field label={t("message")} hint={t("messageHint")} error={fields.message}>
+      <Field label={topic === "intimate" ? t("where") : t("message")} hint={topic === "intimate" ? t("whereHint") : t("messageHint")} error={fields.message}>
         <Textarea name="message" rows={7} limit={4000} required />
       </Field>
       <Button type="submit" size="lg" pending={pending} className="justify-self-start">

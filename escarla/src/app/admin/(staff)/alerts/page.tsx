@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Alerts" };
 const meaning: Record<SignalKind, string> = {
   payment_solicitation: "Wrote about money in return for meeting, or asked for some.",
   duplicate_photo: "A photograph here is almost identical to one on another account.",
+  removed_picture: "Tried to upload an intimate picture that we’d taken down. It was refused.",
   velocity: "Did a great deal in a short time, more than people usually do by hand.",
   copied_messages: "Sent the same words to several people.",
   suspicious_link: "Shared a link that looks like a trick.",

@@ -21,7 +21,7 @@ const steps: Partial<Record<ReportCategory, string[]>> = {
     "If the account isn’t limited yet, limit it now, or ask a safety lead to. Don’t lift that until age has been settled.",
     "Never ask for a document yourself. If their age isn’t certain, use “Ask for an identity check”, beside their name.",
     "If a child may have been contacted or harmed, treat it as somebody in danger and tell the safeguarding lead now.",
-    "Never copy, download or forward a sexual image of a child. Leave it where it is, close it and tell the safeguarding lead, who reports it to the National Crime Agency.",
+    "Never copy, download or forward a sexual image of a child. Take it down, close it and tell the safeguarding lead, who reports it to the National Crime Agency.",
   ],
   coercion_or_trafficking: [
     `If somebody is at risk now, call ${regions[homeRegion].emergencyNumber}.`,
@@ -30,9 +30,10 @@ const steps: Partial<Record<ReportCategory, string[]>> = {
     "Keep everything. Don’t remove pictures or messages until the safeguarding lead agrees.",
   ],
   intimate_image_abuse: [
-    "Take the picture down first, then investigate.",
+    "If anybody in the picture could be under 18, take it down, close it and tell the safeguarding lead now. Don’t copy it or look at it again.",
+    "Take the picture down first, with every copy, then investigate. By law it has to be gone within 48 hours of a report by the person in it, or by somebody acting for them.",
+    "It only stays if it isn’t an intimate picture, or if whoever asks has nothing to do with the person in it. Write and tell them why before you close the case.",
     `Write to the person affected the same day, with the ${line("images")} and StopNCII.org, which stops the picture spreading to other sites.`,
-    "If anyone in the picture could be under 18, stop. Don’t copy it, and tell the safeguarding lead now.",
   ],
 };
 const always = ["Take the case, so nobody else assumes it’s being handled.", "Tell the safeguarding lead now, by phone.", "Write down what you did and when as you go."];

@@ -13,9 +13,15 @@ export type Pending = { client: string; text: string; at: string; problem: strin
 /** What someone was writing, kept while they look at another conversation. In memory only, never on the device. */
 const drafts = new Map<string, string>();
 
+const seen = ({ picture }: Message) => picture?.state === "open" || picture?.state === "opened";
+
 function merge(current: Message[], incoming: Message[]): Message[] {
   const byId = new Map(current.map((message) => [message.id, message]));
-  for (const message of incoming) byId.set(message.id, message);
+  for (const message of incoming) {
+    const known = byId.get(message.id);
+    // An answer that was asked for earlier can arrive later, and nobody can un-open a picture.
+    byId.set(message.id, known && message.picture && seen(known) && !seen(message) ? { ...message, picture: known.picture } : message);
+  }
   return [...byId.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
 }
 

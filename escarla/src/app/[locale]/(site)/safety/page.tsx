@@ -147,12 +147,15 @@ export default function SafetyPage() {
 
           <Section id="images" title={t("images.title")} body={t("images.body")}>
             <ol className="mt-10 border-t border-line">
-              {(["stop", "keep", "tell", "hash"] as const).map((step) => (
+              {(["stop", "keep", "tell", "down", "hash"] as const).map((step) => (
                 <li key={step} className="border-b border-line py-4">
                   {t(`images.steps.${step}`)}
                 </li>
               ))}
             </ol>
+            <Link href="/contact?topic=intimate" className="mt-6 inline-block py-2 underline decoration-ornament underline-offset-[0.35em]">
+              {t("images.action")}
+            </Link>
           </Section>
 
           <Section id="helplines" title={t("helplines.title")} body={t("helplines.body")}>

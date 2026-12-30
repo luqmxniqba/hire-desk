@@ -130,7 +130,7 @@ describe("a member", () => {
     const kept: Record<string, string[]> = {
       photos: ["storage_key", "content_hash", "perceptual_hash"],
       messages: ["body_digest"],
-      message_attachments: ["storage_key"],
+      message_attachments: ["storage_key", "content_hash", "perceptual_hash"],
       verifications: ["provider_reference_hash", "decided_by"],
       reports: ["case_id", "subject_id", "details", "evidence_cipher", "evidence_media"],
       enforcement_actions: ["case_id", "created_by"],
@@ -148,8 +148,8 @@ describe("a member", () => {
       for (const column of columns) expect(allowed, `${table}.${column}`).not.toContain(column);
     }
     for (const table of [
-      "active_days", "audit_log", "case_events", "denied_identifiers", "email_outbox", "job_runs", "marketing_spend", "media_deletions", "metrics_daily",
-      "metrics_monthly", "moderation_cases", "rate_limits", "recovery_codes", "retention_policies", "retention_runs", "risk_signals", "role_permissions",
+      "active_days", "audit_log", "authority_reports", "case_events", "denied_identifiers", "email_outbox", "job_runs", "marketing_spend", "media_deletions", "metrics_daily",
+      "metrics_monthly", "moderation_cases", "rate_limits", "recovery_codes", "removed_pictures", "retention_policies", "retention_runs", "risk_signals", "role_permissions",
       "settings", "staff",
     ]) {
       expect(readable.has(table), table).toBe(false);
@@ -207,8 +207,8 @@ describe("a colleague", () => {
   it("can call only these functions", async () => {
     expect(await functionsFor("escarla_staff")).toEqual([
       "ask_for_check", "current_mrr_minor", "decide_appeal", "decide_refund", "decide_verification", "enforce", "find_account", "is_staff", "name_subject",
-      "open_photographs", "pass_to_safety", "read_evidence", "read_held_message", "release_message", "reply_to_ticket", "reveal_contact", "review_photo",
-      "review_signal", "save_promotion", "set_price", "set_retention", "set_staff", "setting", "staff_can", "staff_member_overview", "take_down", "uid",
+      "open_photographs", "pass_to_safety", "read_evidence", "read_held_message", "record_authority_report", "release_message", "removal_due",
+      "reply_to_ticket", "reveal_contact", "review_photo", "review_signal", "save_promotion", "set_price", "set_retention", "set_staff", "setting", "staff_can", "staff_member_overview", "take_down", "uid",
       "update_case", "verify_audit_chain", "write_audit", "write_to_reporter",
     ]);
   });
@@ -220,7 +220,7 @@ describe("a colleague", () => {
 
   it("has no way to browse what members keep private, even as the owner", async () => {
     const tables = (await tablesFor("escarla_staff")).map((line) => line.split(":")[0]!);
-    for (const table of ["member_private", "likes", "favourites", "passes", "blocks", "matches", "conversations", "conversation_members", "private_notes", "message_attachments", "account_activity", "consents", "dating_preferences", "privacy_settings"]) {
+    for (const table of ["member_private", "likes", "favourites", "passes", "blocks", "matches", "conversations", "conversation_members", "private_notes", "message_attachments", "account_activity", "consents", "dating_preferences", "privacy_settings", "removed_pictures"]) {
       expect(tables, table).not.toContain(table);
     }
     const attempts = [

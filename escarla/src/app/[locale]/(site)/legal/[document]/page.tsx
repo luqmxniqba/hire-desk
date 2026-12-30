@@ -9,6 +9,7 @@ import { regionalFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { company, companyFacts } from "@/lib/company";
 import { publicMetadata } from "@/lib/seo";
+import { spanOf } from "@/lib/span";
 import { isLegalDocument, legalDocument, legalDocuments } from "@/server/content";
 import { policyFacts } from "@/server/policy";
 
@@ -35,6 +36,8 @@ export default async function LegalPage({ params }: PageProps<"/[locale]/legal/[
     response_emergency: t("hours", { count: facts.responseHours.emergency }),
     response_urgent: t("hours", { count: facts.responseHours.urgent }),
     response_routine: t("hours", { count: facts.responseHours.routine }),
+    removal: t("hours", { count: facts.removalHours.down }),
+    removal_again: t("hours", { count: facts.removalHours.again }),
     retention: (
       <div className="prose-table">
         <table>
@@ -48,7 +51,7 @@ export default async function LegalPage({ params }: PageProps<"/[locale]/legal/[
             {facts.retention.map(({ key, days }) => (
               <tr key={key}>
                 <td>{t(`retention.items.${key}`)}</td>
-                <td>{days >= 730 ? t("years", { count: Math.round(days / 365) }) : t("days", { count: days })}</td>
+                <td>{t(spanOf(days).unit, { count: spanOf(days).count })}</td>
               </tr>
             ))}
           </tbody>

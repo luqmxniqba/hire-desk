@@ -7,8 +7,8 @@ import { Field, Textarea } from "@/components/ui/field";
 import { useAction } from "@/components/ui/use-action";
 import { useFormat } from "@/i18n/format";
 import { cn } from "@/lib/cn";
-import { openEvidence, openPhotographs, readHeld, revealContact, reviewPhoto } from "./actions";
-import { ChoiceField, FormError, StaffDialog } from "./forms";
+import { openEvidence, openPhotographs, readHeld, revealContact, reviewPhoto, takeDown } from "./actions";
+import { ChoiceField, FormError, ReasonField, StaffDialog, TickField } from "./forms";
 import { photoReasons } from "./labels";
 
 /** Asks why before showing anything. The reason and the time go in the audit log before the answer comes back. */
@@ -58,7 +58,7 @@ export function EvidenceButton({ report }: { report: string }) {
       }}
       trigger={<Button variant="outline" size="sm">Open the evidence</Button>}
       title="Evidence"
-      description={evidence ? "A sealed copy, made when the report was sent. It can’t be changed." : undefined}
+      description={evidence ? "A sealed copy, kept with the report. It can’t be changed." : undefined}
       className="sm:w-[min(40rem,calc(100vw-3rem))]"
     >
       {evidence ? (
@@ -169,8 +169,22 @@ export function ContactDetails({ member }: { member: string }) {
 export type StaffPhoto = { id: string; veil: string; alt: string; status: "pending" | "approved" | "rejected"; audience: "everyone" | "connections" | "hidden" };
 const audience = { everyone: "", connections: "Connections only", hidden: "Hidden" } as const;
 
-/** Every photograph on an account, as blurred shapes until somebody says why they need to look. */
-export function MemberPhotographs({ photos, mayOpen, children }: { photos: StaffPhoto[]; mayOpen: boolean; children?: React.ReactNode }) {
+/** For an intimate picture that somebody in it never agreed to: it goes from everywhere, and stays gone. `always` when they asked. */
+export function Everywhere({ always = false, defaultChecked = false }: { always?: boolean; defaultChecked?: boolean }) {
+  if (always) return <p>Every copy on Escarla comes down with it, and it can’t be uploaded again. Whoever asked is told straight away.</p>;
+  return (
+    <div>
+      <TickField name="everywhere" defaultChecked={defaultChecked} label="Take down every copy on Escarla, and stop it being uploaded again" />
+      <p className="type-small ms-7 text-muted">For an intimate picture of somebody who never agreed to it being here. Whoever put it up can’t see it any more either.</p>
+    </div>
+  );
+}
+
+/**
+ * Every photograph on an account, as blurred shapes until somebody says why they need to look. With
+ * a `report` that came without a picture, taking one down also says that this is the one it meant.
+ */
+export function MemberPhotographs({ photos, mayOpen, report, children }: { photos: StaffPhoto[]; mayOpen: boolean; report?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const { run, pending, error, fields, reset } = useAction(openPhotographs, {
@@ -196,13 +210,18 @@ export function MemberPhotographs({ photos, mayOpen, children }: { photos: Staff
                 className="h-auto py-1"
                 title="Take this photograph down"
                 description="Nobody else will be able to see it. They’re told why, in their own language, and can appeal."
-                action={reviewPhoto}
-                values={{ photo: photo.id, decision: "decline" }}
+                {...(report ? { action: takeDown, values: { report, photo: photo.id, kind: "photo" } } : { action: reviewPhoto, values: { photo: photo.id, decision: "decline" } })}
                 confirm="Take it down"
                 tone="danger"
                 done="It’s no longer shown."
               >
                 <ChoiceField name="why" label="What they will read" empty="Choose one" options={Object.entries(photoReasons)} />
+                {report ? (
+                  <>
+                    <Everywhere always />
+                    <ReasonField label="Your reasons" hint="For colleagues and the audit log. The member never sees this." />
+                  </>
+                ) : null}
               </StaffDialog>
             ) : null}
           </li>

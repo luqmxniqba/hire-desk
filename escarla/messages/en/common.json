@@ -79,5 +79,14 @@
     "body": "Escarla keeps nothing private on this device, so it needs a connection to show your messages and connections."
   },
   "loading": "Loading",
-  "newWindow": "opens in a new window"
+  "newWindow": "opens in a new window",
+  "pictured": {
+    "question": "Is it a picture of you?",
+    "which": "If it’s in your messages, use the three dots beside the picture instead. Then we know which one you mean.",
+    "self": "Yes",
+    "represented": "No, but I’m acting for the person in it",
+    "no": "No, or there’s no picture",
+    "promise": "We’ll take it down as soon as we can, and within {hours} hours at the most, along with every copy we find on Escarla. If we think it should stay, we’ll write and tell you why.",
+    "truth": "It’s an intimate picture, the person in it never agreed to it being here and, as far as I know, what I’m saying is true."
+  }
 }

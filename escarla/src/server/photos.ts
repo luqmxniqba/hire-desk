@@ -4,6 +4,7 @@ import type { Audience, PhotoRefusal } from "@/lib/vocabulary";
 import { afterCommit, asMember, asSystem, call, sql } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { processImage, removeImage } from "@/server/media/process";
+import { refuseRemoved } from "@/server/media/removed";
 import { raiseSignal } from "@/server/safety/signals";
 import type { Viewer } from "@/server/viewer";
 
@@ -14,9 +15,6 @@ export type StoredPhoto = PhotoView & {
   width: number;
   height: number;
 };
-
-/** How many of 64 bits may differ before two photographs stop counting as the same one. */
-const nearlyIdentical = 6;
 
 /**
  * Stores a photograph for a member. The picture is rebuilt from its pixels first, then compared
@@ -35,17 +33,13 @@ export async function addPhoto(viewer: Viewer, bytes: Buffer): Promise<StoredPho
 
   const image = await processImage(bytes, "photos");
   try {
+    await refuseRemoved(viewer.userId, image);
     return await asSystem(async (tx) => {
       const twin = await tx
         .selectFrom("photos")
         .select(["id", "user_id"])
         .where("user_id", "<>", viewer.userId)
-        .where((eb) =>
-          eb.or([
-            eb("content_hash", "=", image.contentHash),
-            sql<boolean>`bit_count(perceptual_hash # ${image.perceptualHash}::bit(64)) <= ${nearlyIdentical}`,
-          ]),
-        )
+        .where(sql<boolean>`app.same_picture(content_hash, perceptual_hash, ${image.contentHash}, ${image.perceptualHash}::bit(64))`)
         .executeTakeFirst();
       const review = await call<string>(tx, sql`app.setting('photo_review') #>> '{}'`);
       const status = twin || review !== "automatic" ? "pending" : "approved";

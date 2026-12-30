@@ -48,6 +48,7 @@ export const failures: Record<string, string> = {
 export const signalKinds: Record<SignalKind, string> = {
   payment_solicitation: "Asking for payment",
   duplicate_photo: "Photograph used elsewhere",
+  removed_picture: "Picture that was taken down before",
   velocity: "Unusually fast activity",
   copied_messages: "Same message to many people",
   suspicious_link: "Suspicious link",
@@ -131,6 +132,7 @@ export const auditActions: Record<string, string> = {
   "case.note": "Note added to a case",
   "case.reopen": "Case reopened",
   "case.taken_down": "Reported picture or message taken down",
+  "case.told_authority": "Reported to the authorities",
   "case.wrote": "Message sent about a report",
   "evidence.opened": "Evidence opened",
   "member.ban": "Account closed",
@@ -168,13 +170,20 @@ export const auditActions: Record<string, string> = {
   "verification.requested": "Identity check asked for",
 };
 export const jobs: Record<string, { name: string; about: string; every: string }> = {
-  emergencies: { name: "Emergencies", about: "Tells the team again about an emergency nobody has taken", every: "10 minutes" },
+  emergencies: { name: "Emergencies", about: "Tells the team again about an emergency nobody has taken, or a picture that has to come down within a day", every: "10 minutes" },
   email: { name: "Email", about: "Tries again to send anything that didn’t go first time", every: "10 minutes" },
   memberships: { name: "Memberships", about: "Renews, retries failed payments and ends what has run out", every: "Hour" },
   suspensions: { name: "Suspensions", about: "Ends suspensions whose time is up", every: "Hour" },
   reminders: { name: "Renewal reminders", about: "Sends the notices members are owed before they pay again", every: "Day" },
   retention: { name: "Retention", about: "Deletes what has been kept long enough, and its files", every: "Day" },
   figures: { name: "Figures", about: "Counts yesterday and the month so far", every: "Day" },
+};
+/** Who we may report something to. */
+export const authorities: Record<string, string> = { nca: "National Crime Agency", police: "The police", other: "Another authority" };
+/** Who is asking for an intimate picture to go. They have declared it, and we take them at their word unless something says otherwise. */
+export const picturedAs: Record<string, string> = {
+  self: "They say the picture is of them, and that they never agreed to it being here.",
+  represented: "They say they’re acting for the person in the picture, who never agreed to it being here.",
 };
 /** What a member is told about a photograph that wasn't approved. The wording lives in profile.json. */
 export const photoReasons: Record<PhotoRefusal, string> = {

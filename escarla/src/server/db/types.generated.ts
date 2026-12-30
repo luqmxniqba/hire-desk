@@ -74,7 +74,7 @@ export type ReportCategory = (typeof reportCategoryValues)[number];
 export const reportStatusValues = ["open", "in_review", "resolved", "dismissed"] as const;
 export type ReportStatus = (typeof reportStatusValues)[number];
 
-export const signalKindValues = ["payment_solicitation", "duplicate_photo", "velocity", "copied_messages", "suspicious_link", "off_platform_pressure", "possible_minor", "coercive_language", "profile_text"] as const;
+export const signalKindValues = ["payment_solicitation", "duplicate_photo", "removed_picture", "velocity", "copied_messages", "suspicious_link", "off_platform_pressure", "possible_minor", "coercive_language", "profile_text"] as const;
 export type SignalKind = (typeof signalKindValues)[number];
 
 export const signalStatusValues = ["open", "actioned", "dismissed"] as const;
@@ -160,6 +160,16 @@ export interface AuditLogTable {
   metadata: Generated<Json>;
   previous_hash: Generated<string>;
   hash: Generated<string>;
+}
+
+export interface AuthorityReportsTable {
+  id: Generated<string>;
+  case_id: string | null;
+  case_reference: string;
+  authority: string;
+  reference: string;
+  made_by: string;
+  made_at: Generated<Timestamp>;
 }
 
 export interface BlocksTable {
@@ -317,6 +327,8 @@ export interface MessageAttachmentsTable {
   width: number;
   height: number;
   veil_data: Generated<string>;
+  content_hash: string | null;
+  perceptual_hash: string | null;
   view_once: Generated<boolean>;
   revealed_at: Timestamp | null;
   expires_at: Timestamp | null;
@@ -382,6 +394,8 @@ export interface ModerationCasesTable {
   due_at: Timestamp;
   closed_at: Timestamp | null;
   closed_by: string | null;
+  remove_by: Timestamp | null;
+  keep_until: Timestamp | null;
 }
 
 export interface NotificationSettingsTable {
@@ -563,6 +577,15 @@ export interface RefundRequestsTable {
   decision_note: string | null;
 }
 
+export interface RemovedPicturesTable {
+  id: Generated<string>;
+  content_hash: string;
+  perceptual_hash: string | null;
+  case_id: string | null;
+  action_id: string | null;
+  created_at: Generated<Timestamp>;
+}
+
 export interface ReportsTable {
   id: Generated<string>;
   case_id: string | null;
@@ -570,6 +593,7 @@ export interface ReportsTable {
   subject_id: string | null;
   category: ReportCategory;
   details: Generated<string>;
+  pictured: string | null;
   source: Generated<string>;
   message_id: string | null;
   photo_id: string | null;
@@ -585,6 +609,7 @@ export interface RetentionPoliciesTable {
   key: string;
   description: string;
   retain_days: number;
+  least_days: number | null;
   basis: string;
   updated_at: Generated<Timestamp>;
   updated_by: string | null;
@@ -756,6 +781,7 @@ export interface Database {
   appeals: AppealsTable;
   areas: AreasTable;
   audit_log: AuditLogTable;
+  authority_reports: AuthorityReportsTable;
   blocks: BlocksTable;
   case_events: CaseEventsTable;
   consents: ConsentsTable;
@@ -794,6 +820,7 @@ export interface Database {
   rate_limits: RateLimitsTable;
   recovery_codes: RecoveryCodesTable;
   refund_requests: RefundRequestsTable;
+  removed_pictures: RemovedPicturesTable;
   reports: ReportsTable;
   retention_policies: RetentionPoliciesTable;
   retention_runs: RetentionRunsTable;

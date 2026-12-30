@@ -1,7 +1,7 @@
 ---
 title: Política de privacidad
 summary: Qué recogemos, por qué, quién lo ve y cuánto tiempo lo conservamos.
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 ## Quién es el responsable
@@ -26,6 +26,7 @@ updated: 2026-12-29
 | Ciudad o zona | Para mostrar a qué distancia aproximada está cada persona. No usamos la ubicación de tu dispositivo. | Contrato |
 | Intenciones, intereses, idiomas, estilo de vida, presentación, respuestas | Tu perfil y los motivos por los que te sugerimos a alguien. | Contrato |
 | Fotografías | Tu perfil. Eliminamos datos ocultos, como el lugar donde se tomó la imagen. | Contrato |
+| Un código breve calculado a partir de cada imagen | Reconocer una imagen que ya está en otra cuenta o que hemos retirado. La imagen no se puede reconstruir a partir de él. | Obligación legal; interés legítimo |
 | «Me gusta», conexiones, bloqueos, notas privadas | Para prestar el servicio. | Contrato |
 | Mensajes | Para entregarlos. Se guardan cifrados. | Contrato |
 | Denuncias, pruebas y decisiones | Para proteger a las personas y cumplir la ley de seguridad en línea. | Obligación legal; interés legítimo |
@@ -91,7 +92,7 @@ Mientras tengas cuenta conservamos tu perfil hasta que lo cambies o lo elimines.
 
 {{retention}}
 
-Cuando eliminas tu cuenta ocultamos tu perfil al momento, esperamos 30 días por si cambias de idea y después lo borramos. Solo queda lo que exige la ley, como los registros de pago, y lo necesario para terminar un caso de seguridad.
+Cuando eliminas tu cuenta ocultamos tu perfil al momento, esperamos 30 días por si cambias de idea y después lo borramos. Solo queda lo que exige la ley, como los registros de pago, y lo necesario para terminar un caso de seguridad. Cuando hemos denunciado a alguien a la policía o a la National Crime Agency, conservamos durante un año lo que sabemos de esa persona.
 
 ## Tus derechos
 

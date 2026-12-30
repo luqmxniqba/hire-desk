@@ -595,9 +595,10 @@ begin
   returning * into saved;
 
   if p_attachment is not null then
-    insert into app.message_attachments (message_id, storage_key, width, height, veil_data, view_once)
+    insert into app.message_attachments (message_id, storage_key, width, height, veil_data, content_hash, perceptual_hash, view_once)
     values (saved.id, p_attachment ->> 'storage_key', (p_attachment ->> 'width')::integer,
       (p_attachment ->> 'height')::integer, coalesce(p_attachment ->> 'veil_data', ''),
+      p_attachment ->> 'content_hash', (p_attachment ->> 'perceptual_hash')::bit(64),
       coalesce((p_attachment ->> 'view_once')::boolean, false));
   end if;
 
@@ -714,10 +715,37 @@ as $$
   ))
 $$;
 
+-- By law an intimate picture is gone within 48 hours of a report by the person in it.
+create function app.removal_deadline() returns timestamptz
+language sql stable security definer
+set search_path = ''
+as $$ select now() + make_interval(hours => (app.setting('removal_hours') ->> 'down')::integer) $$;
+
+-- When something in a case still has to come down, by when.
+create function app.removal_due(p_case app.moderation_cases) returns timestamptz
+language sql stable security definer
+set search_path = ''
+as $$
+  select p_case.remove_by where p_case.status <> 'closed'
+    and exists (select 1 from app.reports r where r.case_id = p_case.id and r.removed_at is null)
+$$;
+
+-- Nothing about somebody is deleted while an emergency about them is open, nor for as long as the law
+-- says after they were reported to the authorities.
+create function app.on_hold(p_user uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from app.moderation_cases c
+    where c.subject_id = p_user and ((c.status <> 'closed' and c.priority = 'emergency') or c.keep_until > now())
+  )
+$$;
+
 create function app.submit_report(
   p_subject uuid, p_category app.report_category, p_details text, p_source text,
   p_message uuid default null, p_photo uuid default null, p_evidence_cipher text default null,
-  p_block boolean default false
+  p_block boolean default false, p_pictured text default null
 ) returns text
 language plpgsql security definer
 set search_path = ''
@@ -725,6 +753,7 @@ as $$
 declare
   me uuid := app.uid();
   v_priority app.priority := app.report_priority(p_category);
+  v_pictured text := case when p_category = 'intimate_image_abuse' then p_pictured end;
   v_case app.moderation_cases;
   v_report uuid;
 begin
@@ -740,13 +769,20 @@ begin
     select 1 from app.photos x where x.id = p_photo and x.user_id = p_subject
   ) then perform app.refuse('not_found'); end if;
 
-  -- Reports about one person gather in one open case, so a pattern is visible at a glance.
-  select * into v_case from app.moderation_cases
-    where subject_id = p_subject and status <> 'closed' order by opened_at desc limit 1 for update;
+  -- Reports about one person gather in one open case, so a pattern is visible at a glance. A request to
+  -- take down an intimate picture has its own, with the person who asks: it has a deadline of its own, and
+  -- the answer to it is one they can question.
+  select * into v_case from app.moderation_cases c
+    where c.subject_id = p_subject and c.status <> 'closed' and (c.remove_by is not null) = (v_pictured is not null)
+      and (v_pictured is null or exists (select 1 from app.reports r where r.case_id = c.id and r.reporter_id = me))
+    order by c.opened_at desc limit 1 for update;
   if not found then
-    insert into app.moderation_cases (subject_id, category, priority, due_at)
-    values (p_subject, p_category, v_priority, now() + app.report_deadline(v_priority)) returning * into v_case;
+    insert into app.moderation_cases (subject_id, category, priority, due_at, remove_by)
+    values (p_subject, p_category, v_priority, now() + app.report_deadline(v_priority), case when v_pictured is not null then app.removal_deadline() end)
+    returning * into v_case;
     insert into app.case_events (case_id, kind, body) values (v_case.id, 'opened', p_category::text);
+  elsif v_pictured is not null then
+    update app.moderation_cases set remove_by = coalesce(app.removal_due(v_case), app.removal_deadline()) where id = v_case.id;
   elsif v_priority > v_case.priority then
     update app.moderation_cases set priority = v_priority, category = p_category,
       due_at = least(due_at, now() + app.report_deadline(v_priority)) where id = v_case.id;
@@ -754,10 +790,10 @@ begin
   end if;
 
   insert into app.reports (
-    case_id, reporter_id, subject_id, category, details, source, message_id, photo_id, evidence_cipher, evidence_media
+    case_id, reporter_id, subject_id, category, details, pictured, source, message_id, photo_id, evidence_cipher, evidence_media
   )
   values (
-    v_case.id, me, p_subject, p_category, coalesce(p_details, ''), p_source, p_message, p_photo, p_evidence_cipher,
+    v_case.id, me, p_subject, p_category, coalesce(p_details, ''), v_pictured, p_source, p_message, p_photo, p_evidence_cipher,
     coalesce(
       (select a.storage_key from app.message_attachments a where a.message_id = p_message),
       (select x.storage_key from app.photos x where x.id = p_photo)
@@ -778,14 +814,14 @@ begin
 end
 $$;
 
--- Gone at once, unless somebody has reported it. Then it disappears for everyone but the reviewer.
+-- Gone at once, unless somebody has reported it or its owner. Then it disappears for everyone but the reviewer.
 create function app.remove_photo(p_photo uuid) returns void
 language plpgsql security definer
 set search_path = ''
 as $$
 declare me uuid := app.uid();
 begin
-  if exists (select 1 from app.reports where photo_id = p_photo and status in ('open', 'in_review')) then
+  if app.on_hold(me) or exists (select 1 from app.reports where photo_id = p_photo and status in ('open', 'in_review')) then
     update app.photos set removed_at = now(), status = 'rejected', audience = 'hidden', position = 999
       where id = p_photo and user_id = me and removed_at is null;
   else
@@ -968,7 +1004,7 @@ grant execute on function
   app.public_id_of(uuid),
   app.send_message(uuid, uuid, app.message_kind, text, app.message_state, text, jsonb, text),
   app.mark_read(uuid), app.signal_typing(uuid), app.other_read_at(uuid), app.reveal_attachment(uuid),
-  app.submit_report(uuid, app.report_category, text, text, uuid, uuid, text, boolean),
+  app.submit_report(uuid, app.report_category, text, text, uuid, uuid, text, boolean, text),
   app.report_priority(app.report_category), -- how soon we aim to look, told to whoever reports
   app.remove_photo(uuid), app.submit_appeal(uuid, text), app.viewer(), app.touch_activity(), app.member_card(uuid), app.my_connections(),
   app.my_favourites(), app.my_sent_likes(), app.my_blocks(), app.my_notifications(integer), app.find_member(text)

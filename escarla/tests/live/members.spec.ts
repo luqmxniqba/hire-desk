@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { answered, finishSetUp, picture } from "../e2e/support";
-import { expect, invent, query, register, settings, settleIn, test } from "./support";
+import { expect, invent, letter, query, register, settings, settleIn, test } from "./support";
 
 const words = (page: Page, text: string) => page.getByRole("log").getByText(text, { exact: false });
 const box = (page: Page, name: string) => page.getByRole("textbox", { name: `Message ${name}` });
@@ -109,6 +109,38 @@ test("the first owner approves two photographs, and the two people meet and talk
   await shown.getByRole("button", { name: "Close" }).click();
   await expect(b.getByRole("log").getByText("Opened", { exact: true })).toBeVisible();
 
+  // Somebody without an account says that a photograph here is an intimate picture of them. It goes, and they hear.
+  const jo = await cast.visitor();
+  const email = invent("Jo").email;
+  await jo.goto("/contact?topic=intimate");
+  await jo.getByText("Yes", { exact: true }).click();
+  await jo.getByText(/It’s an intimate picture, the person in it never agreed/).click();
+  await jo.getByLabel("Your name").fill("Jo");
+  await jo.getByLabel("Email address").fill(email);
+  await jo.getByLabel("Where is it, and what does it show?").fill("Benedict, in London. The first photograph is of me.");
+  await jo.getByRole("button", { name: "Send message" }).click();
+  await expect(jo.getByText(/We take intimate pictures down as soon as we can, and within 48 hours at the most/)).toBeVisible();
+  const [{ id: benedict } = { id: "" }] = await query<{ id: string }>("select user_id as id from app.profiles where display_name = $1", [ben.name]);
+  await staff.goto("/admin/cases");
+  await staff.getByRole("link", { name: /Intimate image abuse Nobody named .*Take down: \d+ h left/ }).click();
+  await staff.getByRole("button", { name: "Say who it’s about" }).click();
+  await dialog.getByLabel(/^Email address/).fill(`http://localhost/admin/members/${benedict}`);
+  await dialog.getByLabel("How you know").fill("The name and the city match.");
+  await dialog.getByRole("button", { name: "Name them" }).click();
+  await staff.getByRole("button", { name: "Look at the photographs" }).click();
+  await dialog.getByRole("textbox").fill("Finding the one they mean.");
+  await dialog.getByRole("button", { name: /^(Look|Open)/ }).click();
+  await staff.getByRole("button", { name: "Take down" }).first().click();
+  await dialog.getByLabel("What they will read").selectOption({ index: 1 });
+  await dialog.getByLabel("Your reasons").fill("It is them, and they never agreed to it.");
+  await dialog.getByRole("button", { name: "Take it down" }).click();
+  await expect(staff.getByText("No longer shown", { exact: true })).toBeVisible();
+  // The first email said that the message had arrived.
+  const told = await letter(email, 2);
+  expect(told.subject).toBe("We’ve done what you asked");
+  expect(told.text).toMatch(/no longer on Escarla[\s\S]*\/contact\?reference=EH-\d+/);
+  expect(told.text).not.toMatch(/intimate|Benedict/i);
+
   // Blocking closes the conversation at once, on the other person's screen as well.
   await a.getByRole("button", { name: "Options for this conversation" }).click();
   await a.getByRole("menuitem", { name: "Block Benedict" }).click();
@@ -121,6 +153,6 @@ test("every scheduled job runs", async ({ request }) => {
   const answer = await request.get("/api/cron/all", { headers: { authorization: `Bearer ${settings().cronSecret}` } });
   const { results } = (await answer.json()) as { results: { job: string; ok: boolean; detail: string }[] };
   expect(results.map(({ job, ok }) => ({ job, ok }))).toEqual(
-    ["email", "memberships", "suspensions", "reminders", "retention", "figures"].map((job) => ({ job, ok: true })),
+    ["emergencies", "email", "memberships", "suspensions", "reminders", "retention", "figures"].map((job) => ({ job, ok: true })),
   );
 });

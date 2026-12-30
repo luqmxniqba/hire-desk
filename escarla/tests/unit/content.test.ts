@@ -7,7 +7,7 @@ import { parseInline, parseMarkdown, plainText, slugify, type Block, type Inline
 import { helpArticles, helpTopics, legalDocuments, searchArticles } from "@/server/content";
 
 const content = path.join(process.cwd(), "content");
-const known = new Set<string>([...companyFacts, "retention", "response_emergency", "response_urgent", "response_routine"]);
+const known = new Set<string>([...companyFacts, "retention", "response_emergency", "response_urgent", "response_routine", "removal", "removal_again"]);
 
 const inlines = (blocks: Block[]): Inline[] => {
   const deep = (nodes: Inline[]): Inline[] => nodes.flatMap((node) => ("children" in node ? [node, ...deep(node.children)] : [node]));

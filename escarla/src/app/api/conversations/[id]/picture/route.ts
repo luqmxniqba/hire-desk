@@ -4,6 +4,7 @@ import { isSameOrigin, readPicture, refusal, requestLocale } from "@/server/api"
 import { asMember } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { processImage, removeImage } from "@/server/media/process";
+import { refuseRemoved } from "@/server/media/removed";
 import { enforceLimit } from "@/server/rate-limit";
 import { demandViewer } from "@/server/viewer";
 
@@ -31,6 +32,7 @@ export async function POST(request: Request, { params }: RouteContext<"/api/conv
 
     const image = await processImage(await readPicture(request), "attachments");
     try {
+      await refuseRemoved(viewer.userId, image);
       const result = await deliver(viewer, { kind: "image", conversation: id, client, image, once: query.get("once") === "1" });
       return Response.json({ ok: true, data: result }, { status: 201 });
     } catch (error) {

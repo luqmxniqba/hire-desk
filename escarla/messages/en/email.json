@@ -127,6 +127,18 @@
     "body": "Someone who wasn’t part of the first decision has reviewed it. Sign in to read the outcome.",
     "action": "Read the outcome"
   },
+  "report_removed": {
+    "subject": "We’ve done what you asked",
+    "title": "It’s been taken down",
+    "body": "What you asked us to remove is no longer on Escarla, and we’ve stopped it being uploaded again.\nIf something still isn’t right, sign in and write to us. The Safety Centre lists people you can talk to, at any hour.",
+    "action": "Open Support",
+    "outside": {
+      "subject": "We’ve done what you asked",
+      "title": "It’s been taken down",
+      "body": "What you asked us to remove is no longer on Escarla, and we’ve stopped it being uploaded again.\nIf something still isn’t right, write to us from the link below. The Safety Centre on our site lists people you can talk to, at any hour.",
+      "action": "Write to us"
+    }
+  },
   "support_reply": {
     "subject": "A message from Escarla",
     "title": "We’ve written to you",
@@ -265,6 +277,12 @@
       "subject": "News about Escarla emergency {reference}",
       "title": "There’s news about an emergency",
       "body": "Something new has arrived in case {reference}. Please open it now and read it.\nThis email doesn’t say what it’s about, because email isn’t private.",
+      "action": "Open the case"
+    },
+    "removal": {
+      "subject": "Escarla case {reference} has a deadline set by law",
+      "title": "A case has a deadline set by law",
+      "body": "Case {reference} has to be settled by {by}. Please open it today, take it, and follow the steps at the top of the page.\nThis email doesn’t say what it’s about, because email isn’t private.",
       "action": "Open the case"
     }
   }

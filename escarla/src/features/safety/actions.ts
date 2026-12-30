@@ -9,6 +9,7 @@ import { afterCommit, asMember, asSystem, call, sql, type Tx } from "@/server/db
 import { DomainError } from "@/server/errors";
 import { publish, userTopic } from "@/server/realtime";
 import { alertAboutReport } from "@/server/safety/alert";
+import { askedBy, checkPictured, picturedFields } from "./pictured";
 import type { EvidenceLine, ReportSource } from "./source";
 
 const publicId = z.string().regex(/^[a-zA-Z0-9]{6,32}$/, "invalid");
@@ -70,28 +71,30 @@ export const report = memberAction(
       message: uuid.optional(),
       photo: uuid.optional(),
       block: ticked,
-    }),
+      ...picturedFields,
+    }).superRefine((input, context) => checkPictured(input.category, input, context)),
     limit: "report",
     // Someone whose account is limited may still need help with another member.
     allow: ["paused", "suspended", "banned", "deletion_scheduled"],
   },
   async ({ viewer, input }) => {
     const subject = await asMember(viewer.userId, (tx) => find(tx, input.person));
+    const pictured = askedBy(input.category, input);
     const evidence = input.source === "message" ? await copyMessages(viewer.userId, subject, input.message) : null;
     const receipt = await asMember(viewer.userId, async (tx) => {
       const reference = await call<string>(
         tx,
         sql`app.submit_report(
           ${subject}::uuid, ${input.category}::app.report_category, ${input.details}, ${input.source},
-          ${input.message ?? null}::uuid, ${input.photo ?? null}::uuid, ${evidence}, ${input.block}
+          ${input.message ?? null}::uuid, ${input.photo ?? null}::uuid, ${evidence}, ${input.block}, ${pictured}
         )`,
       );
       const hours = await call<Record<"emergency" | "urgent" | "routine", number>>(tx, sql`app.setting('report_response_hours')`);
       const priority = await call<keyof typeof hours>(tx, sql`app.report_priority(${input.category}::app.report_category)`);
       if (input.block) afterCommit(() => publish({ topic: userTopic(subject), event: "connection", payload: {} }));
-      return { reference, hours: hours[priority], blocked: input.block, grave: isGrave(input.category) };
+      return { reference, hours: hours[priority], blocked: input.block, grave: isGrave(input.category), removal: pictured !== null };
     });
-    if (emergencyCategories.includes(input.category)) await alertAboutReport(receipt.reference);
+    if (emergencyCategories.includes(input.category) || pictured) await alertAboutReport(receipt.reference);
     return receipt;
   },
 );

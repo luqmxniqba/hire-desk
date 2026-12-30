@@ -79,5 +79,14 @@
     "body": "Escarla no guarda nada privado en este dispositivo, así que necesita conexión para mostrar tus mensajes y tus conexiones."
   },
   "loading": "Cargando",
-  "newWindow": "se abre en una ventana nueva"
+  "newWindow": "se abre en una ventana nueva",
+  "pictured": {
+    "question": "¿Sales tú en la imagen?",
+    "which": "Si está en vuestros mensajes, usa los tres puntos que hay junto a la imagen. Así sabremos a cuál te refieres.",
+    "self": "Sí",
+    "represented": "No, pero actúo en nombre de quien sale",
+    "no": "No, o no hay ninguna imagen",
+    "promise": "La retiraremos en cuanto podamos y, como mucho, en {hours} horas, junto con todas las copias que encontremos en Escarla. Si creemos que debe quedarse, te escribiremos para explicarte por qué.",
+    "truth": "Es una imagen íntima, quien sale en ella nunca dio permiso para que esté aquí y, que yo sepa, lo que digo es cierto."
+  }
 }

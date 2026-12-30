@@ -79,7 +79,9 @@ export async function newMember(options: Options = {}): Promise<string> {
   return id;
 }
 
-type PhotoOptions = { position?: number; audience?: "everyone" | "connections" | "hidden"; status?: "pending" | "approved" | "rejected" };
+/** What a picture looks like to the comparison that finds copies: the file itself, and 64 bits for what it shows. */
+export type Look = { content?: string; bits?: string };
+type PhotoOptions = Look & { position?: number; audience?: "everyone" | "connections" | "hidden"; status?: "pending" | "approved" | "rejected" };
 
 export async function newPhotograph(userId: string, options: PhotoOptions = {}, open?: Tx): Promise<string> {
   const add = async (tx: Tx) =>
@@ -88,7 +90,8 @@ export async function newPhotograph(userId: string, options: PhotoOptions = {}, 
         .insertInto("photos")
         .values({
           user_id: userId, position: options.position ?? 0, storage_key: `test/${randomUUID()}`, width: 1200, height: 1500,
-          alt_text: "A photograph", audience: options.audience ?? "everyone", status: options.status ?? "approved", content_hash: randomUUID(),
+          alt_text: "A photograph", audience: options.audience ?? "everyone", status: options.status ?? "approved",
+          content_hash: options.content ?? randomUUID(), perceptual_hash: options.bits ?? null,
         })
         .returning("id")
         .executeTakeFirstOrThrow()
@@ -133,25 +136,32 @@ export async function connect(one: string, other: string): Promise<string> {
 }
 
 type Sent = { message_id: string; recipient_id: string; state: "delivered" | "held" | "removed"; created_at: Date };
-type SendOptions = { kind?: "text" | "image"; state?: "delivered" | "held"; client?: string; once?: boolean };
+type SendOptions = Look & { kind?: "text" | "image"; state?: "delivered" | "held"; client?: string; once?: boolean };
 
 export const write = (from: string, conversation: string, text = "Hello", options: SendOptions = {}) =>
   asMember(from, async (tx) => {
     const { kind = "text", state = "delivered", client = randomUUID() } = options;
     const attachment = kind === "image"
-      ? JSON.stringify({ storage_key: `test/${randomUUID()}`, width: 800, height: 600, veil_data: "", view_once: options.once ?? false })
+      ? JSON.stringify({
+          storage_key: `test/${randomUUID()}`, width: 800, height: 600, veil_data: "", view_once: options.once ?? false,
+          content_hash: options.content ?? randomUUID(), ...(options.bits ? { perceptual_hash: options.bits } : {}),
+        })
       : null;
     return (await rowsOf<Sent>(tx, sql`app.send_message(${conversation}::uuid, ${client}::uuid, ${kind}::app.message_kind,
       ${seal(text, "message", conversation)}, ${state}::app.message_state, null, ${attachment}::jsonb, null)`))[0]!;
   });
 
-type ReportOptions = { category?: string; details?: string; source?: string; message?: string; photo?: string; evidence?: string; block?: boolean };
+type ReportOptions = {
+  category?: string; details?: string; source?: string; message?: string; photo?: string; evidence?: string; block?: boolean;
+  /** For an intimate picture: whoever reports it says they're in it, or act for somebody who is. */
+  pictured?: "self" | "represented";
+};
 
 /** Reports somebody and returns the case it went to. */
 export async function report(from: string, about: string, options: ReportOptions = {}): Promise<string> {
   const reference = await asMember(from, (tx) =>
     call<string>(tx, sql`app.submit_report(${about}::uuid, ${options.category ?? "harassment"}::app.report_category, ${options.details ?? "What happened"},
-      ${options.source ?? "profile"}, ${options.message ?? null}::uuid, ${options.photo ?? null}::uuid, ${options.evidence ?? null}, ${options.block ?? false})`),
+      ${options.source ?? "profile"}, ${options.message ?? null}::uuid, ${options.photo ?? null}::uuid, ${options.evidence ?? null}, ${options.block ?? false}, ${options.pictured ?? null})`),
   );
   return asSystem(async (tx) => (await tx.selectFrom("moderation_cases").select("id").where("reference", "=", reference).executeTakeFirstOrThrow()).id);
 }

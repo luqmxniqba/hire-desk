@@ -133,6 +133,54 @@ test.describe("only once", () => {
     for (const event of ["Case opened", "Escalated", "Taken", "Closed"]) await expect(staff.getByText(event, { exact: true }).first()).toBeVisible();
   });
 
+  test("an intimate picture comes down for somebody without an account, and the police can be told", async ({ cast }) => {
+    const page = await cast.visitor();
+    await page.goto("/contact?topic=intimate");
+    await page.getByLabel("Your name").fill("Jo");
+    await page.getByLabel("Email address").fill("jo-intimate@example.test");
+    await page.getByLabel("Where is it, and what does it show?").fill("Mateo, in London. The second photograph is of me.");
+    await page.getByRole("button", { name: "Send message" }).click();
+    // Both answers are needed before the law's clock can start.
+    await expect(page.getByRole("alert").filter({ hasText: /\w/ }).first()).toBeVisible();
+    await page.getByText("Yes", { exact: true }).click();
+    await page.getByText(/It’s an intimate picture, the person in it never agreed/).click();
+    await page.getByRole("button", { name: "Send message" }).click();
+    await expect(page.getByText(/within 48 hours at the most/)).toBeVisible();
+
+    const staff = await cast.enter("staff-safety", "/admin/cases");
+    const main = staff.locator("main");
+    await staff.getByRole("link", { name: /Intimate image abuse Nobody named .*Take down: \d+ h left/ }).click();
+    // It can't be set aside without a word to whoever asked.
+    await staff.getByRole("button", { name: "Close", exact: true }).click();
+    const closing = staff.getByRole("dialog", { name: "Close this case" });
+    await closing.getByLabel("What was found and decided").fill("I don’t think it is an intimate picture.");
+    await closing.getByRole("button", { name: "Close the case" }).click();
+    await expect(closing.getByText("Write to whoever asked for the picture to go first", { exact: false })).toBeVisible();
+    await staff.keyboard.press("Escape");
+
+    await decide(staff, main, "Say who it’s about", async (dialog) => {
+      await dialog.getByLabel(/^Email address/).fill(addressOf("mateo"));
+      await dialog.getByLabel("How you know").fill("The name and the city match.");
+    }, "Name them");
+    await decide(staff, main, "Look at the photographs", (dialog) => dialog.getByLabel("Why do you need to see it?").fill("Finding the one they mean"), "Open them");
+    await staff.getByRole("button", { name: "Take down" }).last().click();
+    const removal = staff.getByRole("dialog", { name: "Take this photograph down" });
+    await removal.getByLabel("What they will read").selectOption({ index: 1 });
+    await removal.getByLabel("Your reasons").fill("It is them, and they never agreed to it.");
+    await removal.getByRole("button", { name: "Take it down" }).click();
+    await expect(removal).toBeHidden();
+    await expect(staff.getByText("No longer shown", { exact: true })).toBeVisible();
+    await expect(staff.getByText(/Take down: /)).toHaveCount(0);
+
+    await decide(staff, main, "Say who was told", async (dialog) => {
+      await dialog.getByLabel("Who was told").selectOption({ label: "The police" });
+      await dialog.getByLabel("The reference they gave").fill("CAD 1842");
+    }, "Save it");
+    await expect(staff.getByText(/Nothing about Mateo is deleted before/)).toBeVisible();
+    await decide(staff, main, "Close", (dialog) => dialog.getByLabel("What was found and decided").fill("Down, and reported."), "Close the case");
+    for (const event of ["Member named", "Taken down", "Copies", "Reported to the authorities", "Closed"]) await expect(staff.getByText(event, { exact: true }).first()).toBeVisible();
+  });
+
   test("a price and an offer change on the site as soon as they are saved", async ({ cast }) => {
     const owner = await cast.enter("staff-owner", "/admin/prices");
     const site = await cast.visitor();
@@ -348,7 +396,7 @@ test.describe("only once", () => {
     // Only the specialist can settle an age. The member does one check, although their account is limited.
     await staff.goto(address);
     await decide(staff, staff.locator("main"), "Ask for an identity check", (dialog) => dialog.getByLabel("Your reasons").fill("They look younger than the age they gave."), "Ask for it");
-    await expect(staff.getByText(/^Check asked for on/)).toBeVisible();
+    await expect(staff.getByText("Waiting for their check")).toBeVisible();
     await member.goto("/notifications");
     await member.getByText("Please confirm your age and identity").click();
     await member.waitForURL(/\/welcome\/verify$/);

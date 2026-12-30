@@ -1,5 +1,6 @@
 import "server-only";
 import { asStaff, sql } from "@/server/db";
+import { removalDue } from "@/server/safety/removal";
 import { canStaff } from "@/server/staff";
 import type { Viewer } from "@/server/viewer";
 import { plural } from "./words";
@@ -52,12 +53,19 @@ export async function readQueues(viewer: Viewer): Promise<Queue[]> {
         .where("c.status", "<>", "closed")
         .where(news, "is not", null)
         .executeTakeFirstOrThrow();
+      const up = await tx
+        .selectFrom("moderation_cases as c")
+        .select(({ fn }) => [fn.countAll<number>().as("n"), fn.min("c.remove_by").as("by")])
+        .where(removalDue, "is not", null)
+        .executeTakeFirstOrThrow();
       const notes = [
+        ...(Number(up.n) > 0 ? [`${plural(Number(up.n), "picture has", "pictures have")} to come down`] : []),
         ...(Number(row.unanswered) > 0 ? [`${plural(Number(row.unanswered), "hasn’t", "haven’t")} had a first response`] : []),
         ...(Number(heard.n) > 0 ? [`${plural(Number(heard.n), "has", "have")} something new`] : []),
       ];
       queues.push({
-        href: "/admin/cases", name: "Cases", waiting: Number(row.open), emergencies: Number(row.emergencies), due: iso(row.due),
+        href: "/admin/cases", name: "Cases", waiting: Number(row.open), emergencies: Number(row.emergencies),
+        due: iso([row.due, up.by].filter((date) => date !== null).sort((one, other) => +new Date(one) - +new Date(other))[0]),
         note: notes.join(", ") || "All have had a first response",
       });
     }

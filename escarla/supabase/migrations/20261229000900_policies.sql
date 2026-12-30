@@ -196,7 +196,7 @@ grant select (id, user_id, status, provider, over_18, photo_matched, failure_cod
   on app.verifications to escarla_staff;
 create policy "staff read verifications" on app.verifications for select to escarla_staff using (app.staff_can('verification.read'));
 
-grant select (id, case_id, reporter_id, subject_id, category, details, source, message_id, photo_id, status, removed_at, created_at, resolved_at)
+grant select (id, case_id, reporter_id, subject_id, category, details, pictured, source, message_id, photo_id, status, removed_at, created_at, resolved_at)
   on app.reports to escarla_staff;
 create policy "staff read reports" on app.reports for select to escarla_staff using (app.staff_can('reports.read'));
 
@@ -206,6 +206,9 @@ create policy "staff read cases" on app.moderation_cases for select to escarla_s
 create policy "staff store suggestions" on app.moderation_cases for update to escarla_staff
   using (app.staff_can('cases.manage')) with check (app.staff_can('cases.manage'));
 create policy "staff read case events" on app.case_events for select to escarla_staff using (app.staff_can('reports.read'));
+grant select on app.authority_reports to escarla_staff;
+create policy "staff read reports to the authorities" on app.authority_reports for select to escarla_staff using (app.staff_can('reports.read'));
+grant execute on function app.removal_due(app.moderation_cases) to escarla_staff;
 create policy "staff read enforcement" on app.enforcement_actions for select to escarla_staff using (app.staff_can('reports.read'));
 create policy "staff read appeals" on app.appeals for select to escarla_staff using (app.staff_can('reports.read'));
 
@@ -389,8 +392,12 @@ begin
   insert into app.support_messages (ticket_id, author_kind, author_id, body) values (p_ticket, 'member', p_author, p_body);
   if v_case is null then return; end if;
   insert into app.case_events (case_id, kind) values (v_case, 'replied');
+  -- Whoever asked us to take down an intimate picture of them gets a second look sooner than anybody else.
   update app.moderation_cases set status = 'open', assigned_to = null, closed_at = null, outcome = null,
-    due_at = now() + app.report_deadline(priority) where id = v_case and status = 'closed';
+    due_at = now() + case when remove_by is null then app.report_deadline(priority)
+      else make_interval(hours => (app.setting('removal_hours') ->> 'again')::integer) end,
+    remove_by = case when remove_by is not null then app.removal_deadline() end
+    where id = v_case and status = 'closed';
   if found then
     update app.reports set status = 'open', resolved_at = null where case_id = v_case;
     insert into app.case_events (case_id, kind) values (v_case, 'reopened');

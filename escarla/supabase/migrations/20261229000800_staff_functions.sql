@@ -158,41 +158,116 @@ $$;
 
 -- Photographs ------------------------------------------------------------------------------------
 
+-- Two pictures count as one if they are the same file, or differ only by size, quality or a light edit.
+create function app.same_picture(a_content text, a_bits bit(64), b_content text, b_bits bit(64)) returns boolean
+language sql immutable
+set search_path = ''
+as $$ select coalesce(a_content = b_content, false) or coalesce(bit_count(a_bits # b_bits) <= 6, false) $$;
+
 -- Declining a photograph nobody has seen yet is a review. Taking down one that was on show is a decision
--- about the member, which they can read and appeal like any other.
+-- about the member, which they can read and appeal like any other. An intimate picture that somebody in it
+-- never agreed to goes from everywhere: its owner can't see it any more either, and every copy goes with it.
+-- Returns what happened to whom, so that the server can tell them.
 create function app.review_photo(
-  p_photo uuid, p_approve boolean, p_reason text default null,
-  p_message text default '', p_category app.report_category default 'other', p_case uuid default null
-) returns void
+  p_photo uuid, p_approve boolean, p_reason text default null, p_messages jsonb default '{}'::jsonb,
+  p_category app.report_category default 'other', p_case uuid default null, p_everywhere boolean default false
+) returns table (owner_id uuid, conversation_id uuid, message_id uuid, decided boolean)
 language plpgsql security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
 declare
   me uuid := app.require_permission('cases.manage');
-  target uuid;
-  previous app.photo_status;
+  item record;
   v_action uuid;
 begin
-  select user_id, status into target, previous from app.photos where id = p_photo for update;
+  select f.user_id, f.status, f.content_hash, f.perceptual_hash, a.locale into item
+    from app.photos f join app.accounts a on a.id = f.user_id where f.id = p_photo for update of f;
   if not found then perform app.refuse('not_found'); end if;
-  if target = me then perform app.refuse('not_permitted'); end if;
-  update app.photos set status = case when p_approve then 'approved'::app.photo_status else 'rejected'::app.photo_status end,
-    rejection_reason = case when p_approve then null else p_reason end where id = p_photo;
+  if item.user_id = me then perform app.refuse('not_permitted'); end if;
+  update app.photos f set status = case when p_approve then 'approved'::app.photo_status else 'rejected'::app.photo_status end,
+    rejection_reason = case when p_approve then null else p_reason end,
+    removed_at = case when p_everywhere then coalesce(f.removed_at, now()) else f.removed_at end
+    where f.id = p_photo;
   if p_approve then
     perform app.write_audit('photo.approved', 'photo', p_photo::text, p_reason);
     -- Good news needs no notification, only a page that no longer says "waiting".
-    perform app.broadcast('user:' || target::text, 'notification', '{"kind":"photo"}'::jsonb);
-  elsif previous = 'approved' then
-    insert into app.enforcement_actions (user_id, case_id, photo_id, kind, category, member_message, created_by)
-    values (target, p_case, p_photo, 'photo_removal', p_category, p_message, me) returning id into v_action;
-    perform app.write_audit('photo.taken_down', 'photo', p_photo::text, p_reason);
-    perform app.notify(target, 'safety', null, v_action, '{"action":"photo_removal"}'::jsonb);
+    perform app.broadcast('user:' || item.user_id::text, 'notification', '{"kind":"photo"}'::jsonb);
   else
-    perform app.write_audit('photo.rejected', 'photo', p_photo::text, p_reason);
-    perform app.notify(target, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
+    update app.reports r set removed_at = now() where r.photo_id = p_photo and r.removed_at is null;
+    if item.status = 'approved' then
+      insert into app.enforcement_actions (user_id, case_id, photo_id, kind, category, member_message, created_by)
+      values (item.user_id, p_case, p_photo, 'photo_removal', p_category, coalesce(p_messages ->> item.locale, p_messages ->> 'en', ''), me)
+      returning id into v_action;
+      perform app.write_audit('photo.taken_down', 'photo', p_photo::text, p_reason);
+      perform app.notify(item.user_id, 'safety', null, v_action, '{"action":"photo_removal"}'::jsonb);
+    else
+      perform app.write_audit('photo.rejected', 'photo', p_photo::text, p_reason);
+      perform app.notify(item.user_id, 'photo', null, p_photo, jsonb_build_object('reason', p_reason));
+    end if;
+  end if;
+  return query select item.user_id, null::uuid, null::uuid, v_action is not null;
+  if p_everywhere then
+    return query select * from app.clear_copies(item.content_hash, item.perceptual_hash, p_reason, p_messages, p_case, v_action);
   end if;
 end
 $$;
+
+-- Whoever received the message no longer sees it, and whoever sent it sees that it was removed.
+create function app.remove_message(p_message uuid) returns uuid
+language plpgsql security definer
+set search_path = ''
+as $$
+declare v_conversation uuid;
+begin
+  update app.messages set state = 'removed' where id = p_message returning conversation_id into v_conversation;
+  delete from app.message_attachments where message_id = p_message;
+  update app.reports set removed_at = now() where message_id = p_message and removed_at is null;
+  perform app.broadcast('conversation:' || v_conversation::text, 'message', jsonb_build_object('id', p_message));
+  return v_conversation;
+end
+$$;
+
+-- Takes down every copy of a picture, on profiles and in conversations, and keeps it from being uploaded again.
+create function app.clear_copies(p_content text, p_bits bit(64), p_reason text, p_messages jsonb, p_case uuid, p_action uuid)
+returns table (owner_id uuid, conversation_id uuid, message_id uuid, decided boolean)
+language plpgsql security definer
+set search_path = ''
+as $$
+#variable_conflict use_column
+declare
+  item record;
+  n integer := 0;
+begin
+  insert into app.removed_pictures (content_hash, perceptual_hash, case_id, action_id) values (p_content, p_bits, p_case, p_action);
+  for item in
+    select f.id, f.status from app.photos f
+    where f.removed_at is null and app.same_picture(f.content_hash, f.perceptual_hash, p_content, p_bits)
+  loop
+    if item.status <> 'rejected' then
+      return query select * from app.review_photo(item.id, false, p_reason, p_messages, 'intimate_image_abuse', p_case);
+    end if;
+    update app.photos set removed_at = now() where id = item.id;
+    n := n + 1;
+  end loop;
+  for item in
+    select m.id, m.sender_id from app.message_attachments a join app.messages m on m.id = a.message_id
+    where app.same_picture(a.content_hash, a.perceptual_hash, p_content, p_bits)
+  loop
+    return query select item.sender_id, app.remove_message(item.id), item.id, false;
+    n := n + 1;
+  end loop;
+  if p_case is not null then
+    insert into app.case_events (case_id, actor_id, kind, body) values (p_case, app.uid(), 'copies', n::text);
+  end if;
+end
+$$;
+
+-- For the server, when somebody uploads a picture.
+create function app.picture_was_removed(p_content text, p_bits bit(64)) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$ select exists (select 1 from app.removed_pictures r where app.same_picture(r.content_hash, r.perceptual_hash, p_content, p_bits)) $$;
 
 -- Where the files behind some photographs are kept, for somebody who has said why they need to look.
 create function app.open_photographs(p_photos uuid[], p_reason text) returns table (id uuid, storage_key text)
@@ -222,6 +297,15 @@ end
 $$;
 
 -- Returns the member whose account opened again because this case closed, so that they can be told.
+-- Whether anybody who reported something in a case can still be written to.
+create function app.can_be_answered(p_case uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$
+  select exists (select 1 from app.reports r where r.case_id = p_case and r.reporter_id is not null)
+    or exists (select 1 from app.support_tickets t where t.case_id = p_case and t.user_id is null)
+$$;
+
 create function app.update_case(p_case uuid, p_action text, p_note text default '', p_assignee uuid default null) returns uuid
 language plpgsql security definer
 set search_path = ''
@@ -239,6 +323,12 @@ begin
     perform app.require_fresh_eyes(current_case, me);
     -- Somebody senior has to have looked at every emergency.
     if current_case.priority = 'emergency' and not app.staff_can('members.suspend') then perform app.refuse('case_needs_safety_lead'); end if;
+    -- If a picture somebody wants gone is to stay, they hear why first, because they can question it.
+    if app.removal_due(current_case) is not null and app.can_be_answered(p_case) and not exists (
+      select 1 from app.support_messages m join app.support_tickets t on t.id = m.ticket_id
+      where t.case_id = p_case and m.author_kind = 'staff' and m.created_at > coalesce(
+        (select max(e.created_at) from app.case_events e where e.case_id = p_case and e.kind = 'reopened'), '-infinity')
+    ) then perform app.refuse('case_needs_answer'); end if;
   end if;
 
   if p_action = 'assign' then
@@ -275,7 +365,8 @@ begin
     perform app.notify(r.reporter_id, 'safety', null, p_case, '{"outcome":"reviewed"}'::jsonb)
       from (select distinct reporter_id from app.reports where case_id = p_case and reporter_id is not null) r;
   elsif p_action = 'reopen' then
-    update app.moderation_cases set status = 'in_review', closed_at = null, closed_by = null, outcome = null where id = p_case;
+    update app.moderation_cases set status = 'in_review', closed_at = null, closed_by = null, outcome = null,
+      remove_by = case when remove_by is not null then app.removal_deadline() end where id = p_case;
     update app.reports set status = 'in_review', resolved_at = null where case_id = p_case;
     insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'reopened', p_note);
   else
@@ -307,31 +398,74 @@ end
 $$;
 
 -- Takes down the photograph or the message that was reported, so that nobody can see it again. The copy kept
--- as evidence stays until the report itself is deleted. Returns the conversation it was in, if there was one.
-create function app.take_down(p_report uuid, p_why text, p_message text, p_reason text) returns uuid
+-- as evidence stays until the report itself is deleted. `p_photo` is for a report that came without a picture,
+-- once the reviewer has found which one it means. Returns what came down and from whom.
+create function app.take_down(
+  p_report uuid, p_why text, p_messages jsonb, p_reason text, p_everywhere boolean default false, p_photo uuid default null
+) returns table (owner_id uuid, conversation_id uuid, message_id uuid, decided boolean)
 language plpgsql security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
 declare
   me uuid := app.require_permission('cases.manage');
   why text := app.require_reason(p_reason);
   item app.reports;
-  v_conversation uuid;
+  picture record;
+  v_everywhere boolean;
 begin
-  select * into item from app.reports where id = p_report and removed_at is null for update;
-  if not found or num_nonnulls(item.photo_id, item.message_id) = 0 then perform app.refuse('not_found'); end if;
-  if item.photo_id is not null then
-    if not exists (select 1 from app.photos where id = item.photo_id and status = 'approved') then perform app.refuse('not_found'); end if;
-    perform app.review_photo(item.photo_id, false, p_why, p_message, item.category, item.case_id);
-  else
-    update app.messages set state = 'removed' where id = item.message_id returning conversation_id into v_conversation;
-    delete from app.message_attachments where message_id = item.message_id;
-    perform app.broadcast('conversation:' || v_conversation::text, 'message', jsonb_build_object('id', item.message_id));
+  if p_photo is not null then
+    update app.reports r set photo_id = f.id, evidence_media = f.storage_key from app.photos f
+      where r.id = p_report and num_nonnulls(r.photo_id, r.message_id) = 0 and f.id = p_photo and f.user_id = r.subject_id;
   end if;
-  update app.reports set removed_at = now() where photo_id = item.photo_id or message_id = item.message_id;
+  select * into item from app.reports r where r.id = p_report and r.removed_at is null for update;
+  if not found or num_nonnulls(item.photo_id, item.message_id) = 0 then perform app.refuse('not_found'); end if;
   insert into app.case_events (case_id, actor_id, kind, body) values (item.case_id, me, 'removed', why);
+  -- When it's the person in the picture who asks, every copy goes. The law leaves no choice.
+  v_everywhere := p_everywhere or item.pictured is not null;
+  if item.photo_id is not null then
+    select f.status, f.content_hash, f.perceptual_hash into picture from app.photos f where f.id = item.photo_id;
+    if picture.status <> 'rejected' then
+      return query select * from app.review_photo(item.photo_id, false, p_why, p_messages, item.category, item.case_id, v_everywhere);
+    elsif v_everywhere then
+      -- Its owner took it off first, or it had already been declined. Copies may still be elsewhere.
+      update app.reports r set removed_at = now() where r.photo_id = item.photo_id and r.removed_at is null;
+      return query select * from app.clear_copies(picture.content_hash, picture.perceptual_hash, p_why, p_messages, item.case_id, null);
+    else
+      perform app.refuse('not_found');
+    end if;
+  else
+    select a.content_hash, a.perceptual_hash into picture from app.message_attachments a where a.message_id = item.message_id;
+    return query select item.subject_id, app.remove_message(item.message_id), item.message_id, false;
+    if v_everywhere and picture.content_hash is not null then
+      return query select * from app.clear_copies(picture.content_hash, picture.perceptual_hash, p_why, p_messages, item.case_id, null);
+    end if;
+  end if;
+  -- Somebody who asked for a picture of them to go is told the moment it has.
+  if item.pictured is not null and item.reporter_id is not null then
+    perform app.notify(item.reporter_id, 'safety', null, item.case_id, '{"outcome":"removed"}'::jsonb);
+  end if;
   perform app.write_audit('case.taken_down', 'case', item.case_id::text, why);
-  return v_conversation;
+end
+$$;
+
+-- Notes what was reported to the police or the National Crime Agency. From then on everything about the person
+-- is kept for as long as the law says, whatever anybody deletes in the meantime.
+create function app.record_authority_report(p_case uuid, p_authority text, p_reference text) returns void
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  me uuid := app.require_permission('members.suspend');
+  item app.moderation_cases;
+begin
+  select * into item from app.moderation_cases where id = p_case for update;
+  if not found then perform app.refuse('not_found'); end if;
+  insert into app.authority_reports (case_id, case_reference, authority, reference, made_by)
+  values (p_case, item.reference, p_authority, btrim(p_reference), me);
+  update app.moderation_cases set keep_until = now() + make_interval(days => app.retention_days('authority_hold')) where id = p_case;
+  insert into app.case_events (case_id, actor_id, kind, body) values (p_case, me, 'told_authority', p_authority || ':' || btrim(p_reference));
+  perform app.write_audit('case.told_authority', 'case', p_case::text, null, jsonb_build_object('authority', p_authority, 'reference', btrim(p_reference)));
 end
 $$;
 
@@ -446,6 +580,11 @@ begin
     decided_at = now(), decided_by = me, decision_note = why where id = p_appeal;
   if p_overturn then
     update app.enforcement_actions set revoked_at = now() where id = item.action_id;
+    -- It may be uploaded again. One that went from its owner's sight in the same moment as the decision
+    -- comes back; one they have deleted since doesn't.
+    delete from app.removed_pictures where action_id = item.action_id;
+    update app.photos f set removed_at = null from app.enforcement_actions e
+      where f.id = item.photo_id and e.id = item.action_id and f.removed_at = e.created_at;
     update app.photos set status = 'approved', rejection_reason = null where id = item.photo_id and removed_at is null;
     perform app.settle_account(item.user_id);
   end if;
@@ -616,12 +755,13 @@ as $$
 declare
   me uuid := app.require_permission('retention.manage');
   why text := app.require_reason(p_reason);
-  previous integer;
+  previous record;
 begin
-  select retain_days into previous from app.retention_policies where key = p_key for update;
+  select retain_days, least_days into previous from app.retention_policies where key = p_key for update;
   if not found then perform app.refuse('not_found'); end if;
+  if p_days < previous.least_days then perform app.refuse('retention_too_short'); end if;
   update app.retention_policies set retain_days = p_days, updated_at = now(), updated_by = me where key = p_key;
-  perform app.write_audit('retention.changed', 'policy', p_key, why, jsonb_build_object('from', previous, 'to', p_days));
+  perform app.write_audit('retention.changed', 'policy', p_key, why, jsonb_build_object('from', previous.retain_days, 'to', p_days));
 end
 $$;
 
@@ -670,11 +810,11 @@ $$;
 grant execute on function
   app.reveal_contact(uuid, text), app.find_account(text), app.staff_member_overview(uuid), app.open_photographs(uuid[], text),
   app.decide_verification(uuid, boolean, text), app.ask_for_check(uuid, text, uuid),
-  app.review_photo(uuid, boolean, text, text, app.report_category, uuid), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
+  app.review_photo(uuid, boolean, text, jsonb, app.report_category, uuid, boolean), app.update_case(uuid, text, text, uuid), app.read_evidence(uuid, text),
   app.enforce(uuid, app.enforcement_kind, app.report_category, text, text, uuid, integer),
   app.decide_appeal(uuid, boolean, text), app.review_signal(uuid, app.signal_status, text),
   app.release_message(uuid, boolean, text), app.reply_to_ticket(uuid, text, boolean),
-  app.name_subject(uuid, uuid, text), app.take_down(uuid, text, text, text), app.write_to_reporter(uuid, text, text), app.pass_to_safety(uuid, app.report_category, text),
+  app.name_subject(uuid, uuid, text), app.take_down(uuid, text, jsonb, text, boolean, uuid), app.record_authority_report(uuid, text, text), app.write_to_reporter(uuid, text, text), app.pass_to_safety(uuid, app.report_category, text),
   app.set_price(text, app.billing_interval, char, integer, text),
   app.save_promotion(text, smallint, smallint, text, app.billing_interval, timestamptz, integer, boolean),
   app.decide_refund(uuid, boolean, text), app.set_retention(text, integer, text),
@@ -682,6 +822,16 @@ grant execute on function
 to escarla_staff;
 
 -- Scheduled work, run only by the server ------------------------------------------------------------
+
+create function app.conversation_on_hold(p_conversation uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$ select coalesce(bool_or(app.on_hold(cm.user_id)), false) from app.conversation_members cm where cm.conversation_id = p_conversation $$;
+
+create function app.is_reported(p_message uuid) returns boolean
+language sql stable security definer
+set search_path = ''
+as $$ select exists (select 1 from app.reports r where r.message_id = p_message and r.status in ('open', 'in_review')) $$;
 
 create function app.purge_account(p_user uuid) returns void
 language plpgsql security definer
@@ -704,20 +854,22 @@ as $$ select coalesce((select retain_days from app.retention_policies where key 
 -- nobody has to join in order to be heard. Called by the server only.
 create function app.receive_contact(
   p_name text, p_email_cipher text, p_locale text, p_topic text, p_subject text, p_body text,
-  p_category app.report_category default null
+  p_category app.report_category default null, p_pictured text default null
 ) returns text
 language plpgsql security definer
 set search_path = ''
 as $$
 declare
   v_priority app.priority := case when p_category is null then 'routine' else app.report_priority(p_category) end;
+  v_pictured text := case when p_category = 'intimate_image_abuse' then p_pictured end;
   v_case uuid;
   v_ticket app.support_tickets;
 begin
   if p_category is not null then
-    insert into app.moderation_cases (category, priority, due_at)
-    values (p_category, v_priority, now() + app.report_deadline(v_priority)) returning id into v_case;
-    insert into app.reports (case_id, category, details, source) values (v_case, p_category, left(p_body, 2000), 'support');
+    insert into app.moderation_cases (category, priority, due_at, remove_by)
+    values (p_category, v_priority, now() + app.report_deadline(v_priority), case when v_pictured is not null then app.removal_deadline() end)
+    returning id into v_case;
+    insert into app.reports (case_id, category, details, pictured, source) values (v_case, p_category, left(p_body, 2000), v_pictured, 'support');
     insert into app.case_events (case_id, kind, body) values (v_case, 'opened', p_category::text);
   end if;
   insert into app.support_tickets (contact_name, contact_cipher, locale, case_id, topic, subject, priority)
@@ -731,10 +883,7 @@ create function app.erasure_due(p_account app.accounts) returns boolean
 language sql stable security definer
 set search_path = ''
 as $$
-  select p_account.status = 'deletion_scheduled' and p_account.deletion_due_at <= now() and not exists (
-    select 1 from app.moderation_cases c
-    where c.subject_id = p_account.id and c.status <> 'closed' and c.priority = 'emergency'
-  )
+  select p_account.status = 'deletion_scheduled' and p_account.deletion_due_at <= now() and not app.on_hold(p_account.id)
 $$;
 
 -- Somebody who gave an address and never confirmed it, or confirmed it and never finished joining.
@@ -777,8 +926,10 @@ begin
 
   -- Ended conversations stay briefly so either person can still report what happened in them.
   cutoff := now() - make_interval(days => app.retention_days('ended_conversations'));
-  select count(*) into n from app.matches where status = 'ended' and ended_at < cutoff;
-  if not p_dry_run then delete from app.matches where status = 'ended' and ended_at < cutoff; end if;
+  select count(*) into n from app.matches where status = 'ended' and ended_at < cutoff and not app.on_hold(user_a) and not app.on_hold(user_b);
+  if not p_dry_run then
+    delete from app.matches where status = 'ended' and ended_at < cutoff and not app.on_hold(user_a) and not app.on_hold(user_b);
+  end if;
   results := results || jsonb_build_object('ended_conversations', n);
 
   -- The shorter of the two people's choices applies to a shared conversation.
@@ -786,25 +937,30 @@ begin
     where m.created_at < now() - (
       select make_interval(days => min(s.message_retention_days)) from app.conversation_members cm
       join app.privacy_settings s on s.user_id = cm.user_id where cm.conversation_id = m.conversation_id
-    );
+    ) and not app.conversation_on_hold(m.conversation_id);
   if not p_dry_run then
     delete from app.messages m
       where m.created_at < now() - (
         select make_interval(days => min(s.message_retention_days)) from app.conversation_members cm
         join app.privacy_settings s on s.user_id = cm.user_id where cm.conversation_id = m.conversation_id
-      );
+      ) and not app.conversation_on_hold(m.conversation_id);
   end if;
   results := results || jsonb_build_object('expired_messages', n);
 
   -- A picture to be opened once is kept for a day afterwards, so it can still be reported.
   cutoff := now() - interval '1 day';
-  select count(*) into n from app.message_attachments where view_once and expires_at < cutoff;
-  if not p_dry_run then delete from app.message_attachments where view_once and expires_at < cutoff; end if;
+  -- One that was reported stays until the report is settled, so that copies of it can still be found.
+  select count(*) into n from app.message_attachments a join app.messages m on m.id = a.message_id
+    where a.view_once and a.expires_at < cutoff and not app.is_reported(m.id) and not app.conversation_on_hold(m.conversation_id);
+  if not p_dry_run then
+    delete from app.message_attachments a using app.messages m
+      where m.id = a.message_id and a.view_once and a.expires_at < cutoff and not app.is_reported(m.id) and not app.conversation_on_hold(m.conversation_id);
+  end if;
   results := results || jsonb_build_object('opened_pictures', n);
 
   cutoff := now() - make_interval(days => app.retention_days('account_activity'));
-  select count(*) into n from app.account_activity where occurred_at < cutoff;
-  if not p_dry_run then delete from app.account_activity where occurred_at < cutoff; end if;
+  select count(*) into n from app.account_activity where occurred_at < cutoff and not app.on_hold(user_id);
+  if not p_dry_run then delete from app.account_activity where occurred_at < cutoff and not app.on_hold(user_id); end if;
   results := results || jsonb_build_object('account_activity', n);
 
   cutoff := now() - make_interval(days => app.retention_days('notifications'));
@@ -813,17 +969,30 @@ begin
   results := results || jsonb_build_object('notifications', n);
 
   cutoff := now() - make_interval(days => app.retention_days('unsuccessful_verifications'));
-  select count(*) into n from app.verifications where status in ('started', 'failed', 'expired') and started_at < cutoff;
-  if not p_dry_run then delete from app.verifications where status in ('started', 'failed', 'expired') and started_at < cutoff; end if;
+  select count(*) into n from app.verifications where status in ('started', 'failed', 'expired') and started_at < cutoff and not app.on_hold(user_id);
+  if not p_dry_run then
+    delete from app.verifications where status in ('started', 'failed', 'expired') and started_at < cutoff and not app.on_hold(user_id);
+  end if;
   results := results || jsonb_build_object('unsuccessful_verifications', n);
 
   cutoff := now() - make_interval(days => app.retention_days('closed_reports'));
-  select count(*) into n from app.moderation_cases where status = 'closed' and closed_at < cutoff;
+  select count(*) into n from app.moderation_cases where status = 'closed' and closed_at < cutoff and coalesce(keep_until, '-infinity') < now();
   if not p_dry_run then
-    delete from app.reports r using app.moderation_cases c where r.case_id = c.id and c.status = 'closed' and c.closed_at < cutoff;
-    delete from app.moderation_cases where status = 'closed' and closed_at < cutoff;
+    delete from app.reports r using app.moderation_cases c
+      where r.case_id = c.id and c.status = 'closed' and c.closed_at < cutoff and coalesce(c.keep_until, '-infinity') < now();
+    delete from app.moderation_cases where status = 'closed' and closed_at < cutoff and coalesce(keep_until, '-infinity') < now();
   end if;
   results := results || jsonb_build_object('closed_reports', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('authority_reports'));
+  select count(*) into n from app.authority_reports where made_at < cutoff;
+  if not p_dry_run then delete from app.authority_reports where made_at < cutoff; end if;
+  results := results || jsonb_build_object('authority_reports', n);
+
+  cutoff := now() - make_interval(days => app.retention_days('removed_pictures'));
+  select count(*) into n from app.removed_pictures where created_at < cutoff;
+  if not p_dry_run then delete from app.removed_pictures where created_at < cutoff; end if;
+  results := results || jsonb_build_object('removed_pictures', n);
 
   cutoff := now() - make_interval(days => app.retention_days('support_requests'));
   select count(*) into n from app.support_tickets where status = 'resolved' and resolved_at < cutoff;
@@ -850,11 +1019,26 @@ begin
   if not p_dry_run then delete from app.audit_log where occurred_at < cutoff; end if;
   results := results || jsonb_build_object('audit_log', n);
 
+  -- An intimate picture we took down is out of everybody's sight. It's there for a while in case somebody
+  -- appeals or the police ask for it, and then the file goes for good.
+  cutoff := now() - make_interval(days => app.retention_days('taken_down'));
+  select count(*) into n from app.reports r
+    where r.category = 'intimate_image_abuse' and r.evidence_media is not null and r.removed_at < cutoff and not app.on_hold(r.subject_id);
   if not p_dry_run then
-    -- Reported photographs their owner removed, once nobody needs to look at them again.
-    delete from app.photos p where p.removed_at is not null and not exists (
+    update app.reports r set evidence_media = null
+      where r.category = 'intimate_image_abuse' and r.evidence_media is not null and r.removed_at < cutoff and not app.on_hold(r.subject_id);
+    -- Photographs that are out of sight, once nobody needs to look at them again.
+    delete from app.photos p where p.removed_at is not null and not app.on_hold(p.user_id) and not exists (
       select 1 from app.reports r where r.photo_id = p.id and r.status in ('open', 'in_review')
+    ) and not exists (
+      select 1 from app.enforcement_actions e where e.photo_id = p.id and e.revoked_at is null and (
+        e.created_at >= cutoff or exists (select 1 from app.appeals x where x.action_id = e.id and x.status in ('submitted', 'in_review'))
+      )
     );
+  end if;
+  results := results || jsonb_build_object('taken_down', n);
+
+  if not p_dry_run then
     delete from app.rate_limits where window_start < now() - interval '2 days';
     delete from app.passes where created_at < now() - interval '180 days';
     delete from app.denied_identifiers where expires_at < now();
