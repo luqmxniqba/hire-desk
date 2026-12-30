@@ -35,8 +35,8 @@ export type Region = {
   /** Registration is possible only where legal and operational approval has been given. */
   open: boolean;
   distance: "miles" | "kilometres";
-  privacyLaw: "uk-gdpr" | "eu-gdpr";
-  supervisoryAuthority: string;
+  /** Whom people can complain to about their personal data. The privacy policy names the one for each open market. */
+  authority: { name: string; url: string };
   emergencyNumber: string;
 };
 
@@ -46,8 +46,7 @@ export const regions = {
     timeZone: "Europe/London",
     open: true,
     distance: "miles",
-    privacyLaw: "uk-gdpr",
-    supervisoryAuthority: "Information Commissioner's Office",
+    authority: { name: "Information Commissioner’s Office", url: "https://ico.org.uk/make-a-complaint/" },
     emergencyNumber: "999",
   },
   ES: {
@@ -55,8 +54,7 @@ export const regions = {
     timeZone: "Europe/Madrid",
     open: false,
     distance: "kilometres",
-    privacyLaw: "eu-gdpr",
-    supervisoryAuthority: "Agencia Española de Protección de Datos",
+    authority: { name: "Agencia Española de Protección de Datos", url: "https://www.aepd.es/" },
     emergencyNumber: "112",
   },
   IE: {
@@ -64,8 +62,7 @@ export const regions = {
     timeZone: "Europe/Dublin",
     open: false,
     distance: "kilometres",
-    privacyLaw: "eu-gdpr",
-    supervisoryAuthority: "Data Protection Commission",
+    authority: { name: "Data Protection Commission", url: "https://www.dataprotection.ie/" },
     emergencyNumber: "112",
   },
 } as const satisfies Record<string, Region>;
@@ -73,3 +70,5 @@ export type RegionCode = keyof typeof regions;
 export const homeRegion: RegionCode = "GB";
 export const regionFor = (country: string | null | undefined): Region =>
   regions[(country ?? homeRegion) as RegionCode] ?? regions[homeRegion];
+/** Whether people who live there may join. */
+export const isOpen = (country: string): boolean => (regions as Record<string, Region>)[country]?.open ?? false;

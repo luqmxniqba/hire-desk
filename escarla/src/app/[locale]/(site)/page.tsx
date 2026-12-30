@@ -4,6 +4,7 @@ import { Photograph, veilOf } from "@/components/site/photograph";
 import { PriceTable } from "@/components/site/price-table";
 import { VeilDemo } from "@/components/site/veil-demo";
 import { ButtonLink } from "@/components/ui/button";
+import { homeRegion, regions } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { publicMetadata } from "@/lib/seo";
 import { currentSession } from "@/server/auth";
@@ -19,6 +20,7 @@ export default async function HomePage() {
   const t = await getTranslations("home");
   const membership = await getTranslations("membership");
   const [offers, session] = await Promise.all([catalogue(), currentSession()]);
+  const { currency } = regions[homeRegion];
 
   return (
     <>
@@ -152,8 +154,8 @@ export default async function HomePage() {
           <div className="mt-14 lg:mt-20">
             <PriceTable
               offers={offers.map(({ slug, entitlements, prices }) => ({ slug, entitlements, prices }))}
-              currencies={["GBP"]}
-              saving={{ GBP: Math.max(0, ...offers.map((offer) => yearlySaving(offer, "GBP"))) }}
+              currencies={[currency]}
+              saving={{ [currency]: Math.max(0, ...offers.map((offer) => yearlySaving(offer, currency))) }}
               signedIn={session !== null}
               onSale={paymentProvider() !== null}
             />

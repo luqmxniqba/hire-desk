@@ -3,11 +3,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { PageHead } from "@/components/site/page-head";
 import { PriceTable } from "@/components/site/price-table";
 import { ButtonLink } from "@/components/ui/button";
-import { currencies } from "@/i18n/config";
 import { publicMetadata } from "@/lib/seo";
 import { plans, type Entitlements } from "@/lib/vocabulary";
 import { currentSession } from "@/server/auth";
-import { catalogue, yearlySaving } from "@/server/billing/catalogue";
+import { catalogue, soldIn, yearlySaving } from "@/server/billing/catalogue";
 import { paymentProvider } from "@/server/billing/provider";
 import { isDemo } from "@/server/env";
 
@@ -20,6 +19,7 @@ export default async function MembershipPage() {
   const t = await getTranslations("membership");
   const planName = await getTranslations("vocabulary.plan");
   const [offers, session] = await Promise.all([catalogue(), currentSession()]);
+  const currencies = soldIn(offers);
   const of = (slug: (typeof plans)[number]) => offers.find((offer) => offer.slug === slug)?.entitlements;
 
   type Cell = (entitlements: Entitlements) => string | boolean;
@@ -54,7 +54,7 @@ export default async function MembershipPage() {
           <PriceTable
             detailed
             offers={offers.map(({ slug, entitlements, prices }) => ({ slug, entitlements, prices }))}
-            currencies={[...currencies]}
+            currencies={currencies}
             saving={Object.fromEntries(currencies.map((c) => [c, Math.max(0, ...offers.map((offer) => yearlySaving(offer, c)))]))}
             signedIn={session !== null}
             onSale={paymentProvider() !== null}

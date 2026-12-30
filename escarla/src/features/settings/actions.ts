@@ -15,6 +15,7 @@ import { recordActivity } from "@/server/account";
 import { memberAction } from "@/server/action";
 import { auth } from "@/server/auth";
 import { isCommonPassword } from "@/server/auth/password";
+import { catalogue, soldIn } from "@/server/billing/catalogue";
 import { cancelMembership } from "@/server/billing/service";
 import { keyedHash, randomToken } from "@/server/crypto";
 import { asMember, asSystem, call, sql } from "@/server/db";
@@ -172,6 +173,7 @@ export const chooseLanguage = memberAction({ input: z.object({ locale: z.enum(lo
 });
 
 export const chooseCurrency = memberAction({ input: z.object({ currency: z.enum(currencies) }) }, async ({ viewer, input }) => {
+  if (!soldIn(await catalogue()).includes(input.currency)) throw new DomainError("invalid_request");
   await asMember(viewer.userId, (tx) => tx.updateTable("accounts").set({ currency: input.currency }).where("id", "=", viewer.userId).execute());
   return null;
 });

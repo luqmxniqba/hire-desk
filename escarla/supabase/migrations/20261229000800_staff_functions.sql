@@ -1117,6 +1117,16 @@ as $$
     likes = excluded.likes, matches = excluded.matches, messages = excluded.messages, reports = excluded.reports
 $$;
 
+-- Figures for the whole business are in pounds. Pounds and euros can't be added up, so another
+-- currency is counted at the rate somebody has set for it: pounds for one unit.
+create function app.in_pounds(p_minor numeric, p_currency text) returns numeric
+language sql stable
+set search_path = ''
+as $$
+  select p_minor * case when p_currency = 'GBP' then 1 else (app.setting('exchange_rates')->>p_currency)::numeric end
+$$;
+grant execute on function app.in_pounds(numeric, text) to escarla_staff;
+
 -- Monthly recurring revenue: live subscriptions at the price each member agreed to, annual plans
 -- divided by twelve, promotions applied while they last.
 create function app.current_mrr_minor() returns bigint
@@ -1124,7 +1134,7 @@ language sql stable security definer
 set search_path = ''
 as $$
   select coalesce(round(sum(
-    pp.amount_minor
+    app.in_pounds(pp.amount_minor, pp.currency)
     * case when s.promotion_periods_left > 0 then (100 - pr.percent_off) / 100.0 else 1 end
     / case pp.billing_interval when 'year' then 12.0 else 1.0 end
   )), 0)::bigint

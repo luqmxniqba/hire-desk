@@ -5,6 +5,7 @@ import { DeleteAccount, EmailAddress, LanguageAndCurrency, PauseAccount } from "
 import { demonstrationPassword, graceDays } from "@/features/settings/facts";
 import type { Currency } from "@/i18n/config";
 import { privateMetadata } from "@/lib/seo";
+import { catalogue, soldIn } from "@/server/billing/catalogue";
 import { requireViewer } from "@/server/viewer";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +22,7 @@ export default async function AccountPage() {
     <>
       <PageHeader title={t("title")} back="/settings" />
       {/* What the page is in now, not what was last saved: somebody can arrive by an address in the other language. */}
-      <LanguageAndCurrency locale={await getLocale()} currency={viewer.currency as Currency} />
+      <LanguageAndCurrency locale={await getLocale()} currency={viewer.currency as Currency} currencies={soldIn(await catalogue())} />
       <EmailAddress email={viewer.email} demo={demo} />
       {viewer.status === "active" ? <PauseAccount paying={paying} /> : null}
       <DeleteAccount days={await graceDays()} paying={paying} demo={demo} />

@@ -99,7 +99,7 @@
     "asked": {
       "subject": "Please confirm your identity",
       "title": "Please confirm your age and identity",
-      "body": "Our safety team needs to be sure of your age, and that the photographs are of you, even if you’ve done this before.\nThe check is free, takes about three minutes, and we never see your document. Until it’s done you can read your messages, but you can’t like or write to anyone.",
+      "body": "Our safety team needs to be sure of your age, and that the photographs are of you, even if you’ve done this before.\nThe check is free, takes a few minutes, and we never see your document. Until it’s done you can read your messages, but you can’t like or write to anyone.",
       "action": "Start the check"
     },
     "failed": {

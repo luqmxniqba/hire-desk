@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { regions, type Locale, type RegionCode } from "@/i18n/config";
+import { isOpen, type Locale } from "@/i18n/config";
 import { asSystem } from "@/server/db";
 
 export type Area = {
@@ -37,7 +37,7 @@ export const areas = cache(async (locale: Locale): Promise<Area[]> =>
 /** Places people may live in to join: only where the market is open. */
 export const openAreas = async (locale: Locale, current?: string | null): Promise<Area[]> =>
   (await areas(locale))
-    .filter((area) => area.id === current || (regions[area.country as RegionCode] as { open: boolean } | undefined)?.open)
+    .filter((area) => area.id === current || isOpen(area.country))
     .sort((a, b) => a.region.localeCompare(b.region, locale) || a.name.localeCompare(b.name, locale));
 
 /** As precise as the member allows: a city, a region, or only a country. */

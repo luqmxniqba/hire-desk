@@ -113,7 +113,7 @@ Respondemos en el plazo de un mes. No cuesta nada.
 
 Cuéntanoslo en Soporte o en [el formulario de contacto](/contact), con la opción «Privacidad o protección de datos». Confirmaremos la recepción de tu reclamación en un máximo de 30 días, la investigaremos sin demora y te diremos qué hemos encontrado.
 
-También puedes reclamar ante la [Information Commissioner’s Office](https://ico.org.uk/make-a-complaint/) en cualquier momento.
+También puedes reclamar en cualquier momento ante la autoridad de protección de datos del lugar donde vives: {{authority}}.
 
 ## Menores
 

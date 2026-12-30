@@ -2,6 +2,7 @@ import type {
   AccountStatus, AppealStatus, BillingInterval, CaseStatus, EnforcementKind, PaymentStatus, Priority, RefundKind, RefundStatus,
   ReportCategory, SignalKind, StaffRole, SubscriptionStatus, TicketStatus, VerificationStatus,
 } from "@/server/db/types.generated";
+import type { Currency } from "@/i18n/config";
 import type { PhotoRefusal, Plan } from "@/lib/vocabulary";
 
 /** Administration is in English only, and says things the way a reviewer would. */
@@ -84,6 +85,7 @@ export const refundKinds: Record<RefundKind, string> = {
 export const refundStatuses: Record<RefundStatus, string> = { submitted: "Waiting", approved: "Approved", declined: "Declined", paid: "Paid" };
 export const planNames: Record<Plan, string> = { standard: "Standard", premium: "Premium", elite: "Elite" };
 export const intervals: Record<BillingInterval, string> = { month: "Monthly", year: "Yearly" };
+export const currencyNames: Record<Currency, string> = { GBP: "pounds", EUR: "euros" };
 export const sources: Record<string, string> = {
   profile: "About the profile", message: "About a message", photo: "About a photograph", support: "Sent through Support",
 };

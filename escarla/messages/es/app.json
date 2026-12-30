@@ -35,10 +35,10 @@
     "restrictedBody": "Nuestro equipo de seguridad está revisando algo. Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta» ni escribir a nadie hasta que se resuelva.",
     "restrictedAction": "Ver los detalles",
     "askedTitle": "Confirma tu edad y tu identidad",
-    "askedBody": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que eres tú, aunque ya lo hayas hecho antes. Es gratis, se tarda unos tres minutos y nunca vemos tu documento.",
+    "askedBody": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que eres tú, aunque ya lo hayas hecho antes. Es gratis, se tarda unos minutos y nunca vemos tu documento.",
     "askedUntil": "Hasta entonces no apareces en Descubrir ni puedes dar «me gusta» o escribir a nadie.",
     "verifyTitle": "Confirma tu identidad para dar «me gusta» y escribir",
-    "verifyBody": "Quien puede escribirte ha hecho lo mismo. Se tarda unos tres minutos y nunca vemos tu documento.",
+    "verifyBody": "Quien puede escribirte ha hecho lo mismo. Se tarda unos minutos y nunca vemos tu documento.",
     "verifyAction": "Empezar la verificación",
     "verifyPending": "Una persona está revisando tu verificación. Suele tardar menos de un día.",
     "verifyUnavailable": "Las verificaciones de identidad aún no están abiertas, así que por ahora nadie puede dar «me gusta» ni escribir. Mientras tanto, puedes echar un vistazo."
@@ -199,7 +199,7 @@
       "title": "Tu cuenta está limitada por ahora",
       "held": "Nuestro equipo de seguridad está revisando algo y aún no ha tomado ninguna decisión. Te avisaremos aquí y por correo cuando lo haga. Mientras tanto puedes leer tus mensajes, usar el soporte y gestionar tu cuenta.",
       "decided": "Puedes leer tus mensajes, usar el soporte y gestionar tu cuenta, pero no puedes dar «me gusta», escribir ni recibir presentaciones. Abajo te explicamos el motivo y puedes pedir que otra persona lo revise.",
-      "asked": "Antes de decidir, nuestro equipo de seguridad necesita estar seguro de tu edad y tu identidad, aunque ya las hayas confirmado. La verificación es gratis, se tarda unos tres minutos y nunca vemos tu documento. Mientras tanto puedes leer tus mensajes, usar el soporte y gestionar tu cuenta.",
+      "asked": "Antes de decidir, nuestro equipo de seguridad necesita estar seguro de tu edad y tu identidad, aunque ya las hayas confirmado. La verificación es gratis, se tarda unos minutos y nunca vemos tu documento. Mientras tanto puedes leer tus mensajes, usar el soporte y gestionar tu cuenta.",
       "check": "Empezar la verificación"
     },
     "banned": {

@@ -207,8 +207,9 @@
   --color-caution-soft: var(--caution-soft);
   --color-scrim: var(--scrim);
 
-  --font-sans: var(--font-interface), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-editorial), "Times New Roman", serif;
+  /* The extra letters come first: their files answer only for their own letters, and what follows answers for all. */
+  --font-sans: var(--font-interface-more), var(--font-interface), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-editorial-more), var(--font-editorial), "Times New Roman", serif;
 }
 
 @theme {

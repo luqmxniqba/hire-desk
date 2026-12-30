@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { savePromotion, setPrice, setSpend } from "@/features/admin/actions";
 import { ChoiceField, ReasonField, StaffDialog, TextField, TickField } from "@/features/admin/forms";
-import { intervals, planNames } from "@/features/admin/labels";
+import { currencyNames, intervals, planNames } from "@/features/admin/labels";
 import { PageTitle, Section, State, Table } from "@/features/admin/ui";
 import { count, day, money } from "@/features/admin/words";
+import { currencies } from "@/i18n/config";
 import type { Plan } from "@/lib/vocabulary";
 import { asStaff } from "@/server/db";
 import { isDemo } from "@/server/env";
@@ -50,13 +51,13 @@ export default async function PricesPage() {
       <Section title="Prices" note="Including VAT. Standard is always free.">
         <Table
           label="Prices"
-          columns={[{ label: "Membership" }, { label: "Pounds" }, { label: "Euros" }]}
+          columns={[{ label: "Membership" }, ...currencies.map((currency) => ({ label: currencyNames[currency].replace(/^./, (c) => c.toUpperCase()) }))]}
           rows={paid.flatMap(([plan, name]) =>
             (["month", "year"] as const).map((interval) => ({
               key: `${plan}-${interval}`,
               cells: [
                 `${name}, ${intervals[interval].toLowerCase()}`,
-                ...(["GBP", "EUR"] as const).map((currency) => {
+                ...currencies.map((currency) => {
                   const amount = amountOf(plan, interval, currency);
                   return (
                     <span key={currency} className="flex items-center gap-6">
@@ -65,7 +66,7 @@ export default async function PricesPage() {
                         label="Change"
                         variant="quiet"
                         className="h-8"
-                        title={`${name}, ${intervals[interval].toLowerCase()}, in ${currency === "GBP" ? "pounds" : "euros"}`}
+                        title={`${name}, ${intervals[interval].toLowerCase()}, in ${currencyNames[currency]}`}
                         description="Shown on the site as soon as you save it. Tell existing members 30 days before moving them to a new price."
                         action={setPrice}
                         values={{ plan, interval, currency }}

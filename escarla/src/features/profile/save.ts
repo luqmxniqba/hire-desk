@@ -1,5 +1,6 @@
 import "server-only";
-import type { z } from "zod";
+import { z } from "zod";
+import { isOpen, regionFor } from "@/i18n/config";
 import { lifestyleKeys } from "@/lib/vocabulary";
 import { asMember, asSystem, type Tx } from "@/server/db";
 import { DomainError, fromDatabase } from "@/server/errors";
@@ -76,7 +77,18 @@ export async function saveIntentions(tx: Tx, viewer: Viewer, input: z.output<typ
   await tx.updateTable("profiles").set(input).where("user_id", "=", viewer.userId).execute();
 }
 
+/** The country follows from the place, and with it the unit for distances and the currency somebody starts with. */
 export async function savePlace(tx: Tx, viewer: Viewer, input: z.output<typeof placeInput>): Promise<void> {
+  const place = await tx.selectFrom("areas").select("country").where("id", "=", input.area_id).executeTakeFirst();
+  const profile = await tx.selectFrom("profiles").select("area_id").where("user_id", "=", viewer.userId).executeTakeFirst();
+  if (!place || !(isOpen(place.country) || profile?.area_id === input.area_id)) {
+    throw new z.ZodError([{ code: "custom", path: ["area_id"], message: "choose_one", input: input.area_id }]);
+  }
+  await tx
+    .updateTable("accounts")
+    .set({ country: place.country, ...(viewer.status === "onboarding" ? { currency: regionFor(place.country).currency } : {}) })
+    .where("id", "=", viewer.userId)
+    .execute();
   await tx
     .updateTable("profiles")
     .set({ area_id: input.area_id, languages: input.languages })

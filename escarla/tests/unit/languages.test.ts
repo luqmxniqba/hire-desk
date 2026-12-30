@@ -12,7 +12,7 @@ describe("addresses", () => {
     expect(localeIn("/es/help")).toBe("es");
     expect(localeIn("/es")).toBe("es");
     expect(localeIn("/es?code=1")).toBe("es");
-    for (const path of ["/", "/help", "/estate", "/fr/help", "/ES/help", ""]) expect(localeIn(path), path).toBeNull();
+    for (const path of ["/", "/help", "/estate", "/xx/help", "/ES/help", ""]) expect(localeIn(path), path).toBeNull();
   });
 
   it("can lose their language and get it back", () => {

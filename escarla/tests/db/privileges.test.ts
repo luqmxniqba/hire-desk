@@ -206,7 +206,7 @@ describe("a member", () => {
 describe("a colleague", () => {
   it("can call only these functions", async () => {
     expect(await functionsFor("escarla_staff")).toEqual([
-      "ask_for_check", "current_mrr_minor", "decide_appeal", "decide_refund", "decide_verification", "enforce", "find_account", "is_staff", "name_subject",
+      "ask_for_check", "current_mrr_minor", "decide_appeal", "decide_refund", "decide_verification", "enforce", "find_account", "in_pounds", "is_staff", "name_subject",
       "open_photographs", "pass_to_safety", "read_evidence", "read_held_message", "record_authority_report", "release_message", "removal_due",
       "reply_to_ticket", "reveal_contact", "review_photo", "review_signal", "save_promotion", "set_price", "set_retention", "set_staff", "setting", "staff_can", "staff_member_overview", "take_down", "uid",
       "update_case", "verify_audit_chain", "write_audit", "write_to_reporter",

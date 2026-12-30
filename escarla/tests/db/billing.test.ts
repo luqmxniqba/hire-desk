@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BillingInterval } from "@/lib/vocabulary";
+import { catalogue, soldIn } from "@/server/billing/catalogue";
 import { cancelMembership, cancelWithRefund, getQuote, keepMembership, myMembership, renewDue, requestRefund, sendReminders, settleRefund, subscribe } from "@/server/billing/service";
 import { asMember, asStaff, asSystem, call, sql } from "@/server/db";
 import { colleague, newMember, refusal } from "../support/people";
@@ -57,6 +58,12 @@ const pass = (days: number) =>
       renewal_cooling_off_ends_at = renewal_cooling_off_ends_at - ${by}, next_reminder_at = next_reminder_at - ${by} where user_id = ${ada.userId}::uuid`.execute(tx);
     await sql`update app.payments set period_start = period_start - ${by}, period_end = period_end - ${by}, created_at = created_at - ${by} where user_id = ${ada.userId}::uuid`.execute(tx);
   });
+
+it("a currency is offered only once every paid membership has a price in it", async () => {
+  expect(soldIn(await catalogue())).toEqual(["GBP", "EUR"]);
+  await asSystem((tx) => tx.updateTable("plan_prices").set({ active: false }).where("currency", "=", "EUR").where("plan_slug", "=", "elite").where("billing_interval", "=", "year").execute());
+  expect(soldIn(await catalogue())).toEqual(["GBP"]);
+});
 
 describe("starting a membership", () => {
   it("charges what was shown, starts at once and says so in writing", async () => {
@@ -397,6 +404,11 @@ it("recurring revenue counts what each member agreed to pay, a year spread over 
   ada = { ...ada, userId: await newMember() };
   await order("elite", "month", { immediate: false });
   expect(await revenue()).toBe(2999 + 6400);
+  // Euros are not pounds: they count at the rate that was set for them.
+  await asSystem((tx) => tx.updateTable("settings").set({ value: JSON.stringify({ EUR: 0.5 }) }).where("key", "=", "exchange_rates").execute());
+  ada = { ...ada, userId: await newMember(), currency: "EUR" };
+  await order("premium", "month");
+  expect(await revenue()).toBe(2999 + 6400 + Math.round(4599 / 2));
 });
 
 it("nothing here can move money from one member to another", async () => {

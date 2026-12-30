@@ -113,7 +113,7 @@ We answer within a month. It costs nothing.
 
 Tell us through Support or [the contact form](/contact), choosing “Privacy or data protection”. We will acknowledge your complaint within 30 days, look into it without delay, and tell you what we found.
 
-You can also complain to the [Information Commissioner’s Office](https://ico.org.uk/make-a-complaint/) at any time.
+You can also complain at any time to the data protection authority where you live: {{authority}}.
 
 ## Children
 

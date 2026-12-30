@@ -199,7 +199,7 @@
     "matchWrite": "Say hello",
     "matchLater": "Later",
     "verifyTitle": "Confirm your identity first",
-    "verifyBody": "Everyone here has done it, and it takes about three minutes. Then you can like and write to people.",
+    "verifyBody": "Everyone here has done it, and it takes a few minutes. Then you can like and write to people.",
     "verifyAction": "Start the check"
   },
   "report": {

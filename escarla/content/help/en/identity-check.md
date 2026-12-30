@@ -6,7 +6,7 @@ order: 2
 keywords: verify verification passport licence document selfie age badge
 ---
 
-Before you can like or write to anyone you confirm your age and identity. It takes about three minutes and it’s free.
+Before you can like or write to anyone you confirm your age and identity. It takes a few minutes and it’s free.
 
 ## What happens
 

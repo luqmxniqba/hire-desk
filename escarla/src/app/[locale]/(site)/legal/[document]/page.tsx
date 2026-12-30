@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Markdown } from "@/components/markdown";
 import { PageHead } from "@/components/site/page-head";
 import { Notice } from "@/components/ui/notice";
+import { regions, type Region } from "@/i18n/config";
 import { regionalFormat } from "@/i18n/format";
 import { Link } from "@/i18n/navigation";
 import { company, companyFacts } from "@/lib/company";
@@ -38,6 +39,12 @@ export default async function LegalPage({ params }: PageProps<"/[locale]/legal/[
     response_routine: t("hours", { count: facts.responseHours.routine }),
     removal: t("hours", { count: facts.removalHours.down }),
     removal_again: t("hours", { count: facts.removalHours.again }),
+    authority: Object.values<Region>(regions).filter((region) => region.open).map(({ authority }, index) => (
+      <Fragment key={authority.name}>
+        {index > 0 ? ", " : null}
+        <a href={authority.url} rel="noopener noreferrer">{authority.name}</a>
+      </Fragment>
+    )),
     retention: (
       <div className="prose-table">
         <table>

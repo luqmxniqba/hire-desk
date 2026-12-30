@@ -53,16 +53,15 @@ export default async function MembershipsPage({ searchParams }: PageProps<"/admi
       soon: await tx
         .selectFrom("subscriptions as s")
         .innerJoin("plan_prices as pp", "pp.id", "s.price_id")
-        .select(({ fn }) => [fn.countAll<number>().as("n"), fn.sum<number>("pp.amount_minor").as("total")])
+        .select(({ fn }) => [fn.countAll<number>().as("n"), sql<number>`round(sum(app.in_pounds(pp.amount_minor, pp.currency)))`.as("total")])
         .where("s.status", "=", "active")
         .where("s.current_period_end", "<=", sql<Date>`now() + interval '30 days'`)
         .executeTakeFirstOrThrow(),
       // What was received less what went back, by the month it was received in.
       taken: await tx
         .selectFrom("payments")
-        .select(({ fn }) => [sql<string>`to_char(date_trunc('month', created_at), 'YYYY-MM-DD')`.as("month"), fn.sum<number>(sql`amount_minor - refunded_minor`).as("total")])
+        .select([sql<string>`to_char(date_trunc('month', created_at), 'YYYY-MM-DD')`.as("month"), sql<number>`round(sum(app.in_pounds(amount_minor - refunded_minor, currency)))`.as("total")])
         .where("status", "<>", "failed")
-        .where("currency", "=", "GBP")
         .where("created_at", ">", sql<Date>`date_trunc('month', now()) - interval '11 months'`)
         .groupBy(sql`1`)
         .execute(),
@@ -108,7 +107,7 @@ export default async function MembershipsPage({ searchParams }: PageProps<"/admi
           </dl>
         </Section>
         <Section title="Received">
-          <Chart title="Payments less refunds" note="In pounds, by the month each payment was made" period="month" measure="money" form="columns" labels={months} series={[{ name: "Received", values: months.map((month) => byMonth.get(month) ?? 0) }]} />
+          <Chart title="Payments less refunds" note="In pounds, by the month each payment was made. Euros at the rate set for them" period="month" measure="money" form="columns" labels={months} series={[{ name: "Received", values: months.map((month) => byMonth.get(month) ?? 0) }]} />
         </Section>
       </div>
       <Section title="Payments" className="mt-16">

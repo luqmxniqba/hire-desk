@@ -10,13 +10,13 @@ import { Notice } from "@/components/ui/notice";
 import { useToast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
 import { CodeInput } from "@/features/auth/code-input";
-import { currencies, localeDetails, locales, type Currency, type Locale } from "@/i18n/config";
+import { localeDetails, locales, type Currency, type Locale } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 import { chooseCurrency, chooseLanguage, confirmEmailChange, deleteAccount, pauseAccount, requestEmailChange } from "./actions";
 import { Part } from "./part";
 import { PasswordCheck } from "./password-field";
 
-export function LanguageAndCurrency({ locale, currency }: { locale: Locale; currency: Currency }) {
+export function LanguageAndCurrency({ locale, currency, currencies }: { locale: Locale; currency: Currency; currencies: Currency[] }) {
   const t = useTranslations("settings");
   const show = useToast();
   // A full load, so that everything on screen, the banner included, changes language together.

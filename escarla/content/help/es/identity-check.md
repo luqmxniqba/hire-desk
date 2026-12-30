@@ -6,7 +6,7 @@ order: 2
 keywords: verificar pasaporte carné documento selfi edad insignia
 ---
 
-Antes de dar «me gusta» o escribir a nadie, confirmas tu edad y tu identidad. Se tarda unos tres minutos y es gratis.
+Antes de dar «me gusta» o escribir a nadie, confirmas tu edad y tu identidad. Se tarda unos minutos y es gratis.
 
 ## Qué ocurre
 

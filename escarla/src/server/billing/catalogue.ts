@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { isCurrency, type Currency } from "@/i18n/config";
+import { currencies, isCurrency, type Currency } from "@/i18n/config";
 import type { BillingInterval, Entitlements, Plan } from "@/lib/vocabulary";
 import { asSystem } from "@/server/db";
 
@@ -31,6 +31,10 @@ export const catalogue = cache(async (): Promise<Offer[]> => {
     return offer;
   });
 });
+
+/** The currencies every paid membership has both its prices in. One that is still being priced isn't offered. */
+export const soldIn = (offers: Offer[]): Currency[] =>
+  currencies.filter((currency) => offers.every(({ slug, prices }) => slug === "standard" || (prices[currency]?.month && prices[currency]?.year)));
 
 /** The yearly saving against twelve monthly payments, rounded down so it is never overstated. */
 export function yearlySaving(offer: Offer, currency: Currency): number {

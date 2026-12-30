@@ -78,7 +78,7 @@ export default async function FiguresPage({ searchParams }: PageProps<"/admin/fi
             <dl className="grid gap-x-12 gap-y-5 sm:grid-cols-2">
               {[
                 ["Active member", "Somebody signed in who opened Escarla that day, counted once."],
-                ["Recurring revenue", "What live memberships bring in each month at the price each member agreed to, with offers taken off while they last."],
+                ["Recurring revenue", "What live memberships bring in each month at the price each member agreed to, with offers taken off while they last. Euros are counted at the rate set for them."],
                 ["Paying members who left", "Memberships that ended that month and weren’t replaced, divided by the number of paying members when it began."],
                 ["Cost of each new member", "Everything recorded as marketing spending that month, divided by the members who paid for the first time."],
                 ["Lifetime value", "Average revenue per paying member divided by the average share who left over three months. It leaves out running costs, so treat it as an upper bound."],

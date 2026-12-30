@@ -8,6 +8,7 @@ insert into app.settings (key, value, description) values
   ('reminder_lead_days', '{"month": 7, "year": 21}', 'How far ahead of a payment a reminder notice is sent.'),
   ('deletion_grace_days', '30', 'Days a member can change their mind after asking for deletion.'),
   ('verification_valid_days', '730', 'How long a successful identity and age check lasts.'),
+  ('exchange_rates', '{"EUR": 0.87}', 'Pounds for one unit of each other currency. Used only to add up revenue, never to charge anybody.'),
   ('photo_review', '"manual"', 'manual: a person approves each photograph before others see it. automatic: only duplicates wait.');
 
 insert into app.areas (id, names, regions, country, latitude, longitude, position) values

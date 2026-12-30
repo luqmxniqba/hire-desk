@@ -99,7 +99,7 @@
     "asked": {
       "subject": "Confirma tu identidad",
       "title": "Confirma tu edad y tu identidad",
-      "body": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que las fotografías son tuyas, aunque ya lo hayas hecho antes.\nLa verificación es gratis, se tarda unos tres minutos y nunca vemos tu documento. Hasta que la hagas puedes leer tus mensajes, pero no dar «me gusta» ni escribir a nadie.",
+      "body": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que las fotografías son tuyas, aunque ya lo hayas hecho antes.\nLa verificación es gratis, se tarda unos minutos y nunca vemos tu documento. Hasta que la hagas puedes leer tus mensajes, pero no dar «me gusta» ni escribir a nadie.",
       "action": "Empezar la verificación"
     },
     "failed": {

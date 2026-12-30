@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { savePlace } from "@/features/profile/save";
 import { asMember, asStaff, asSystem, call, rowsOf, sql, type Tx } from "@/server/db";
 import { seal, unseal } from "@/server/crypto";
 import { exportFor } from "@/server/export";
@@ -42,6 +43,25 @@ describe("joining", () => {
     await asSystem((tx) => tx.updateTable("member_private").set({ birth_date_confirmed_at: null }).where("user_id", "=", ada).execute());
     await change(ada, "1990-01-01");
     await expect(change(ada, birthday(17))).rejects.toThrow();
+  });
+
+  it("is possible only where the market is open, and the country follows from the place", async () => {
+    const eve = await newMember({ onboarded: false, verified: false });
+    await asSystem(async (tx) => {
+      await tx.insertInto("profiles").values({ user_id: eve, display_name: "Eve" }).execute();
+      await tx.insertInto("dating_preferences").values({ user_id: eve, seeking: ["man"], age_min: 25, age_max: 60 }).execute();
+    });
+    const live = (area_id: string, status: "onboarding" | "active" = "onboarding") =>
+      asMember(eve, (tx) => savePlace(tx, { userId: eve, status } as Viewer, { area_id, distance_miles: 25, languages: ["en"] }));
+    const standing = () => asSystem((tx) => tx.selectFrom("accounts").select(["country", "currency"]).where("id", "=", eve).executeTakeFirstOrThrow());
+    await expect(live("madrid")).rejects.toMatchObject({ issues: [{ path: ["area_id"], message: "choose_one" }] });
+    await expect(live("atlantis")).rejects.toMatchObject({ issues: [{ path: ["area_id"] }] });
+    await live("london");
+    expect(await standing()).toEqual({ country: "GB", currency: "GBP" });
+    // Somebody who lives there already keeps their place when a market closes, and the currency they pay in.
+    await asSystem((tx) => tx.updateTable("profiles").set({ area_id: "madrid" }).where("user_id", "=", eve).execute());
+    await live("madrid", "active");
+    expect(await standing()).toEqual({ country: "ES", currency: "GBP" });
   });
 
   it("needs every step and every consent, and welcomes somebody once", async () => {

@@ -35,10 +35,10 @@
     "restrictedBody": "Our safety team is looking into something. You can read your messages, use support and manage your account, but you can’t like or write to anyone until it’s settled.",
     "restrictedAction": "See the details",
     "askedTitle": "Please confirm your age and identity",
-    "askedBody": "Our safety team needs to be sure of your age and that this is you, even if you’ve done this before. It’s free, takes about three minutes, and we never see your document.",
+    "askedBody": "Our safety team needs to be sure of your age and that this is you, even if you’ve done this before. It’s free, takes a few minutes, and we never see your document.",
     "askedUntil": "Until then you’re not in Discover, and you can’t like or write to anyone.",
     "verifyTitle": "Confirm your identity to like and write",
-    "verifyBody": "Everyone who can write to you has done the same. It takes about three minutes and we never see your document.",
+    "verifyBody": "Everyone who can write to you has done the same. It takes a few minutes and we never see your document.",
     "verifyAction": "Start the check",
     "verifyPending": "Your identity check is being reviewed by a person. That usually takes less than a day.",
     "verifyUnavailable": "Identity checks aren’t open yet, so nobody can like or write for now. You’re welcome to look around."
@@ -199,7 +199,7 @@
       "title": "Your account is limited for now",
       "held": "Our safety team is looking into something and hasn’t made a decision yet. We’ll tell you here and by email when they have. Until then you can read your messages, use support and manage your account.",
       "decided": "You can read your messages, use support and manage your account, but you can’t like, write or be introduced to anyone. The reason is below, and you can ask for somebody else to look at it.",
-      "asked": "Before our safety team can decide, it needs to be sure of your age and identity, even if you’ve confirmed them before. The check is free, takes about three minutes, and we never see your document. Until this is settled you can read your messages, use support and manage your account.",
+      "asked": "Before our safety team can decide, it needs to be sure of your age and identity, even if you’ve confirmed them before. The check is free, takes a few minutes, and we never see your document. Until this is settled you can read your messages, use support and manage your account.",
       "check": "Start the check"
     },
     "banned": {

@@ -2,7 +2,7 @@
 
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { defaultLocale, isLocale, locales } from "@/i18n/config";
+import { currencies, defaultLocale, isLocale, locales } from "@/i18n/config";
 import type { EvidenceLine } from "@/features/safety/source";
 import { photoRefusals, plans, reportCategories, type PhotoRefusal } from "@/lib/vocabulary";
 import { staffAction } from "@/server/action";
@@ -432,7 +432,7 @@ export const decideRefund = staffAction(
 const amount = z.preprocess((value) => (typeof value === "string" ? value.replace(/[£€\s,]/g, "") : value), z.coerce.number("invalid").min(1, "invalid").max(9999, "invalid"));
 
 export const setPrice = staffAction(
-  { permission: "pricing.manage", input: z.object({ plan: z.enum(plans), interval: z.enum(["month", "year"]), currency: z.enum(["GBP", "EUR"]), amount, reason }) },
+  { permission: "pricing.manage", input: z.object({ plan: z.enum(plans), interval: z.enum(["month", "year"]), currency: z.enum(currencies), amount, reason }) },
   async ({ viewer, input }) => {
     await asStaff(viewer.userId, (tx) =>
       call(tx, sql`app.set_price(${input.plan}, ${input.interval}::app.billing_interval, ${input.currency}, ${Math.round(input.amount * 100)}, ${input.reason})`),
