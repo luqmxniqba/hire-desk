@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { Client } from "pg";
 import { afterAll, inject } from "vitest";
-import { readMigrations } from "@/server/db/migrations";
+import { readLocalBootstrap, readMigrations } from "@/server/db/migrations";
 
 /**
  * Runs before each test file, ahead of its imports.
@@ -35,6 +35,9 @@ if (url) {
     await client.query("delete from auth.users where id in (select id from app.accounts) or email like '%@example.test'");
     await client.query("drop schema app cascade");
   }
+  // What Supabase brings along, for a server that isn't Supabase's. `npm run db:migrate` does the same.
+  const { rows: places } = await client.query<{ supabase: boolean }>("select to_regclass('auth.users') is not null as supabase");
+  if (!places[0]?.supabase) await client.query(await readLocalBootstrap());
   for (const migration of await readMigrations()) await client.query(migration.sql);
   await client.end();
 } else {

@@ -4,6 +4,15 @@ import type { ReportCategory } from "@/lib/vocabulary";
 import { alertTeam } from "./alert";
 
 /**
+ * Whatever changes what is recorded about a member takes hold of their account first, as
+ * app.submit_report() does. Two such things then happen one after the other, and neither ends up
+ * waiting for something the other already has.
+ */
+export async function holdAccount(tx: Tx, userId: string): Promise<void> {
+  await tx.selectFrom("accounts").select("id").where("id", "=", userId).forNoKeyUpdate().execute();
+}
+
+/**
  * Opens a case on the system's own initiative, or adds to one already open about the same person.
  * Something graver than what was open raises it, as another report would.
  */
@@ -13,11 +22,15 @@ export async function openCase(
 ): Promise<string> {
   const priority = await call<"routine" | "urgent" | "emergency">(tx, sql`app.report_priority(${category}::app.report_category)`);
   const deadline = sql<Date>`now() + app.report_deadline(${priority}::app.priority)`;
+  await holdAccount(tx, subjectId);
   const open = await tx
     .selectFrom("moderation_cases")
     .select("id")
     .where("subject_id", "=", subjectId)
     .where("status", "<>", "closed")
+    // A request to take down a picture of somebody has a case of its own, with the person who asked.
+    .where("remove_by", "is", null)
+    .orderBy("opened_at", "desc")
     .executeTakeFirst();
   if (open) {
     const raised = await tx

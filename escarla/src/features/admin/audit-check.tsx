@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -19,9 +20,14 @@ export function CheckAudit() {
       </Button>
       {result ? (
         <Notice role="status" tone={result.broken ? "danger" : "positive"} className="mt-5" title={result.broken ? `Entry ${result.broken} doesn’t match` : "The log is intact"}>
-          {result.broken
-            ? "It, or something before it, was changed outside the application. Tell the owner now, and don’t change anything else."
-            : `${result.checked === 1 ? "One entry was" : `${result.checked} entries were`} checked, and nothing has been altered or removed.`}
+          {result.broken ? (
+            <>
+              It, or something before it, was changed outside the application. Tell the owner now, and don’t change anything else.{" "}
+              <Link href={`/admin/audit?before=${result.broken + 1}`} className="underline underline-offset-4">See where</Link>
+            </>
+          ) : (
+            `${result.checked === 1 ? "One entry was" : `${result.checked} entries were`} checked, and each one matches the one before it.`
+          )}
         </Notice>
       ) : null}
     </div>

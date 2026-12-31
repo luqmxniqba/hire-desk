@@ -129,7 +129,8 @@ export function SharePicture({ conversation, name, open, onOpenChange, onSent }:
   const t = useTranslations("messages.picture");
   const c = useTranslations("common");
   const locale = useLocale();
-  const [file, setFile] = useState<{ blob: File; preview: string } | null>(null);
+  // The picture keeps its number until it has gone, so that trying again after a lost connection doesn’t send it twice.
+  const [file, setFile] = useState<{ blob: File; preview: string; client: string } | null>(null);
   const [once, setOnce] = useState(false);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -138,7 +139,7 @@ export function SharePicture({ conversation, name, open, onOpenChange, onSent }:
     if (!chosen) return;
     if (file) URL.revokeObjectURL(file.preview);
     setProblem(null);
-    setFile({ blob: chosen, preview: URL.createObjectURL(chosen) });
+    setFile({ blob: chosen, preview: URL.createObjectURL(chosen), client: crypto.randomUUID() });
   };
   const finish = () => {
     if (file) URL.revokeObjectURL(file.preview);
@@ -152,7 +153,7 @@ export function SharePicture({ conversation, name, open, onOpenChange, onSent }:
     setSending(true);
     setProblem(null);
     try {
-      const query = new URLSearchParams({ client: crypto.randomUUID(), once: once ? "1" : "0" });
+      const query = new URLSearchParams({ client: file.client, once: once ? "1" : "0" });
       const response = await fetch(`/api/conversations/${conversation}/picture?${query}`, {
         method: "POST",
         headers: { "x-escarla-locale": locale },

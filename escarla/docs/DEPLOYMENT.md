@@ -247,7 +247,7 @@ To use it yourself instead, run `npx supabase@3 status`, put its values into `.e
 
 ## Looking after it
 
-**New versions.** Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`, apply new migrations, then deploy. Never edit a migration that has been applied: add another file. Write each one so that the version still running keeps working while the new one goes out.
+**New versions.** Run `npm run typecheck`, `npm run lint`, `npm test` and `npm run test:e2e`, and the database tests [on a server](../README.md#commands) if a database function has changed. Apply new migrations, then deploy. Never edit a migration that has been applied: add another file. Write each one so that the version still running keeps working while the new one goes out.
 
 **Backups.** Supabase Pro keeps daily backups of the database for seven days, and point-in-time recovery costs extra. **Photographs aren't in those backups.** Copy the `member-media` bucket somewhere else on a schedule, with the same care about who can open it. Practise a restore before launch. Then say in the privacy policy how long deleted data can survive in a backup: the draft doesn't mention it yet.
 

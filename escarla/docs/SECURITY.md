@@ -173,6 +173,7 @@ That a person is on a dating site is private in itself, and so are the people th
 - **When a session is ended from another device**, a page that's already open there still hears that something changed, for up to an hour. It can't fetch what.
 - **An authenticator code can be used twice** within its short life. That is how Supabase works.
 - **A deleted record survives in backups** until they expire.
+- **The audit log gives away a careless change, not a thorough one.** Whoever has the whole database could calculate every code again, or cut off the newest entries. A copy of the newest entry, kept somewhere else each day, would show that too.
 - **What people write in reports and to Support isn't sealed** the way messages are. It relies on the database's own access rules, and on Supabase encrypting its disks.
 - **Encrypted text isn't rewritten with a new key** when you add one. Old text keeps opening with the old key.
 - **The search for duplicate pictures** compares with every picture. That's fine for tens of thousands, and needs an index of its own beyond that.

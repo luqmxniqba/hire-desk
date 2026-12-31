@@ -23,6 +23,7 @@ import { queueEmail } from "@/server/email";
 import type { AccountStatus } from "@/server/db/types.generated";
 import { DomainError } from "@/server/errors";
 import { enforceLimit } from "@/server/rate-limit";
+import { holdAccount } from "@/server/safety/cases";
 import type { Viewer } from "@/server/viewer";
 
 const nothing = z.object({});
@@ -116,6 +117,7 @@ export const beginTwoStep = memberAction({ input: z.object({ password: currentPa
 async function issueRecoveryCodes(viewer: Viewer): Promise<string[]> {
   const codes = Array.from({ length: 10 }, () => randomToken().toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10));
   await asSystem(async (tx) => {
+    await holdAccount(tx, viewer.userId);
     await tx.deleteFrom("recovery_codes").where("user_id", "=", viewer.userId).execute();
     await tx
       .insertInto("recovery_codes")

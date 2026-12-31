@@ -52,7 +52,7 @@ declare
   suspended boolean;
   limited boolean;
 begin
-  select * into account from app.accounts where id = p_user for update;
+  select * into account from app.accounts where id = p_user for no key update;
   if not found then return null; end if;
   select coalesce(bool_or(kind = 'ban'), false), coalesce(bool_or(kind = 'suspension'), false),
     coalesce(bool_or(kind = 'restriction'), false),
@@ -365,6 +365,13 @@ as $$
     ), 0)
 $$;
 
+-- Whatever two people do about each other at the same moment happens one after the other. Two likes make
+-- exactly one connection, and nothing slips past a block.
+create function app.lock_pair(p_one uuid, p_other uuid) returns void
+language sql security definer
+set search_path = ''
+as $$ select pg_advisory_xact_lock(hashtextextended('pair:' || least(p_one, p_other)::text || greatest(p_one, p_other)::text, 0)) $$;
+
 create function app.send_like(p_target uuid, p_note text default null)
 returns table (matched boolean, conversation_id uuid)
 language plpgsql security definer
@@ -376,11 +383,11 @@ declare
   v_conversation uuid;
   v_note text := nullif(btrim(p_note), '');
 begin
+  -- One like at a time, so that the daily limit holds however fast somebody is.
+  perform pg_advisory_xact_lock(hashtextextended('likes:' || me::text, 0));
+  perform app.lock_pair(me, p_target);
   if not app.is_verified(me) then perform app.refuse('verification_required'); end if;
   if not app.can_view_profile(me, p_target) or me = p_target then perform app.refuse('member_unavailable'); end if;
-
-  -- Serialises the pair, so two simultaneous likes always produce exactly one match.
-  perform pg_advisory_xact_lock(hashtextextended(least(me, p_target)::text || greatest(me, p_target)::text, 0));
 
   if exists (select 1 from app.likes where from_user = me and to_user = p_target) then
     return query select app.has_match(me, p_target), (
@@ -439,6 +446,7 @@ set search_path = ''
 as $$
 declare me uuid := app.uid();
 begin
+  perform app.lock_pair(me, p_target);
   if app.has_match(me, p_target) then perform app.refuse('already_matched'); end if;
   delete from app.likes where from_user = me and to_user = p_target;
 end
@@ -500,6 +508,7 @@ set search_path = ''
 as $$
 declare me uuid := app.uid();
 begin
+  perform app.lock_pair(me, p_other);
   update app.matches set status = 'ended', ended_at = now(), ended_by = me
   where user_a = least(me, p_other) and user_b = greatest(me, p_other) and status = 'active';
   delete from app.likes where (from_user = me and to_user = p_other) or (from_user = p_other and to_user = me);
@@ -562,6 +571,7 @@ declare
   saved app.messages;
   run_length integer;
 begin
+  perform app.lock_pair(me, other);
   if other is null or not app.has_match(me, other) or app.is_blocked(me, other) then
     perform app.refuse('conversation_closed');
   end if;
@@ -574,6 +584,8 @@ begin
   select * into existing from app.messages m
     where m.conversation_id = p_conversation and m.sender_id = me and m.client_id = p_client;
   if found then
+    -- A picture that arrives again has been stored again. Only the first file belongs to anything.
+    insert into app.media_deletions (storage_key) select p_attachment ->> 'storage_key' where p_attachment is not null on conflict do nothing;
     return query select existing.id, other, existing.state, existing.created_at;
     return;
   end if;
@@ -760,6 +772,10 @@ begin
   if me is null then perform app.refuse('signed_out'); end if;
   if me = p_subject then perform app.refuse('member_unavailable'); end if;
 
+  -- Whatever changes what is recorded about a member takes hold of their account first. Two such things
+  -- then happen one after the other, and reports that arrive together find each other's case.
+  perform 1 from app.accounts where id = p_subject for no key update;
+
   -- Whatever is attached has to be theirs, and something the reporter could have seen.
   if p_message is not null and not exists (
     select 1 from app.messages x
@@ -775,7 +791,7 @@ begin
   select * into v_case from app.moderation_cases c
     where c.subject_id = p_subject and c.status <> 'closed' and (c.remove_by is not null) = (v_pictured is not null)
       and (v_pictured is null or exists (select 1 from app.reports r where r.case_id = c.id and r.reporter_id = me))
-    order by c.opened_at desc limit 1 for update;
+    order by c.opened_at desc limit 1 for no key update;
   if not found then
     insert into app.moderation_cases (subject_id, category, priority, due_at, remove_by)
     values (p_subject, p_category, v_priority, now() + app.report_deadline(v_priority), case when v_pictured is not null then app.removal_deadline() end)

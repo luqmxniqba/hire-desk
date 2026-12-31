@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { setTimeout as pause } from "node:timers/promises";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BillingInterval } from "@/lib/vocabulary";
 import { catalogue, soldIn } from "@/server/billing/catalogue";
@@ -7,7 +8,7 @@ import { asMember, asStaff, asSystem, call, sql } from "@/server/db";
 import { colleague, newMember, refusal } from "../support/people";
 
 // A payment provider that writes down what it was asked to do, and can be told to decline.
-const till = vi.hoisted(() => ({ charges: [] as { key: string; amount: number }[], refunds: [] as { payment: string; amount: number }[], declines: false }));
+const till = vi.hoisted(() => ({ charges: [] as { key: string; amount: number }[], refunds: [] as { payment: string; amount: number }[], declines: false, takes: 0 }));
 vi.mock("@/server/billing/provider", () => ({
   paymentProvider: () => ({
     name: "simulated",
@@ -19,6 +20,7 @@ vi.mock("@/server/billing/provider", () => ({
     },
     refund: async ({ paymentReference, amountMinor }: { paymentReference: string; amountMinor: number }) => {
       till.refunds.push({ payment: paymentReference, amount: amountMinor });
+      await pause(till.takes);
     },
   }),
 }));
@@ -29,7 +31,7 @@ type Extra = { immediate?: boolean; code?: string; agreed?: number; id?: string;
 
 let ada: { userId: string; currency: string; locale: "en" };
 beforeEach(async () => {
-  Object.assign(till, { charges: [], refunds: [], declines: false });
+  Object.assign(till, { charges: [], refunds: [], declines: false, takes: 0 });
   // Renewals run for everybody at once, so nobody else has a membership here.
   await asSystem(async (tx) => {
     await tx.deleteFrom("payments").execute();
@@ -378,6 +380,17 @@ describe("asking for money back", () => {
     expect(till.refunds).toEqual([]);
     const [seen] = await asMember(ada.userId, (tx) => tx.selectFrom("refund_requests").select(["status", "decision_note"]).execute());
     expect(seen).toEqual({ status: "declined", decision_note: "Decided after reading it." });
+  });
+
+  it("while most of it is on its way back is for what is left", async () => {
+    await order("premium");
+    till.takes = 250;
+    const [payment] = await payments();
+    const changed = cancelWithRefund(ada);
+    await vi.waitFor(() => expect(till.refunds).toHaveLength(1));
+    const [{ returned }] = await Promise.all([changed, requestRefund(ada, { payment: payment!.id, kind: "goodwill", reason: "I was charged for a month I did not use." })]);
+    const open = await asSystem((tx) => tx.selectFrom("refund_requests").select("amount_minor").where("payment_id", "=", payment!.id).where("status", "=", "submitted").execute());
+    expect(open).toEqual([{ amount_minor: 3999 - returned }]);
   });
 
   it("is only ever for one’s own payment, and a legal right cannot be declined", async () => {

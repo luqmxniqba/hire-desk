@@ -87,4 +87,4 @@ Rules about who may see or do what live in the database (`supabase/migrations`),
 
 The browser tests need a browser once: `npx playwright install chromium`.
 
-The database tests use a database of their own. To run them on another kind of server, start one on your machine and give its address: `TEST_DATABASE_URL=postgresql://… npm run test:db`. They empty it first, and refuse any address that isn't on your own machine.
+The database tests use a database of their own. To run them on another kind of server, start one on your machine and give its address: `TEST_DATABASE_URL=postgresql://… npm run test:db`. They empty it first, and refuse any address that isn't on your own machine. Do this whenever you've changed a database function: the built-in database does one thing at a time, so only a server shows what happens when two people act at the same moment.

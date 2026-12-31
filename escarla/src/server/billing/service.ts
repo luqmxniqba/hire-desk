@@ -276,6 +276,7 @@ export async function requestRefund(
   input: { payment: string; kind: "billing_error" | "goodwill"; reason: string },
 ): Promise<void> {
   await asSystem(async (tx) => {
+    await lock(tx, person.userId);
     const payment = await tx
       .selectFrom("payments")
       .select(["id", "amount_minor", "refunded_minor"])

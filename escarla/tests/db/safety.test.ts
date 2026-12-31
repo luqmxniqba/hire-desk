@@ -411,19 +411,33 @@ describe("the audit log", () => {
     for (const attempt of attempts) expect(await refusal(attempt())).toBe("no_privilege");
     await expect(asSystem((tx) => sql`update app.audit_log set reason = 'nothing happened'`.execute(tx))).rejects.toThrow();
     await expect(asSystem((tx) => sql`delete from app.audit_log`.execute(tx))).rejects.toThrow();
+    await expect(asSystem((tx) => sql`truncate app.audit_log`.execute(tx))).rejects.toThrow("append-only");
     expect((await check()).first_broken).toBeNull();
   });
 
-  it("shows where it was altered by somebody with the keys to the database", async () => {
+  it("shows where somebody with the keys to the database changed, removed or added something", async () => {
     const root = await database();
     await decide(ben, { kind: "warning" });
-    const [target] = await audited("member.warning", ben);
-    expect(target).toBeDefined();
+    await decide(ada, { kind: "warning" });
+    const entry = await root.withSchema("app").selectFrom("audit_log").select("position").where("target_id", "=", ben).where("action", "=", "member.warning").executeTakeFirstOrThrow();
+    const place = Number(entry.position);
+    const says = async (reason: string) => { await sql`update app.audit_log set reason = ${reason} where position = ${place}`.execute(root); };
     await sql`alter table app.audit_log disable trigger user`.execute(root);
-    await sql`update app.audit_log set reason = 'A different reason' where action = 'member.warning' and target_id = ${ben}`.execute(root);
-    const broken = await check();
-    expect(broken.first_broken).not.toBeNull();
-    await sql`update app.audit_log set reason = 'A reason for colleagues' where action = 'member.warning' and target_id = ${ben}`.execute(root);
+    await says("A different reason");
+    expect((await check()).first_broken).toBe(place);
+    await says("A reason for colleagues");
+    expect((await check()).first_broken).toBeNull();
+
+    await sql`create table app.put_aside as select * from app.audit_log where position = ${place}`.execute(root);
+    await sql`delete from app.audit_log where position = ${place}`.execute(root);
+    expect((await check()).first_broken).toBe(place + 1);
+    await sql`insert into app.audit_log overriding system value select * from app.put_aside`.execute(root);
+    await sql`drop table app.put_aside`.execute(root);
+    expect((await check()).first_broken).toBeNull();
+
+    await sql`insert into app.audit_log (actor_kind, action) values ('system', 'member.warning')`.execute(root);
+    expect((await check()).first_broken).toBe(place + 2);
+    await sql`delete from app.audit_log where position is null`.execute(root);
     await sql`alter table app.audit_log enable trigger user`.execute(root);
     expect((await check()).first_broken).toBeNull();
   });

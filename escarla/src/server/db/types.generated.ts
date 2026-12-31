@@ -150,6 +150,7 @@ export interface AreasTable {
 
 export interface AuditLogTable {
   id: GeneratedAlways<Int8>;
+  position: Int8 | null;
   occurred_at: Generated<Timestamp>;
   actor_id: string | null;
   actor_kind: ActorKind;

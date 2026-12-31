@@ -128,6 +128,22 @@ describe("messages", () => {
     expect(await readable(ben, conversation)).toHaveLength(1);
   });
 
+  it("with a picture sent twice arrive once too, and the second file goes", async () => {
+    const conversation = await connect(ada, ben);
+    await write(ben, conversation);
+    const client = randomUUID();
+    const one = await write(ada, conversation, "", { kind: "image", client });
+    const again = await write(ada, conversation, "", { kind: "image", client });
+    expect(again.message_id).toBe(one.message_id);
+    const { kept, leaving } = await asSystem(async (tx) => ({
+      kept: await tx.selectFrom("message_attachments").select("storage_key").where("message_id", "=", one.message_id).execute(),
+      leaving: await tx.selectFrom("media_deletions").select("storage_key").where("queued_at", ">", new Date(Date.now() - 60_000)).execute(),
+    }));
+    expect(kept).toHaveLength(1);
+    expect(leaving).toHaveLength(1);
+    expect(leaving).not.toEqual(kept);
+  });
+
   it("have a pace nobody writing by hand would notice", async () => {
     const conversation = await connect(ada, ben);
     await write(ben, conversation);

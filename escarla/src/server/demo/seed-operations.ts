@@ -354,6 +354,6 @@ async function seedAudit(tx: Tx) {
     entry(19.2, "staff-moderator", "evidence.opened", "report", demoId("report:victor:0"), "Comparing the two reported scripts"),
     entry(4, "staff-support", "support.replied", "ticket", demoId("ticket:2"), null),
   ];
-  // One at a time and in order: each entry's hash covers the one before it.
+  // One at a time, because entries are sealed in the order they are written.
   for (const row of rows) await tx.insertInto("audit_log").values(row).execute();
 }

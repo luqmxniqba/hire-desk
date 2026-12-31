@@ -23,8 +23,8 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   const view = typeof params.view === "string" && params.view in views ? params.view : "all";
   const before = Number(params.before) || null;
   const { rows, team, names } = await asStaff(viewer.userId, async (tx) => {
-    let query = tx.selectFrom("audit_log").select(["id", "occurred_at", "actor_id", "actor_kind", "action", "target_type", "target_id", "reason", "metadata"]).orderBy("id", "desc").limit(size + 1);
-    if (before) query = query.where("id", "<", before);
+    let query = tx.selectFrom("audit_log").select(["id", "position", "occurred_at", "actor_id", "actor_kind", "action", "target_type", "target_id", "reason", "metadata"]).orderBy("position", "desc").limit(size + 1);
+    if (before) query = query.where("position", "<", before);
     const { prefixes } = views[view]!;
     if (prefixes) query = query.where((eb) => eb.or(prefixes.map((prefix) => eb("action", "like", `${prefix}%`))));
     const found = await query.execute();
@@ -37,7 +37,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
   });
   const shown = rows.slice(0, size);
   const kinds: Record<string, string> = { case: "Case", report: "Report", message: "Message", photo: "Photograph", ticket: "Request", plan: "Plan", promotion: "Offer", payment: "Payment", policy: "Policy", staff: "Staff", signal: "Alert", month: "Month", enforcement: "Decision" };
-  const address = (id: number) => `/admin/audit?${new URLSearchParams({ ...(view !== "all" ? { view } : {}), before: String(id) })}`;
+  const address = (position: number) => `/admin/audit?${new URLSearchParams({ ...(view !== "all" ? { view } : {}), before: String(position) })}`;
   return (
     <>
       <PageTitle title="Audit log" aside={<CheckAudit />}>
@@ -70,7 +70,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
           };
         })}
       />
-      <Pages newer={before ? `/admin/audit${view !== "all" ? `?view=${view}` : ""}` : null} older={rows.length > size ? address(Number(shown.at(-1)!.id)) : null} />
+      <Pages newer={before ? `/admin/audit${view !== "all" ? `?view=${view}` : ""}` : null} older={rows.length > size ? address(Number(shown.at(-1)!.position)) : null} />
     </>
   );
 }

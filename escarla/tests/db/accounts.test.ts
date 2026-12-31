@@ -320,6 +320,20 @@ describe("keeping things no longer than promised", () => {
     await set(colleague.owner, 180);
   });
 
+  it("shortens the audit log only from its beginning, so that what is left can still be checked", async () => {
+    const set = (days: number) => asStaff(colleague.owner, (tx) => call(tx, sql`app.set_retention('audit_log', ${days}, 'Shorter is better')`));
+    // Two people at work at once can finish in a different order than they began in. This is an extreme case of it.
+    await asSystem((tx) => tx.insertInto("audit_log").values({ actor_kind: "system", action: "test.entry", reason: "Out of step", occurred_at: ago(40) }).execute());
+    await set(30);
+    const old = await count("audit_log", sql`occurred_at < ${ago(30)}`);
+    expect(old).toBeGreaterThan(1);
+    expect((await retention()).audit_log).toBe(old - 1);
+    expect(await count("audit_log", sql`reason = 'Out of step'`)).toBe(1);
+    const [chain] = await asStaff(colleague.owner, (tx) => rowsOf<{ first_broken: number | null }>(tx, sql`app.verify_audit_chain()`));
+    expect(chain!.first_broken).toBeNull();
+    await set(2190);
+  });
+
   it("is never shorter than the law allows, whoever asks", async () => {
     const floors = await asSystem((tx) => tx.selectFrom("retention_policies").select(["key", "least_days"]).where("least_days", "is not", null).orderBy("key").execute());
     expect(floors).toEqual([

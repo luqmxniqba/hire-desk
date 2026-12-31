@@ -8,7 +8,7 @@ import { env } from "@/server/env";
 import { DomainError } from "@/server/errors";
 import { publish, userTopic } from "@/server/realtime";
 import { alertTeam } from "@/server/safety/alert";
-import { openCase } from "@/server/safety/cases";
+import { holdAccount, openCase } from "@/server/safety/cases";
 import { raiseSignal } from "@/server/safety/signals";
 import type { Viewer } from "@/server/viewer";
 
@@ -50,6 +50,7 @@ export async function beginVerification(viewer: Viewer): Promise<{ url: string }
   if (!provider) throw new DomainError("provider_unavailable");
   const reference = randomToken();
   const id = await asSystem(async (tx) => {
+    await holdAccount(tx, viewer.userId);
     const standing = await tx
       .selectFrom("verifications")
       .select(["status", "asked_by", "case_id"])
@@ -102,11 +103,13 @@ export async function verificationState(viewer: Viewer): Promise<VerificationSta
 /** Records the provider's answer. The caller must already have established that it is genuine. */
 export async function recordOutcome(verificationId: string, outcome: VerificationOutcome): Promise<void> {
   await asSystem(async (tx) => {
+    const about = await tx.selectFrom("verifications").select("user_id").where("id", "=", verificationId).executeTakeFirst();
+    if (!about) return;
+    await holdAccount(tx, about.user_id);
     const check = await tx
       .selectFrom("verifications")
       .select(["user_id", "status", "case_id"])
       .where("id", "=", verificationId)
-      .forUpdate()
       .executeTakeFirst();
     // Providers repeat their messages. Only the first answer counts.
     if (!check || check.status !== "started") return;

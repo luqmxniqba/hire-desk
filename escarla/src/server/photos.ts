@@ -1,10 +1,11 @@
 import "server-only";
 import type { PhotoView } from "@/components/ui/member-photo";
 import type { Audience, PhotoRefusal } from "@/lib/vocabulary";
-import { afterCommit, asMember, asSystem, call, sql } from "@/server/db";
+import { afterCommit, asMember, asSystem, call, sql, type Tx } from "@/server/db";
 import { DomainError } from "@/server/errors";
 import { processImage, removeImage } from "@/server/media/process";
 import { refuseRemoved } from "@/server/media/removed";
+import { holdAccount } from "@/server/safety/cases";
 import { raiseSignal } from "@/server/safety/signals";
 import type { Viewer } from "@/server/viewer";
 
@@ -22,19 +23,25 @@ export type StoredPhoto = PhotoView & {
  * to look, whatever the review setting says.
  */
 export async function addPhoto(viewer: Viewer, bytes: Buffer): Promise<StoredPhoto> {
-  const held = await asMember(viewer.userId, (tx) =>
-    tx
+  // Asked first, before any work on the picture, and again when it's added: several can arrive together.
+  const room = async (tx: Tx): Promise<{ next: number }> => {
+    const { count, last } = await tx
       .selectFrom("photos")
-      .select((eb) => eb.fn.countAll<number>().as("count"))
+      .select((eb) => [eb.fn.countAll<number>().as("count"), eb.fn.max("position").as("last")])
       .where("user_id", "=", viewer.userId)
-      .executeTakeFirstOrThrow(),
-  );
-  if (Number(held.count) >= viewer.entitlements.photo_limit) throw new DomainError("photo_limit");
+      .where("removed_at", "is", null)
+      .executeTakeFirstOrThrow();
+    if (Number(count) >= viewer.entitlements.photo_limit) throw new DomainError("photo_limit");
+    return { next: (last ?? -1) + 1 };
+  };
+  await asSystem(room);
 
   const image = await processImage(bytes, "photos");
   try {
     await refuseRemoved(viewer.userId, image);
     return await asSystem(async (tx) => {
+      await holdAccount(tx, viewer.userId);
+      const { next } = await room(tx);
       const twin = await tx
         .selectFrom("photos")
         .select(["id", "user_id"])
@@ -43,17 +50,11 @@ export async function addPhoto(viewer: Viewer, bytes: Buffer): Promise<StoredPho
         .executeTakeFirst();
       const review = await call<string>(tx, sql`app.setting('photo_review') #>> '{}'`);
       const status = twin || review !== "automatic" ? "pending" : "approved";
-      const last = await tx
-        .selectFrom("photos")
-        .select((eb) => eb.fn.max("position").as("position"))
-        .where("user_id", "=", viewer.userId)
-        .where("removed_at", "is", null)
-        .executeTakeFirst();
       const row = await tx
         .insertInto("photos")
         .values({
           user_id: viewer.userId,
-          position: (last?.position ?? -1) + 1,
+          position: next,
           storage_key: image.key,
           width: image.width,
           height: image.height,

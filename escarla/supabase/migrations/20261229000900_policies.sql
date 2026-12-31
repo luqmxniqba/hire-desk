@@ -427,7 +427,7 @@ declare
 begin
   if me is null then perform app.refuse('signed_out'); end if;
   select c.* into v_case from app.moderation_cases c
-    where c.reference = p_reference and exists (select 1 from app.reports r where r.case_id = c.id and r.reporter_id = me) for update;
+    where c.reference = p_reference and exists (select 1 from app.reports r where r.case_id = c.id and r.reporter_id = me) for no key update;
   if not found then perform app.refuse('not_found'); end if;
   select t.id into v_ticket from app.support_tickets t where t.case_id = v_case.id and t.user_id = me;
   if v_ticket is null then

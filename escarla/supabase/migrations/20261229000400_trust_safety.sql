@@ -31,10 +31,12 @@ language sql stable security definer
 set search_path = ''
 as $$ select exists (select 1 from app.staff where user_id = app.uid() and active) $$;
 
--- Tamper-evident, append-only record of anything consequential. Each row's hash covers the one
+-- Tamper-evident, append-only record of anything consequential. Each entry's hash covers the one
 -- before it, so removing or editing history breaks the chain and app.verify_audit_chain() says so.
 create table app.audit_log (
   id bigint generated always as identity primary key,
+  -- Its place in the chain. An entry gets it, and its hash, when the transaction that wrote it ends.
+  position bigint unique,
   occurred_at timestamptz not null default clock_timestamp(),
   actor_id uuid,
   actor_kind app.actor_kind not null,
@@ -63,49 +65,69 @@ as $$
   ), 'UTF8')), 'hex')
 $$;
 
-create function app.chain_audit_row() returns trigger
+-- Entries written at the same moment have to be sealed one after the other, so everybody else's wait
+-- here until this transaction is over. That's why it is the last thing a transaction does: sealing
+-- any earlier would hold up colleagues, and two of them could end up waiting for each other.
+create function app.seal_audit_row() returns trigger
 language plpgsql security definer
 set search_path = ''
 as $$
+declare
+  latest record;
 begin
   perform pg_advisory_xact_lock(hashtext('app.audit_log'));
-  select hash into new.previous_hash from app.audit_log order by id desc limit 1;
-  new.previous_hash := coalesce(new.previous_hash, '');
-  new.hash := app.audit_row_hash(new.previous_hash, new.occurred_at, new.actor_id, new.actor_kind,
-    new.action, new.target_type, new.target_id, new.reason, new.metadata);
-  return new;
+  select l.position, l.hash into latest from app.audit_log l where l.position is not null order by l.position desc limit 1;
+  update app.audit_log set position = coalesce(latest.position, 0) + 1, previous_hash = coalesce(latest.hash, ''),
+    hash = app.audit_row_hash(coalesce(latest.hash, ''), occurred_at, actor_id, actor_kind, action, target_type,
+      target_id, reason, metadata)
+    where id = new.id;
+  return null;
 end
 $$;
-create trigger audit_log_chain before insert on app.audit_log
-  for each row execute function app.chain_audit_row();
+create constraint trigger audit_log_seal after insert on app.audit_log
+  deferrable initially deferred for each row execute function app.seal_audit_row();
 
-create function app.refuse_audit_change() returns trigger
+-- Nobody seals their own entry. After the sealing nothing about it can change, and only the retention
+-- run removes any.
+create function app.guard_audit_log() returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  seal text[] := array['position', 'previous_hash', 'hash'];
 begin
-  if current_setting('app.retention_run', true) = 'on' and tg_op = 'DELETE' then
-    return old;
+  if tg_op = 'INSERT' then
+    new.position := null;
+    new.previous_hash := '';
+    new.hash := '';
+    return new;
+  elsif tg_op = 'UPDATE' then
+    if old.position is null and to_jsonb(new) - seal = to_jsonb(old) - seal then return new; end if;
+  elsif tg_op = 'DELETE' then
+    if current_setting('app.retention_run', true) = 'on' then return old; end if;
   end if;
   raise exception 'The audit log is append-only' using errcode = 'insufficient_privilege';
 end
 $$;
-create trigger audit_log_immutable before update or delete on app.audit_log
-  for each row execute function app.refuse_audit_change();
+create trigger audit_log_guard before insert or update or delete on app.audit_log
+  for each row execute function app.guard_audit_log();
+create trigger audit_log_keep before truncate on app.audit_log
+  for each statement execute function app.guard_audit_log();
 
+-- An entry without a place was put there behind the application's back. It counts as the one after the last.
 create function app.verify_audit_chain() returns table (checked bigint, first_broken bigint)
 language sql stable security definer
 set search_path = ''
 as $$
   with rows as (
-    select id, hash, previous_hash,
-      lag(hash) over (order by id) as actual_previous,
+    select coalesce(position, 1 + coalesce(max(position) over (), 0)) as place, hash, previous_hash,
+      lag(hash) over (order by position) as actual_previous,
       app.audit_row_hash(previous_hash, occurred_at, actor_id, actor_kind, action, target_type,
         target_id, reason, metadata) as expected
     from app.audit_log
   )
   select count(*),
-    min(id) filter (
+    min(place) filter (
       where hash <> expected or (actual_previous is not null and previous_hash <> actual_previous)
     )
   from rows

@@ -132,7 +132,7 @@ begin
   if exists (select 1 from app.staff where user_id = p_user and active) and not app.staff_can('staff.manage') then
     perform app.refuse('not_permitted');
   end if;
-  select status into standing from app.accounts where id = p_user for update;
+  select status into standing from app.accounts where id = p_user for no key update;
   -- Nobody else could reach the page where the check starts.
   if standing is null or standing not in ('active', 'restricted', 'paused') then perform app.refuse('check_out_of_reach'); end if;
   if p_case is not null then
@@ -182,7 +182,7 @@ declare
   v_action uuid;
 begin
   select f.user_id, f.status, f.content_hash, f.perceptual_hash, a.locale into item
-    from app.photos f join app.accounts a on a.id = f.user_id where f.id = p_photo for update of f;
+    from app.photos f join app.accounts a on a.id = f.user_id where f.id = p_photo for no key update of f;
   if not found then perform app.refuse('not_found'); end if;
   if item.user_id = me then perform app.refuse('not_permitted'); end if;
   update app.photos f set status = case when p_approve then 'approved'::app.photo_status else 'rejected'::app.photo_status end,
@@ -315,7 +315,9 @@ declare
   current_case app.moderation_cases;
   reopened uuid;
 begin
-  select * into current_case from app.moderation_cases where id = p_case for update;
+  -- Whoever it is about comes first, as in app.submit_report().
+  perform 1 from app.accounts a join app.moderation_cases c on c.subject_id = a.id where c.id = p_case for no key update of a;
+  select * into current_case from app.moderation_cases where id = p_case for no key update;
   if not found then perform app.refuse('not_found'); end if;
   if current_case.status = 'closed' and p_action not in ('note', 'reopen') then perform app.refuse('case_closed'); end if;
   if p_action = 'assign' then perform app.require_fresh_eyes(current_case, coalesce(p_assignee, me)); end if;
@@ -414,11 +416,13 @@ declare
   picture record;
   v_everywhere boolean;
 begin
+  -- The picture first and then the report, as when somebody reviews the picture itself.
+  perform 1 from app.photos f where f.id = coalesce(p_photo, (select r.photo_id from app.reports r where r.id = p_report)) for no key update;
   if p_photo is not null then
     update app.reports r set photo_id = f.id, evidence_media = f.storage_key from app.photos f
       where r.id = p_report and num_nonnulls(r.photo_id, r.message_id) = 0 and f.id = p_photo and f.user_id = r.subject_id;
   end if;
-  select * into item from app.reports r where r.id = p_report and r.removed_at is null for update;
+  select * into item from app.reports r where r.id = p_report and r.removed_at is null for no key update;
   if not found or num_nonnulls(item.photo_id, item.message_id) = 0 then perform app.refuse('not_found'); end if;
   insert into app.case_events (case_id, actor_id, kind, body) values (item.case_id, me, 'removed', why);
   -- When it's the person in the picture who asks, every copy goes. The law leaves no choice.
@@ -459,7 +463,7 @@ declare
   me uuid := app.require_permission('members.suspend');
   item app.moderation_cases;
 begin
-  select * into item from app.moderation_cases where id = p_case for update;
+  select * into item from app.moderation_cases where id = p_case for no key update;
   if not found then perform app.refuse('not_found'); end if;
   insert into app.authority_reports (case_id, case_reference, authority, reference, made_by)
   values (p_case, item.reference, p_authority, btrim(p_reference), me);
@@ -485,7 +489,7 @@ declare
   v_ticket uuid;
 begin
   select r.reporter_id into v_reporter from app.reports r where r.id = p_report;
-  select c.* into v_case from app.moderation_cases c join app.reports r on r.case_id = c.id where r.id = p_report for update of c;
+  select c.* into v_case from app.moderation_cases c join app.reports r on r.case_id = c.id where r.id = p_report for no key update of c;
   if not found then perform app.refuse('not_found'); end if;
   perform app.require_fresh_eyes(v_case, me);
 
@@ -572,7 +576,7 @@ declare
   item record;
 begin
   select ap.id, ap.user_id, ap.action_id, ap.status, e.created_by, e.photo_id into item
-    from app.appeals ap join app.enforcement_actions e on e.id = ap.action_id where ap.id = p_appeal for update of ap;
+    from app.appeals ap join app.enforcement_actions e on e.id = ap.action_id where ap.id = p_appeal for no key update of ap;
   if not found or item.status in ('upheld', 'overturned') then perform app.refuse('not_found'); end if;
   if item.created_by = me then perform app.refuse('appeal_needs_second_person'); end if;
 
@@ -621,8 +625,9 @@ begin
     where id = p_message and state = 'held' returning * into item;
   if not found then perform app.refuse('not_found'); end if;
   if p_deliver then
-    if not app.conversation_open(item.sender_id, item.conversation_id) then perform app.refuse('conversation_closed'); end if;
     select user_id into other from app.conversation_members where conversation_id = item.conversation_id and user_id <> item.sender_id;
+    perform app.lock_pair(item.sender_id, other);
+    if not app.conversation_open(item.sender_id, item.conversation_id) then perform app.refuse('conversation_closed'); end if;
     update app.conversations set last_message_at = item.created_at where id = item.conversation_id;
     perform app.notify(other, 'message', item.sender_id, item.conversation_id);
     perform app.broadcast('conversation:' || item.conversation_id::text, 'message', jsonb_build_object('id', item.id));
@@ -670,7 +675,7 @@ declare
   v_last app.support_messages;
   v_case uuid;
 begin
-  select * into v_ticket from app.support_tickets where id = p_ticket and case_id is null for update;
+  select * into v_ticket from app.support_tickets where id = p_ticket and case_id is null for no key update;
   if not found then perform app.refuse('not_found'); end if;
   select * into v_last from app.support_messages where ticket_id = p_ticket and author_kind = 'member' order by id desc limit 1;
   insert into app.moderation_cases (category, priority, opened_at, due_at)
@@ -734,7 +739,7 @@ declare
   why text := app.require_reason(p_note);
   item app.refund_requests;
 begin
-  select * into item from app.refund_requests where id = p_refund and status = 'submitted' for update;
+  select * into item from app.refund_requests where id = p_refund and status = 'submitted' for no key update;
   if not found then perform app.refuse('not_found'); end if;
   -- A statutory cooling-off refund is an entitlement, not a favour.
   if item.kind = 'cooling_off' and not p_approve then perform app.refuse('cooling_off_is_a_right'); end if;
@@ -757,7 +762,7 @@ declare
   why text := app.require_reason(p_reason);
   previous record;
 begin
-  select retain_days, least_days into previous from app.retention_policies where key = p_key for update;
+  select retain_days, least_days into previous from app.retention_policies where key = p_key for no key update;
   if not found then perform app.refuse('not_found'); end if;
   if p_days < previous.least_days then perform app.refuse('retention_too_short'); end if;
   update app.retention_policies set retain_days = p_days, updated_at = now(), updated_by = me where key = p_key;
@@ -770,9 +775,12 @@ language plpgsql security definer
 set search_path = ''
 as $$
 declare
-  me uuid := app.require_permission('staff.manage');
+  me uuid;
   why text := app.require_reason(p_reason);
 begin
+  -- One change at a time, so that two owners can't remove each other at the same moment and leave nobody.
+  perform pg_advisory_xact_lock(hashtext('app.staff'));
+  me := app.require_permission('staff.manage');
   if p_user = me then perform app.refuse('not_permitted'); end if;
   insert into app.staff (user_id, role, display_name, active, created_by) values (p_user, p_role, p_name, p_active, me)
   on conflict (user_id) do update set role = excluded.role, display_name = excluded.display_name, active = excluded.active;
@@ -1035,9 +1043,13 @@ begin
   if not p_dry_run then delete from app.payments where created_at < cutoff; end if;
   results := results || jsonb_build_object('payment_records', n);
 
+  -- Every entry is sealed to the one before it, so only the oldest stretch can go: up to the first one
+  -- that is still to be kept.
   cutoff := now() - make_interval(days => app.retention_days('audit_log'));
-  select count(*) into n from app.audit_log where occurred_at < cutoff;
-  if not p_dry_run then delete from app.audit_log where occurred_at < cutoff; end if;
+  select count(*) into n from app.audit_log where position < (select min(position) from app.audit_log where occurred_at >= cutoff);
+  if not p_dry_run then
+    delete from app.audit_log where position < (select min(position) from app.audit_log where occurred_at >= cutoff);
+  end if;
   results := results || jsonb_build_object('audit_log', n);
 
   -- An intimate picture we took down is out of everybody's sight. It's there for a while in case somebody

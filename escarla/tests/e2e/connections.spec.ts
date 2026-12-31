@@ -221,6 +221,50 @@ test("two people like each other, talk, share a picture, and one of them blocks 
   await expect(b.getByRole("heading", { name: "This conversation has ended." })).toBeVisible();
 });
 
+test.describe("when the connection goes just after something has arrived", () => {
+  test.skip(({ isMobile }) => !isMobile, "Telephones lose their connection, and once is enough.");
+  test.use({ tolerated: [/ERR_CONNECTION_RESET/] });
+
+  test("sending it again doesn’t send it twice", async ({ cast }) => {
+    const page = await cast.enter("rafael", "/messages");
+    await page.getByRole("navigation", { name: "Conversations" }).getByRole("link", { name: /Imogen/ }).click();
+    await expect(box(page, "Imogen")).toBeVisible();
+    /** Lets the next one through to the server, and loses the answer on its way back. */
+    const lose = async (path: RegExp) => {
+      let done = false;
+      await page.route(path, async (route) => {
+        if (done || route.request().method() !== "POST") return route.fallback();
+        done = true;
+        await route.fetch();
+        await route.abort("connectionreset");
+      });
+    };
+
+    const pictures = page.getByRole("log").getByRole("img");
+    await expect(pictures.first()).toBeVisible();
+    const before = await pictures.count();
+    await lose(/\/picture\?/);
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Share a picture" }).click();
+    const share = page.getByRole("dialog", { name: "Share a picture" });
+    await share.locator("input[type=file]").setInputFiles(await picture(page));
+    await share.getByRole("button", { name: "Send picture" }).click();
+    await expect(share.getByRole("alert")).toHaveText("Something went wrong on our side", { timeout: 20_000 });
+    await share.getByRole("button", { name: "Send picture" }).click();
+    await expect(share).toBeHidden({ timeout: 20_000 });
+    await expect(pictures).toHaveCount(before + 1);
+
+    // A message is found again as soon as the page hears from the server, whether or not anybody presses "Try again".
+    await lose(/\/messages\//);
+    await say(page, "Imogen", "The café has moved the parasols. I take it as a good sign.");
+    await expect(words(page, "I take it as a good sign.")).toBeVisible();
+    await page.reload();
+    await expect(words(page, "I take it as a good sign.")).toHaveCount(1);
+    await expect(pictures).toHaveCount(before + 1);
+    await expect(page.getByText("Not sent")).toHaveCount(0);
+  });
+});
+
 test("likes, saves and passes can all be changed", async ({ cast }, info) => {
   const page = await cast.enter(info.project.name === "phone" ? "camille" : "helena", "/discover");
   const card = page.getByRole("article").first();
