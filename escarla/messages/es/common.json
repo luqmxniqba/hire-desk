@@ -1,0 +1,92 @@
+{
+  "brand": "Escarla",
+  "skip": "Ir al contenido",
+  "language": "Idioma",
+  "actions": {
+    "save": "Guardar",
+    "saving": "Guardando",
+    "saved": "Guardado",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "back": "Atrás",
+    "continue": "Continuar",
+    "edit": "Editar",
+    "remove": "Quitar",
+    "delete": "Eliminar",
+    "undo": "Deshacer",
+    "send": "Enviar",
+    "sending": "Enviando",
+    "done": "Listo",
+    "retry": "Reintentar",
+    "more": "Más",
+    "clear": "Borrar",
+    "apply": "Aplicar",
+    "confirm": "Confirmar",
+    "signOut": "Cerrar sesión",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "download": "Descargar",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "view": "Ver",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "working": "Un momento",
+  "optional": "Opcional",
+  "required": "Obligatorio",
+  "or": "o",
+  "yes": "Sí",
+  "no": "No",
+  "on": "Activado",
+  "off": "Desactivado",
+  "characters": "{count} de {limit}",
+  "chosen": "{count} de {limit} elegidos",
+  "ago": {
+    "now": "Ahora mismo",
+    "minutes": "{count, plural, one {Hace # minuto} other {Hace # minutos}}",
+    "hours": "{count, plural, one {Hace # hora} other {Hace # horas}}",
+    "yesterday": "Ayer",
+    "days": "{count, plural, one {Hace # día} other {Hace # días}}"
+  },
+  "distance": {
+    "miles": "{count, plural, =0 {A menos de una milla} one {A una milla, más o menos} other {A unas # millas}}",
+    "kilometres": "{count, plural, =0 {A menos de un kilómetro} one {A un kilómetro, más o menos} other {A unos # kilómetros}}"
+  },
+  "demo": {
+    "label": "Demostración",
+    "profile": "Perfil de demostración",
+    "banner": "<lead>Demostración.</lead> Las personas son ficticias; las verificaciones, los pagos y el correo son simulados.",
+    "tools": "Herramientas de demostración",
+    "simulated": "Simulado",
+    "password": "En la demostración, la contraseña es «{password}».",
+    "profileShort": "Perfil de demo"
+  },
+  "error": {
+    "title": "Algo ha fallado por nuestra parte",
+    "body": "Ha quedado registrado. Nada de lo que escribiste se ha compartido con nadie.",
+    "reference": "Referencia {code}",
+    "retry": "Reintentar",
+    "home": "Ir al inicio"
+  },
+  "notFound": {
+    "title": "Esta página no está aquí",
+    "body": "Puede que la dirección sea antigua, o que la persona que buscabas haya cerrado su cuenta o cambiado quién puede verla.",
+    "home": "Ir al inicio"
+  },
+  "offline": {
+    "title": "No tienes conexión",
+    "body": "Escarla no guarda nada privado en este dispositivo, así que necesita conexión para mostrar tus mensajes y tus conexiones."
+  },
+  "loading": "Cargando",
+  "newWindow": "se abre en una ventana nueva",
+  "pictured": {
+    "question": "¿Sales tú en la imagen?",
+    "which": "Si está en vuestros mensajes, usa los tres puntos que hay junto a la imagen. Así sabremos a cuál te refieres.",
+    "self": "Sí",
+    "represented": "No, pero actúo en nombre de quien sale",
+    "no": "No, o no hay ninguna imagen",
+    "promise": "La retiraremos en cuanto podamos y, como mucho, en {hours} horas, junto con todas las copias que encontremos en Escarla. Si creemos que debe quedarse, te escribiremos para explicarte por qué.",
+    "truth": "Es una imagen íntima, quien sale en ella nunca dio permiso para que esté aquí y, que yo sepa, lo que digo es cierto."
+  }
+}

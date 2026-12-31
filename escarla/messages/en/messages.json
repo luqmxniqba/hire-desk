@@ -1,0 +1,131 @@
+{
+  "title": "Messages",
+  "list": {
+    "label": "Conversations",
+    "you": "You: {text}",
+    "picture": "Sent a picture",
+    "pictureMine": "You sent a picture",
+    "fresh": "You’re connected. Say hello.",
+    "removed": "Message removed",
+    "archived": "Archived",
+    "current": "Back to current",
+    "typing": "Typing"
+  },
+  "empty": {
+    "none": {
+      "title": "No conversations yet",
+      "body": "When you and someone else like each other, your conversation opens here.",
+      "action": "Meet people"
+    },
+    "archived": "Nothing archived.",
+    "choose": {
+      "title": "Choose a conversation",
+      "body": "Or let them wait. There’s no hurry."
+    }
+  },
+  "thread": {
+    "label": "Conversation with {name}",
+    "connected": "You connected on {date}",
+    "hello": "You can send up to five messages before {name} replies.",
+    "safetyTitle": "While you’re getting to know each other",
+    "safetyBody": "Keep talking here. Nobody genuine needs your money, a code from your phone or a move to another app.",
+    "safetyMore": "How to spot a scam",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "read": "Read",
+    "sent": "Sent",
+    "sending": "Sending",
+    "failed": "Not sent",
+    "held": "Our safety team is checking this message. {name} hasn’t received it.",
+    "removed": "This message was removed.",
+    "typing": "{name} is typing",
+    "older": "Earlier messages",
+    "newest": "Go to the newest message",
+    "ended": "This conversation has ended.",
+    "profile": "See {name}’s profile"
+  },
+  "composer": {
+    "label": "Message {name}",
+    "send": "Send",
+    "picture": "Share a picture",
+    "ideas": "Ideas to begin with",
+    "translate": "Translate my message",
+    "verify": "Confirm your identity to write.",
+    "verifyAction": "Start the check",
+    "restricted": "You can’t write while your account is limited.",
+    "waiting": "You’ve said hello. Let’s give {name} a chance to reply.",
+    "tooLong": "That’s {count} characters over."
+  },
+  "ideas": {
+    "title": "Somewhere to begin",
+    "body": "Choose one and make it yours. Nothing is sent until you send it.",
+    "another": "Other ideas",
+    "working": "Reading what you have in common",
+    "rules": "Put together from what you both wrote, by simple rules. No AI model is connected.",
+    "model": "Suggested by an AI model from what you both wrote.",
+    "off": "Writing help is switched off in your privacy settings.",
+    "templates": {
+      "interest": "I saw you like {interest} too. What got you started?",
+      "interestBest": "What’s the best thing you’ve come across lately in {interest}?",
+      "answer": "“{answer}” I’d like to hear the rest of that story.",
+      "place": "Since we’re both in {place}: where do you go when you want an evening to go well?",
+      "travel": "Where would you go back to tomorrow if you could?",
+      "table": "If you were choosing the table, where would we be having dinner?",
+      "week": "What’s been the best hour of your week so far?",
+      "opinion": "Tell me an opinion you’d defend over a second glass of something."
+    }
+  },
+  "picture": {
+    "title": "Share a picture",
+    "body": "Only send something {name} would be glad to receive. Sending a sexual picture nobody asked for is a crime in the UK.",
+    "choose": "Choose a picture",
+    "change": "Choose another",
+    "once": "Let {name} open it once",
+    "onceDetail": "It closes for good 30 seconds after it’s opened. A screenshot is still possible.",
+    "send": "Send picture",
+    "from": "A picture from {name}",
+    "mine": "Your picture",
+    "open": "Open",
+    "openOnce": "Open once",
+    "onceBody": "You’ll have 30 seconds",
+    "opened": "Opened",
+    "unopened": "Not opened yet",
+    "gone": "No longer available"
+  },
+  "nudge": {
+    "title": "Before you send this",
+    "money": "It mentions money. Escarla isn’t for payments, loans or allowances of any kind, and most scams begin this way.",
+    "investment": "It reads like an investment. People here are warned about those, because they are the most common way to be robbed on a dating site.",
+    "off_platform": "It includes a way to reach you elsewhere. Once you’ve swapped details we can’t help if something goes wrong, so it’s worth waiting until you know each other.",
+    "link": "It includes a link. {name} will see a warning beside it.",
+    "other": "Something in it might not come across the way you mean it.",
+    "edit": "Change it",
+    "send": "Send it anyway"
+  },
+  "caution": {
+    "money": "This mentions money. Never send any to someone you met here, whatever the reason.",
+    "investment": "This looks like investment advice. It’s one of the most common ways people are defrauded on dating sites.",
+    "off_platform": "Moving to another app early on is common in scams. We can only help with what’s said here.",
+    "link": "Be careful with links from people you haven’t met."
+  },
+  "menu": {
+    "options": "Options for this conversation",
+    "archive": "Archive",
+    "unarchive": "Move back from archive",
+    "archived": "Archived. A new message brings it back.",
+    "unarchived": "Back in your messages.",
+    "message": "Options for this message",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "translate": "Translate",
+    "original": "Show the original",
+    "report": "Report message",
+    "reportConversation": "Report {name}"
+  },
+  "translation": {
+    "label": "Translated by an AI model",
+    "working": "Translating",
+    "locked": "Translation comes with Premium and Elite."
+  }
+}

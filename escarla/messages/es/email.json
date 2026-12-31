@@ -1,0 +1,289 @@
+{
+  "footer": "Este mensaje lo ha enviado {site} por una cuenta o una solicitud hecha con esta dirección.",
+  "confirm_email": {
+    "subject": "{code} es tu código de Escarla",
+    "title": "Confirma tu correo electrónico",
+    "body": "Escribe este código para terminar de crear tu cuenta. Vale durante quince minutos.\nSi no lo has pedido, puedes ignorar este correo."
+  },
+  "already_registered": {
+    "subject": "Ya tienes una cuenta",
+    "title": "Ya tienes una cuenta",
+    "body": "Alguien, probablemente tú, ha intentado crear una cuenta con esta dirección. Ya hay una, así que no ha cambiado nada.\nInicia sesión como siempre o restablece tu contraseña si la has olvidado.",
+    "action": "Iniciar sesión"
+  },
+  "reset_password": {
+    "subject": "{code} es tu código de Escarla",
+    "title": "Restablece tu contraseña",
+    "body": "Escribe este código para elegir una contraseña nueva. Vale durante quince minutos.\nSi no lo has pedido, tu contraseña sigue a salvo y puedes ignorar este correo."
+  },
+  "change_email": {
+    "subject": "{code} es tu código de Escarla",
+    "title": "Confirma tu nueva dirección",
+    "body": "Escribe este código para usar esta dirección con tu cuenta. Vale durante quince minutos.\nSi no lo has pedido, puedes ignorar este correo."
+  },
+  "security_change": {
+    "password": {
+      "subject": "Tu contraseña ha cambiado",
+      "title": "Tu contraseña ha cambiado",
+      "body": "Si has sido tú, no tienes que hacer nada.\nSi no, restablece tu contraseña ahora y comprueba qué dispositivos tienen la sesión iniciada.",
+      "action": "Revisar tu cuenta"
+    },
+    "email": {
+      "subject": "Tu correo electrónico ha cambiado",
+      "title": "Tu correo electrónico ha cambiado",
+      "body": "Tu cuenta usa ahora otra dirección y a partir de ahora te escribiremos allí.\nSi no has sido tú, escribe cuanto antes a nuestro equipo de soporte desde esta dirección.",
+      "action": "Contactar"
+    },
+    "two_step_on": {
+      "subject": "La verificación en dos pasos está activada",
+      "title": "La verificación en dos pasos está activada",
+      "body": "A partir de ahora necesitarás un código de tu aplicación además de la contraseña.\nGuarda tus códigos de recuperación en un lugar seguro. Son la forma de volver a entrar si pierdes el teléfono.",
+      "action": "Revisar tu cuenta"
+    },
+    "two_step_off": {
+      "subject": "La verificación en dos pasos está desactivada",
+      "title": "La verificación en dos pasos está desactivada",
+      "body": "Tu cuenta ya solo necesita la contraseña.\nSi no has sido tú, cambia la contraseña y vuelve a activar la verificación.",
+      "action": "Revisar tu cuenta"
+    }
+  },
+  "new_connection": {
+    "subject": "Tienes algo nuevo",
+    "title": "Tienes algo nuevo",
+    "body": "Inicia sesión para verlo.",
+    "action": "Abrir Escarla",
+    "named": {
+      "subject": "Has conectado con {name}",
+      "title": "Has conectado con {name}",
+      "body": "Os habéis elegido. La conversación está abierta cuando quieras.",
+      "action": "Saludar"
+    }
+  },
+  "new_message": {
+    "subject": "Tienes algo nuevo",
+    "title": "Tienes algo nuevo",
+    "body": "Inicia sesión para verlo.",
+    "action": "Abrir Escarla",
+    "named": {
+      "subject": "Un mensaje de {name}",
+      "title": "{name} te ha escrito",
+      "body": "No incluimos los mensajes en los correos, así que te espera dentro.",
+      "action": "Leerlo"
+    }
+  },
+  "new_like": {
+    "subject": "Tienes algo nuevo",
+    "title": "Tienes algo nuevo",
+    "body": "Inicia sesión para verlo.",
+    "action": "Abrir Escarla",
+    "named": {
+      "subject": "Alguien quiere conocerte",
+      "title": "Alguien quiere conocerte",
+      "body": "Le ha gustado tu perfil. Si también te gusta, quedaréis conectados.",
+      "action": "Ver tus presentaciones"
+    }
+  },
+  "verification_result": {
+    "verified": {
+      "subject": "Tu verificación de identidad ha terminado",
+      "title": "Tu identidad está confirmada",
+      "body": "Gracias. La marca ya aparece en tu perfil y puedes empezar conversaciones.",
+      "action": "Abrir Escarla"
+    },
+    "limited": {
+      "subject": "Tu verificación de identidad ha terminado",
+      "title": "Gracias por confirmar tu identidad",
+      "body": "Nuestro equipo de seguridad ya puede terminar de revisar tu cuenta. Te escribiremos en cuanto lo haga.",
+      "action": "Ver cómo está todo"
+    },
+    "asked": {
+      "subject": "Confirma tu identidad",
+      "title": "Confirma tu edad y tu identidad",
+      "body": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que las fotografías son tuyas, aunque ya lo hayas hecho antes.\nLa verificación es gratis, se tarda unos minutos y nunca vemos tu documento. Hasta que la hagas puedes leer tus mensajes, pero no dar «me gusta» ni escribir a nadie.",
+      "action": "Empezar la verificación"
+    },
+    "failed": {
+      "subject": "Sobre tu verificación de identidad",
+      "title": "No hemos podido confirmar tu identidad",
+      "body": "Suele ser algo sencillo, como poca luz o un documento caducado. Puedes volver a intentarlo cuando quieras.",
+      "action": "Volver a intentarlo"
+    }
+  },
+  "safety_decision": {
+    "subject": "Una decisión sobre tu cuenta",
+    "title": "Hemos tomado una decisión sobre tu cuenta",
+    "body": "Inicia sesión para leer qué hemos decidido y por qué. Si crees que nos equivocamos puedes recurrir, y lo mirará otra persona.",
+    "action": "Leer la decisión"
+  },
+  "account_reopened": {
+    "subject": "Tu cuenta vuelve a estar abierta",
+    "title": "Tu cuenta ya no tiene ningún límite",
+    "body": "Hemos terminado de revisar lo que necesitábamos. Gracias por esperar.",
+    "action": "Abrir Escarla"
+  },
+  "appeal_decision": {
+    "subject": "El resultado de tu recurso",
+    "title": "Hemos terminado de revisar tu recurso",
+    "body": "Lo ha estudiado alguien que no participó en la primera decisión. Inicia sesión para leer el resultado.",
+    "action": "Leer el resultado"
+  },
+  "report_removed": {
+    "subject": "Hemos hecho lo que nos pediste",
+    "title": "Ya está retirado",
+    "body": "Lo que nos pediste retirar ya no está en Escarla y hemos impedido que se vuelva a subir.\nSi algo sigue sin estar bien, inicia sesión y escríbenos. En el Centro de seguridad encontrarás personas con las que hablar a cualquier hora.",
+    "action": "Abrir Soporte",
+    "outside": {
+      "subject": "Hemos hecho lo que nos pediste",
+      "title": "Ya está retirado",
+      "body": "Lo que nos pediste retirar ya no está en Escarla y hemos impedido que se vuelva a subir.\nSi algo sigue sin estar bien, escríbenos desde el enlace de abajo. En el Centro de seguridad de nuestro sitio encontrarás personas con las que hablar a cualquier hora.",
+      "action": "Escribirnos"
+    }
+  },
+  "support_reply": {
+    "subject": "Un mensaje de Escarla",
+    "title": "Te hemos escrito",
+    "body": "Inicia sesión para leer nuestro mensaje. Puedes contestar desde la misma página.",
+    "action": "Leer el mensaje"
+  },
+  "contact_received": {
+    "subject": "Tenemos tu mensaje ({reference})",
+    "title": "Tenemos tu mensaje",
+    "body": "Tu referencia es {reference}. Lo leerá una persona y te responderá a esta dirección.\nSi trata sobre cómo hemos usado tus datos personales, este correo confirma también que hemos recibido tu reclamación. La estudiaremos y te diremos qué encontramos.\nSi alguien está en peligro, llama a los servicios de emergencia."
+  },
+  "contact_reply": {
+    "subject": "Sobre tu mensaje ({reference})",
+    "title": "Sobre tu mensaje",
+    "body": "{reply}\nPara añadir algo, usa nuestro formulario de contacto e indica {reference}.",
+    "action": "Contactar"
+  },
+  "membership_started": {
+    "subject": "Tu suscripción ha empezado",
+    "title": "Tu suscripción {plan} ha empezado",
+    "body": "Hoy has pagado {amount}. Se renueva por {renewal} cada {interval, select, month {mes} other {año}}, la próxima vez el {date}, hasta que la canceles.\n{offer, select, yes {Tu precio promocional dura hasta el {full_price_from}. Después serán {full_price} {interval, select, month {al mes} other {al año}}.} other {}}\nPuedes cancelar en línea cuando quieras en Ajustes, Suscripción. Son dos pasos.\n{reconsider, select, yes {También puedes cambiar de idea hasta el {cooling_off} y recuperar tu dinero, menos una parte justa por los días de uso.} other {}}",
+    "action": "Gestionar la suscripción",
+    "waiting": {
+      "subject": "Tu suscripción empieza el {date}",
+      "title": "Tu suscripción {plan} empieza el {date}",
+      "body": "Nos has pedido esperar a que pasen los 14 días para cambiar de idea. Cobraremos {amount} el {date}, y no antes.\nSi cancelas antes en Ajustes, Suscripción, no pagas nada.",
+      "action": "Gestionar la suscripción"
+    },
+    "later": {
+      "subject": "Tu suscripción cambia el {date}",
+      "title": "Pasas a {plan} el {date}",
+      "body": "Hasta entonces todo sigue igual. Desde el {date} pagarás {renewal} {interval, select, month {al mes} other {al año}}, hasta que canceles.\nSi prefieres seguir como estás, puedes indicarlo antes en Ajustes, Suscripción.",
+      "action": "Gestionar la suscripción"
+    }
+  },
+  "membership_reminder": {
+    "month": {
+      "subject": "Tu suscripción se renueva cada mes",
+      "title": "Un recordatorio sobre tu suscripción",
+      "body": "Tu suscripción {plan} cuesta {renewal} al mes. El próximo pago es el {date} y continúa hasta que la canceles.\nSi prefieres dejarla, cancélala antes en Ajustes, Suscripción. No se te volverá a cobrar.",
+      "action": "Gestionar o cancelar"
+    },
+    "year": {
+      "subject": "Tu suscripción se renueva el {date}",
+      "title": "Tu suscripción se renueva pronto",
+      "body": "Tu suscripción {plan} se renovará el {date} por otro año, por {renewal}.\nSi prefieres dejarla, cancélala antes en Ajustes, Suscripción. No se te cobrará. También tendrás 14 días tras la renovación para cambiar de idea.",
+      "action": "Gestionar o cancelar"
+    },
+    "promotion": {
+      "subject": "Tu precio promocional termina pronto",
+      "title": "Tu precio promocional termina pronto",
+      "body": "Desde el {date} tu suscripción {plan} costará {renewal} al {interval, select, month {mes} other {año}}, el precio completo.\nSi prefieres dejarla, cancélala antes en Ajustes, Suscripción. No se te volverá a cobrar.",
+      "action": "Gestionar o cancelar"
+    }
+  },
+  "membership_renewed": {
+    "subject": "Tu suscripción se ha renovado",
+    "title": "Tu suscripción {plan} se ha renovado",
+    "body": "Hoy has pagado {amount}. El próximo pago será de {renewal} el {date}, salvo que canceles antes.",
+    "action": "Ver tus pagos",
+    "year": {
+      "subject": "Tu suscripción se ha renovado: tienes 14 días para cambiar de idea",
+      "title": "Aún puedes cambiar de idea",
+      "body": "Tu suscripción {plan} se ha renovado hoy por un año, por {amount}.\nSi no la quieres, cancélala antes del {cooling_off} en Ajustes, Suscripción. Te devolveremos lo pagado menos una parte justa por los días de uso.",
+      "action": "Gestionar o cancelar"
+    },
+    "failed": {
+      "subject": "Tu pago no se ha completado",
+      "title": "Tu pago no se ha completado",
+      "body": "No hemos podido cobrar {amount} por tu suscripción {plan}. De momento no cambia nada, y volveremos a intentarlo durante las próximas dos semanas.\nSi sigue sin funcionar, pasarás a Standard, que es gratis. No se eliminará nada de tu perfil.",
+      "action": "Gestionar la suscripción"
+    },
+    "changed": {
+      "subject": "Tu suscripción ha cambiado",
+      "title": "Ahora tienes {plan}",
+      "body": "Hoy has pagado {amount}. El próximo pago será de {renewal} el {date}, salvo que canceles antes.\nSi no es lo que querías, cancela antes del {cooling_off} en Ajustes, Suscripción, y te devolveremos lo pagado.",
+      "action": "Gestionar la suscripción"
+    }
+  },
+  "membership_cancelled": {
+    "subject": "Tu suscripción está cancelada",
+    "title": "Tu suscripción está cancelada",
+    "body": "No se te volverá a cobrar. Tu suscripción {plan} sigue activa hasta el {date}, y después pasarás a Standard, que es gratis.\nTu perfil, tus conexiones y tus mensajes se quedan como están.",
+    "action": "Ver tu suscripción",
+    "refunded": {
+      "subject": "Tu suscripción está cancelada y reembolsada",
+      "title": "Tu suscripción está cancelada",
+      "body": "Tu suscripción {plan} ha terminado hoy y no se te volverá a cobrar.\nTe devolvemos {amount} a tu forma de pago. Debería llegarte en un plazo de 14 días.",
+      "action": "Ver tus pagos"
+    },
+    "ended": {
+      "subject": "Tu suscripción ha terminado",
+      "title": "Tu suscripción {plan} ha terminado",
+      "body": "Ahora estás en Standard, que es gratis. Tu perfil, tus conexiones y tus mensajes están como los dejaste.",
+      "action": "Abrir Escarla"
+    }
+  },
+  "refund_update": {
+    "received": {
+      "subject": "Tenemos tu solicitud de reembolso",
+      "title": "Tenemos tu solicitud de reembolso",
+      "body": "La leerá una persona y te responderá antes del {date}.",
+      "action": "Ver tus pagos"
+    },
+    "approved": {
+      "subject": "Tu reembolso está en camino",
+      "title": "Tu reembolso está en camino",
+      "body": "Te devolvemos {amount} a tu forma de pago. Debería llegarte en un plazo de 14 días.\n{note}",
+      "action": "Ver tus pagos"
+    },
+    "declined": {
+      "subject": "Sobre tu solicitud de reembolso",
+      "title": "No podemos reembolsar este pago",
+      "body": "{note}\nSi crees que se nos ha escapado algo, escríbenos y lo mirará otra persona.",
+      "action": "Contactar con soporte"
+    }
+  },
+  "deletion_scheduled": {
+    "subject": "Tu cuenta se eliminará el {date}",
+    "title": "Tu cuenta se eliminará",
+    "body": "Tu perfil ya está oculto. El {date} borraremos tu cuenta y todo lo que contiene, salvo lo que la ley nos obliga a conservar.\nSi cambias de idea, inicia sesión antes de esa fecha.",
+    "action": "Conservar mi cuenta"
+  },
+  "staff_emergency": {
+    "subject": "Emergencia {reference} en Escarla: ábrela ahora",
+    "title": "Hay una emergencia esperando",
+    "body": "Abre el caso {reference}, asígnatelo para que nadie dé por hecho que ya se está atendiendo y sigue los pasos que aparecen al principio de la página.\nLa primera respuesta debe darse en {hours, plural, one {una hora} other {# horas}}.\nEste correo no dice de qué se trata, porque el correo electrónico no es privado.",
+    "action": "Abrir el caso",
+    "again": {
+      "subject": "Nadie se ha asignado la emergencia {reference} de Escarla",
+      "title": "Una emergencia sigue esperando",
+      "body": "Nadie se ha asignado todavía el caso {reference}. Ábrelo ahora, asígnatelo y sigue los pasos que aparecen al principio de la página.\nSi no puedes, llama por teléfono a alguien del equipo que pueda. Este aviso se repite hasta que alguien se haga cargo.",
+      "action": "Abrir el caso"
+    },
+    "reply": {
+      "subject": "Novedades sobre la emergencia {reference} de Escarla",
+      "title": "Hay novedades sobre una emergencia",
+      "body": "Ha llegado algo nuevo al caso {reference}. Ábrelo ahora y léelo.\nEste correo no dice de qué se trata, porque el correo electrónico no es privado.",
+      "action": "Abrir el caso"
+    },
+    "removal": {
+      "subject": "El caso {reference} de Escarla tiene un plazo legal",
+      "title": "Un caso tiene un plazo legal",
+      "body": "El caso {reference} tiene que estar resuelto antes del {by}. Ábrelo hoy, hazte cargo de él y sigue los pasos que aparecen al principio de la página.\nEste correo no dice de qué se trata porque el correo electrónico no es privado.",
+      "action": "Abrir el caso"
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "brand": "Escarla",
+  "skip": "Skip to content",
+  "language": "Language",
+  "actions": {
+    "save": "Save",
+    "saving": "Saving",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "continue": "Continue",
+    "edit": "Edit",
+    "remove": "Remove",
+    "delete": "Delete",
+    "undo": "Undo",
+    "send": "Send",
+    "sending": "Sending",
+    "done": "Done",
+    "retry": "Try again",
+    "more": "More",
+    "clear": "Clear",
+    "apply": "Apply",
+    "confirm": "Confirm",
+    "signOut": "Sign out",
+    "copy": "Copy",
+    "copied": "Copied",
+    "download": "Download",
+    "show": "Show",
+    "hide": "Hide",
+    "view": "View",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "working": "Working",
+  "optional": "Optional",
+  "required": "Required",
+  "or": "or",
+  "yes": "Yes",
+  "no": "No",
+  "on": "On",
+  "off": "Off",
+  "characters": "{count} of {limit}",
+  "chosen": "{count} of {limit} chosen",
+  "ago": {
+    "now": "Just now",
+    "minutes": "{count, plural, one {# minute ago} other {# minutes ago}}",
+    "hours": "{count, plural, one {# hour ago} other {# hours ago}}",
+    "yesterday": "Yesterday",
+    "days": "{count, plural, one {# day ago} other {# days ago}}"
+  },
+  "distance": {
+    "miles": "{count, plural, =0 {Less than a mile away} one {About a mile away} other {About # miles away}}",
+    "kilometres": "{count, plural, =0 {Less than a kilometre away} one {About a kilometre away} other {About # kilometres away}}"
+  },
+  "demo": {
+    "label": "Demonstration",
+    "profile": "Demonstration profile",
+    "banner": "<lead>Demonstration.</lead> Everyone here is fictional, and identity checks, payments and email are simulated.",
+    "tools": "Demonstration tools",
+    "simulated": "Simulated",
+    "password": "In the demonstration, the password is “{password}”.",
+    "profileShort": "Demo profile"
+  },
+  "error": {
+    "title": "Something went wrong on our side",
+    "body": "It has been recorded. Nothing you entered was shared with anyone.",
+    "reference": "Reference {code}",
+    "retry": "Try again",
+    "home": "Go to the start"
+  },
+  "notFound": {
+    "title": "This page isn’t here",
+    "body": "The address may be old, or the person you were looking for may have closed their account or changed who can see them.",
+    "home": "Go to the start"
+  },
+  "offline": {
+    "title": "You’re offline",
+    "body": "Escarla keeps nothing private on this device, so it needs a connection to show your messages and connections."
+  },
+  "loading": "Loading",
+  "newWindow": "opens in a new window",
+  "pictured": {
+    "question": "Is it a picture of you?",
+    "which": "If it’s in your messages, use the three dots beside the picture instead. Then we know which one you mean.",
+    "self": "Yes",
+    "represented": "No, but I’m acting for the person in it",
+    "no": "No, or there’s no picture",
+    "promise": "We’ll take it down as soon as we can, and within {hours} hours at the most, along with every copy we find on Escarla. If we think it should stay, we’ll write and tell you why.",
+    "truth": "It’s an intimate picture, the person in it never agreed to it being here and, as far as I know, what I’m saying is true."
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "gender": {
+    "woman": "Woman",
+    "man": "Man",
+    "non_binary": "Non-binary",
+    "self_described": "I’ll describe it myself"
+  },
+  "seeking": {
+    "woman": "Women",
+    "man": "Men",
+    "non_binary": "Non-binary people",
+    "self_described": "People who describe their gender in their own words"
+  },
+  "intention": {
+    "lasting_partnership": "A lasting partnership",
+    "companionship": "Companionship",
+    "shared_adventures": "Shared adventures",
+    "friendship_first": "Friendship first",
+    "open_to_see": "Open to see"
+  },
+  "intentionDetail": {
+    "lasting_partnership": "Someone to build a life with",
+    "companionship": "Good company, regularly, without a script",
+    "shared_adventures": "Travel, evenings out, new things together",
+    "friendship_first": "Get to know each other and see",
+    "open_to_see": "No fixed idea yet"
+  },
+  "pace": {
+    "unhurried": "Unhurried",
+    "steady": "Steady",
+    "spontaneous": "Spontaneous"
+  },
+  "paceDetail": {
+    "unhurried": "I’d rather take my time",
+    "steady": "A date, then another, then we’ll know",
+    "spontaneous": "Tonight is as good as any night"
+  },
+  "tone": {
+    "ivory": "Ivory",
+    "obsidian": "Obsidian",
+    "burgundy": "Burgundy"
+  },
+  "interestCategory": {
+    "culture": "Culture",
+    "table": "The table",
+    "travel": "Travel",
+    "outdoors": "Outdoors",
+    "movement": "Movement",
+    "mind": "Mind",
+    "home": "Home"
+  },
+  "interest": {
+    "contemporary_art": "Contemporary art",
+    "architecture": "Architecture",
+    "theatre": "Theatre",
+    "opera": "Opera",
+    "ballet": "Ballet",
+    "cinema": "Cinema",
+    "literature": "Literature",
+    "photography": "Photography",
+    "live_music": "Live music",
+    "jazz": "Jazz",
+    "museums": "Museums",
+    "design": "Design",
+    "fashion": "Fashion",
+    "antiques": "Antiques",
+    "fine_dining": "Restaurants",
+    "cooking": "Cooking",
+    "wine": "Wine",
+    "cocktails": "Cocktails",
+    "coffee": "Coffee",
+    "baking": "Baking",
+    "markets": "Markets",
+    "slow_travel": "Slow travel",
+    "city_breaks": "City breaks",
+    "rail_journeys": "Rail journeys",
+    "islands": "Islands",
+    "road_trips": "Road trips",
+    "mountains": "Mountains",
+    "sailing": "Sailing",
+    "hiking": "Hiking",
+    "skiing": "Skiing",
+    "riding": "Riding",
+    "gardens": "Gardens",
+    "wild_swimming": "Wild swimming",
+    "cycling": "Cycling",
+    "golf": "Golf",
+    "tennis": "Tennis",
+    "yoga": "Yoga",
+    "pilates": "Pilates",
+    "running": "Running",
+    "strength": "Strength training",
+    "dance": "Dance",
+    "climbing": "Climbing",
+    "entrepreneurship": "Building businesses",
+    "philanthropy": "Giving back",
+    "philosophy": "Philosophy",
+    "history": "History",
+    "science": "Science",
+    "technology": "Technology",
+    "economics": "Economics",
+    "languages": "Languages",
+    "meditation": "Meditation",
+    "interiors": "Interiors",
+    "dogs": "Dogs",
+    "cats": "Cats",
+    "vinyl": "Vinyl",
+    "ceramics": "Ceramics",
+    "classic_cars": "Classic cars",
+    "board_games": "Board games"
+  },
+  "lifestyle": {
+    "rhythm": "Rhythm",
+    "travel": "Travel",
+    "drinks": "Drinking",
+    "smokes": "Smoking",
+    "family": "Children"
+  },
+  "lifestyleOption": {
+    "rhythm": {
+      "early": "Up early",
+      "late": "Up late",
+      "varies": "It varies"
+    },
+    "travel": {
+      "often": "Often away",
+      "sometimes": "Away now and then",
+      "rarely": "Happiest at home"
+    },
+    "drinks": {
+      "yes": "Drinks",
+      "socially": "Drinks socially",
+      "no": "Doesn’t drink"
+    },
+    "smokes": {
+      "no": "Doesn’t smoke",
+      "sometimes": "Smokes occasionally",
+      "yes": "Smokes"
+    },
+    "family": {
+      "have_children": "Has children",
+      "want_children": "Would like children",
+      "no_children": "No children",
+      "open": "Open about children"
+    }
+  },
+  "prompt": {
+    "a_perfect_evening": "A perfect evening",
+    "im_drawn_to": "I’m drawn to",
+    "lately_learning": "Lately I’ve been learning",
+    "a_place_i_return_to": "A place I return to",
+    "i_make_time_for": "I make time for",
+    "ask_me_about": "Ask me about",
+    "the_table_i_book": "The table I book",
+    "an_opinion_i_hold": "An opinion I hold"
+  },
+  "audience": {
+    "everyone": "Members",
+    "connections": "Connections",
+    "hidden": "Only me"
+  },
+  "audienceDetail": {
+    "everyone": "Any member who can see your profile",
+    "connections": "Only people you’ve connected with",
+    "hidden": "Nobody else"
+  },
+  "audienceField": {
+    "occupation": "Work",
+    "intentions": "What I’m looking for",
+    "interests": "Interests",
+    "languages": "Languages",
+    "lifestyle": "Lifestyle",
+    "prompts": "Prompts"
+  },
+  "precision": {
+    "area": "City or area",
+    "region": "Region only",
+    "country": "Country only"
+  },
+  "reportCategory": {
+    "immediate_danger": "Someone is in danger",
+    "underage": "They may be under 18",
+    "coercion_or_trafficking": "Coercion or trafficking",
+    "intimate_image_abuse": "Intimate images shared or threatened",
+    "soliciting_payment": "Asking for or offering payment",
+    "scam_or_fraud": "Scam or fraud",
+    "unwanted_images": "Unwanted sexual images",
+    "harassment": "Harassment or threats",
+    "hate": "Hate or discrimination",
+    "impersonation": "Pretending to be someone else",
+    "stolen_photographs": "Stolen photographs",
+    "other": "Something else"
+  },
+  "reportCategoryDetail": {
+    "immediate_danger": "You or someone else is at risk of harm now",
+    "underage": "Anything that suggests this person is a child",
+    "coercion_or_trafficking": "Someone is being controlled, forced or sold",
+    "intimate_image_abuse": "Private pictures shared, or used as a threat",
+    "soliciting_payment": "Money or gifts in return for time or sex",
+    "scam_or_fraud": "Requests for money, investments, suspicious links",
+    "unwanted_images": "Sexual pictures you didn’t ask for",
+    "harassment": "Abuse, threats, or not accepting a no",
+    "hate": "Abuse about who someone is",
+    "impersonation": "A false identity or a borrowed name",
+    "stolen_photographs": "Pictures that belong to someone else",
+    "other": "Tell us in your own words"
+  },
+  "supportTopic": {
+    "account": "My account",
+    "membership": "Membership and billing",
+    "verification": "Identity check",
+    "safety": "Safety",
+    "privacy": "Privacy and my data",
+    "other": "Something else"
+  },
+  "plan": {
+    "standard": "Standard",
+    "premium": "Premium",
+    "elite": "Elite"
+  },
+  "interval": {
+    "month": "Monthly",
+    "year": "Yearly"
+  },
+  "level": {
+    "strong": "A lot in common",
+    "promising": "Some common ground",
+    "open": "Different, and that can be good"
+  },
+  "languageName": {
+    "bfi": "British Sign Language"
+  }
+}

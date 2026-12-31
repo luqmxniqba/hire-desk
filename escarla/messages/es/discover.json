@@ -1,0 +1,67 @@
+{
+  "title": "Descubrir",
+  "people": "{count, plural, =0 {Nadie por ahora} one {# presentación} other {# presentaciones}}",
+  "view": {
+    "label": "Vista",
+    "gallery": "Galería",
+    "one": "De una en una"
+  },
+  "open": "Leer el perfil de {name}",
+  "strong": "Mucho en común",
+  "newHere": "Acaba de llegar",
+  "likesYou": "Le gustas",
+  "more": "Ver más",
+  "filters": {
+    "open": "Filtrar",
+    "count": "{count, plural, one {# filtro activo} other {# filtros activos}}",
+    "title": "Afina la búsqueda",
+    "body": "Esto solo cambia lo que estás viendo ahora.",
+    "preferences": "Cambiar a quién quieres conocer",
+    "ages": "Edad",
+    "place": "Dónde vive",
+    "anywhere": "En cualquier lugar de los que has elegido",
+    "interests": "Intereses",
+    "interestsHint": "Personas que comparten al menos uno",
+    "show": "Mostrar",
+    "fit": "Solo personas con las que tengo mucho en común",
+    "recent": "Solo personas que se han unido en el último mes",
+    "languages": "Habla",
+    "intentions": "Busca",
+    "pace": "Ritmo",
+    "locked": "Los filtros de intenciones, idiomas, ritmo y estilo de vida vienen con Premium y Elite.",
+    "lockedAction": "Ver las suscripciones",
+    "clear": "Quitar todos",
+    "apply": "Ver personas",
+    "more": "Más intereses",
+    "any": "Cualquiera"
+  },
+  "one": {
+    "previous": "Persona anterior",
+    "next": "Persona siguiente",
+    "position": "{index} de {total}",
+    "hint": "Deslizar solo pasa la página. Nunca indica que te guste ni descarta a nadie.",
+    "list": "Presentaciones, de una en una"
+  },
+  "empty": {
+    "none": {
+      "title": "Nadie nuevo por ahora",
+      "body": "Preferimos no enseñarte a nadie antes que a alguien que no encaja. Con más distancia o un rango de edad más amplio verás a más personas, y cada semana se une gente nueva.",
+      "action": "Revisar tus preferencias"
+    },
+    "limited": {
+      "title": "Las presentaciones están en pausa",
+      "body": "Volverán cuando tu cuenta deje de estar limitada."
+    },
+    "filtered": {
+      "title": "Nadie cumple todo eso",
+      "body": "Prueba a quitar un filtro.",
+      "action": "Quitar los filtros"
+    },
+    "tomorrow": {
+      "title": "Eso es todo por hoy",
+      "body": "Standard incluye {limit} presentaciones al día. {waiting, plural, =0 {} one {Hay una persona más que encaja contigo y la verás mañana.} other {Hay # personas más que encajan contigo y las verás mañana.}} Con Premium no hay límite diario.",
+      "action": "Ver las suscripciones"
+    },
+    "end": "Ya has visto a todas las personas que encajan contigo. Cada semana se une gente nueva."
+  }
+}

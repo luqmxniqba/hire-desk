@@ -1,0 +1,160 @@
+{
+  "title": "Safety centre",
+  "description": "How to report something, how to meet safely, how to spot a scam, and who to call.",
+  "lead": "How to report something, how to look after yourself when you meet, and who to call if you need more help than we can give.",
+  "emergency": {
+    "title": "If someone is in danger now",
+    "body": "Call {number}. If you can’t speak on a mobile in the UK, press 55 when asked.",
+    "call": "Call {number}",
+    "leave": "Leave this page quickly"
+  },
+  "contents": "In the safety centre",
+  "sections": {
+    "report": "Report something",
+    "verified": "What the check means",
+    "meeting": "Meeting safely",
+    "money": "Money and scams",
+    "images": "Private pictures",
+    "helplines": "Helplines"
+  },
+  "report": {
+    "title": "Report something",
+    "body": "Every profile, conversation and photograph has a menu with Report in it. A trained person reads every report, and the other member never learns who sent it.",
+    "member": "Report as a member",
+    "memberAction": "Open Escarla",
+    "visitor": "No account, or can’t sign in?",
+    "visitorAction": "Use the contact form",
+    "procedures": "Read the full procedure",
+    "steps": {
+      "title": "What happens next",
+      "receive": {
+        "title": "We protect people first",
+        "body": "Reports about danger, children or coercion go straight to the front, and can limit the account while a person looks."
+      },
+      "review": {
+        "title": "Someone reads it",
+        "body": "We keep a sealed copy of the messages or photograph you reported, so it can’t be deleted."
+      },
+      "decide": {
+        "title": "We decide and tell you",
+        "body": "You’ll see in Support when the case is closed. Anyone we act against can appeal to a different person."
+      }
+    }
+  },
+  "verified": {
+    "title": "What the check means, and what it doesn’t",
+    "body": "“Identity checked” appears on a profile when a specialist has confirmed that its owner is over 18 and is the person on their document.",
+    "does": {
+      "title": "It tells you",
+      "items": {
+        "document": "They showed a genuine identity document",
+        "face": "Their face matched it, live",
+        "age": "They’re 18 or over"
+      }
+    },
+    "doesnt": {
+      "title": "It can’t tell you",
+      "items": {
+        "kind": "Whether they’re kind, or safe to be alone with",
+        "single": "Whether they’re single",
+        "record": "Whether they have a criminal record",
+        "truth": "Whether everything on their profile is true"
+      }
+    }
+  },
+  "meeting": {
+    "title": "Meeting safely",
+    "body": "Most first meetings are good ones. These habits cost nothing and make the rest easy to leave.",
+    "items": {
+      "video": {
+        "title": "See each other first",
+        "body": "A short video call settles most doubts. Anyone genuine will understand why you asked."
+      },
+      "public": {
+        "title": "Choose somewhere busy",
+        "body": "A café, a gallery, a bar you know. Not their home, not yours, not a remote walk."
+      },
+      "tell": {
+        "title": "Tell somebody",
+        "body": "Who you’re meeting, where, and when you’ll be back. Share your live location with a friend if you can."
+      },
+      "travel": {
+        "title": "Make your own way",
+        "body": "There and back, so that you can leave when you like and nobody has your address."
+      },
+      "drink": {
+        "title": "Keep your drink with you",
+        "body": "If you feel suddenly unwell, tell staff straight away."
+      },
+      "angela": {
+        "title": "Ask for Angela",
+        "body": "In many UK venues, asking staff for “Angela” tells them you need help getting away."
+      },
+      "leave": {
+        "title": "You can always go",
+        "body": "You never owe anyone more time, an explanation or a second date, whoever paid."
+      }
+    }
+  },
+  "money": {
+    "title": "Money and scams",
+    "body": "Nobody here should ask you for money. If somebody does, it isn’t bad luck. It’s the reason they wrote to you.",
+    "signs": {
+      "fast": "They’re in love within days",
+      "app": "They want to move to another app at once",
+      "video": "They can never meet, or speak on video",
+      "crisis": "There’s a crisis, and only you can help",
+      "invest": "They have an investment tip, often cryptocurrency",
+      "parcel": "They want you to receive money or a parcel for them"
+    },
+    "arrangements": "The same goes for offers. Money, an allowance or gifts in return for your time or for sex are not allowed here, and an offer like that is often the first line of a scam. Please report it.",
+    "already": {
+      "title": "If you’ve already sent money",
+      "body": "Ring your bank straight away; many can be reached by dialling 159. Then report it to Report Fraud, and report the person here. You’ve been the victim of a crime, and you haven’t been foolish."
+    },
+    "action": "More on spotting a scam"
+  },
+  "images": {
+    "title": "Private pictures",
+    "body": "Sharing somebody’s intimate pictures without their consent is a crime, and so is threatening to. In England and Wales, so is sending an unwanted picture of genitals.",
+    "steps": {
+      "stop": "Don’t pay and don’t send more. Paying nearly always leads to another demand.",
+      "keep": "Keep the messages. Take screenshots before you block.",
+      "tell": "Report it here. We treat it as urgent.",
+      "down": "If there’s an intimate picture of you on Escarla, ask us to take it down. We do it within 48 hours at the most, and you don’t need an account.",
+      "hash": "StopNCII.org can help stop a picture spreading without the picture ever leaving your device."
+    },
+    "action": "Ask us to take a picture down"
+  },
+  "helplines": {
+    "title": "Helplines",
+    "body": "Independent, confidential, and used to hard conversations. Check their websites for opening hours.",
+    "region": {
+      "GB": "United Kingdom",
+      "ES": "Spain"
+    },
+    "always": "24 hours",
+    "website": "Website",
+    "items": {
+      "emergency": "Danger to life, or a crime happening now",
+      "police": "The police, when it isn’t an emergency",
+      "domestic": "Domestic abuse, for women",
+      "men": "Domestic abuse, for men",
+      "galop": "Domestic abuse, for LGBT+ people",
+      "rape": "Rape and sexual abuse, at any time in your life",
+      "stalking": "Stalking and harassment",
+      "images": "Intimate pictures shared without consent",
+      "stopncii": "Stop intimate pictures spreading online",
+      "slavery": "Trafficking and exploitation",
+      "fraud": "Fraud, in England, Wales and Northern Ireland",
+      "samaritans": "When you need to talk to somebody",
+      "es016": "Gender-based violence. WhatsApp 600 000 016",
+      "es017": "Fraud and online safety. WhatsApp 900 116 117"
+    }
+  },
+  "guidelines": {
+    "title": "How we treat each other",
+    "body": "Be yourself, be kind, ask first, and leave money out of it.",
+    "action": "Read the community guidelines"
+  }
+}

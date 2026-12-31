@@ -1,0 +1,73 @@
+{
+  "title": "Soporte",
+  "lead": "Una persona lee todo lo que envías. Las preguntas de seguridad se responden primero, sea quien sea quien las haga.",
+  "ask": {
+    "title": "Escríbenos",
+    "topic": "¿De qué se trata?",
+    "topicChoose": "Elige un asunto",
+    "topics": {
+      "account": "Mi cuenta",
+      "membership": "Suscripción y pagos",
+      "verification": "Verificación de identidad",
+      "safety": "Seguridad",
+      "privacy": "Privacidad y mis datos",
+      "other": "Otra cosa"
+    },
+    "subject": "En pocas palabras",
+    "message": "Cuéntanos más",
+    "messageHint": "No incluyas contraseñas, números de tarjeta ni documentos de identidad.",
+    "send": "Enviar",
+    "sent": "Gracias. Hemos recibido tu mensaje.",
+    "danger": "Si alguien corre peligro ahora mismo, llama primero al {number}, o al 112 en España.",
+    "helplines": "Teléfonos de ayuda y consejos"
+  },
+  "answers": {
+    "title": "Esto podría ayudarte",
+    "rules": "Encontrado comparando tus palabras con nuestras páginas de ayuda.",
+    "model": "Escrito por un modelo de IA a partir de nuestras páginas de ayuda. Si no encaja, envía tu mensaje y te responderá una persona.",
+    "find": "Buscar una respuesta",
+    "working": "Buscando",
+    "none": "Nada en nuestras páginas de ayuda coincide con eso, así que envíanoslo.",
+    "all": "Todos los artículos de ayuda"
+  },
+  "requests": {
+    "title": "Tus preguntas",
+    "none": "Todavía no nos has preguntado nada.",
+    "reference": "Referencia {reference}",
+    "status": {
+      "open": "La tenemos nosotros",
+      "waiting_on_member": "Hemos respondido",
+      "resolved": "Cerrada"
+    }
+  },
+  "ticket": {
+    "you": "Tú",
+    "team": "Escarla",
+    "reply": "Tu respuesta",
+    "send": "Enviar respuesta",
+    "sent": "Enviado.",
+    "closed": "Esta pregunta está cerrada. Escribe de nuevo y la abriremos.",
+    "back": "Ayuda"
+  },
+  "reports": {
+    "title": "Denuncias que has hecho",
+    "body": "No podemos contarte qué se decidió sobre otra persona, pero aquí verás cuándo hemos terminado.",
+    "open": "En revisión",
+    "closed": "Cerrada",
+    "item": "{category}, {date}",
+    "subject": "Tu denuncia {reference}",
+    "add": "Añadir algo a esta denuncia",
+    "addBody": "Cualquier cosa que pueda ayudar: qué pasó, cuándo, o si se ha vuelto a poner en contacto contigo.",
+    "again": "Pedir que lo revisemos",
+    "againBody": "Hemos terminado con esta denuncia. Si crees que nos equivocamos, dinos por qué. Lo leerá alguien que no participó, y nuestro objetivo es responder en cinco días laborables.",
+    "message": "¿Qué deberíamos saber?",
+    "send": "Enviar",
+    "sent": "Enviado al equipo de seguridad."
+  },
+  "past": {
+    "title": "Denunciar a alguien con quien ya no tienes conexión",
+    "body": "Terminar una conexión nunca termina tu derecho a denunciar. Conservamos los mensajes el tiempo suficiente para investigarlo.",
+    "ended": "Terminó el {date}",
+    "report": "Denunciar"
+  }
+}

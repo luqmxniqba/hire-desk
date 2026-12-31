@@ -1,0 +1,131 @@
+{
+  "title": "Mensajes",
+  "list": {
+    "label": "Conversaciones",
+    "you": "Tú: {text}",
+    "picture": "Te ha enviado una imagen",
+    "pictureMine": "Has enviado una imagen",
+    "fresh": "Ya estáis en contacto. Saluda.",
+    "removed": "Mensaje eliminado",
+    "archived": "Archivadas",
+    "current": "Volver a las actuales",
+    "typing": "Escribiendo"
+  },
+  "empty": {
+    "none": {
+      "title": "Todavía no hay conversaciones",
+      "body": "Cuando tú y otra persona os gustéis, vuestra conversación se abrirá aquí.",
+      "action": "Conocer gente"
+    },
+    "archived": "No hay nada archivado.",
+    "choose": {
+      "title": "Elige una conversación",
+      "body": "O deja que esperen. No hay prisa."
+    }
+  },
+  "thread": {
+    "label": "Conversación con {name}",
+    "connected": "En contacto desde el {date}",
+    "hello": "Puedes enviar hasta cinco mensajes antes de que {name} responda.",
+    "safetyTitle": "Mientras os vais conociendo",
+    "safetyBody": "Seguid hablando aquí. Nadie de verdad necesita tu dinero, un código de tu teléfono ni pasar a otra aplicación.",
+    "safetyMore": "Cómo reconocer una estafa",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "you": "Tú",
+    "read": "Leído",
+    "sent": "Enviado",
+    "sending": "Enviando",
+    "failed": "No se ha enviado",
+    "held": "Nuestro equipo de seguridad está revisando este mensaje. {name} no lo ha recibido.",
+    "removed": "Este mensaje se ha eliminado.",
+    "typing": "{name} está escribiendo",
+    "older": "Mensajes anteriores",
+    "newest": "Ir al mensaje más reciente",
+    "ended": "Esta conversación ha terminado.",
+    "profile": "Ver el perfil de {name}"
+  },
+  "composer": {
+    "label": "Mensaje para {name}",
+    "send": "Enviar",
+    "picture": "Compartir una imagen",
+    "ideas": "Ideas para empezar",
+    "translate": "Traducir mi mensaje",
+    "verify": "Confirma tu identidad para escribir.",
+    "verifyAction": "Empezar la verificación",
+    "restricted": "No puedes escribir mientras tu cuenta esté limitada.",
+    "waiting": "Ya has saludado. Vamos a darle a {name} la oportunidad de responder.",
+    "tooLong": "Te has pasado en {count} caracteres."
+  },
+  "ideas": {
+    "title": "Por dónde empezar",
+    "body": "Elige una y hazla tuya. No se envía nada hasta que tú lo envíes.",
+    "another": "Otras ideas",
+    "working": "Leyendo lo que tenéis en común",
+    "rules": "Preparadas con reglas sencillas a partir de lo que habéis escrito. No hay ningún modelo de IA conectado.",
+    "model": "Sugeridas por un modelo de IA a partir de lo que habéis escrito.",
+    "off": "La ayuda para escribir está desactivada en tus ajustes de privacidad.",
+    "templates": {
+      "interest": "He visto que a ti también te gusta esto: {interest}. ¿Cómo empezaste?",
+      "interestBest": "¿Qué es lo mejor que has descubierto últimamente? Lo digo por {interest}.",
+      "answer": "«{answer}» Me gustaría oír el resto de esa historia.",
+      "place": "Ya que los dos estamos en {place}: ¿adónde vas cuando quieres que una noche salga bien?",
+      "travel": "¿A qué lugar volverías mañana si pudieras?",
+      "table": "Si eligieras tú la mesa, ¿dónde estaríamos cenando?",
+      "week": "¿Cuál ha sido la mejor hora de tu semana?",
+      "opinion": "Cuéntame una opinión que defenderías con una segunda copa en la mano."
+    }
+  },
+  "picture": {
+    "title": "Compartir una imagen",
+    "body": "Envía solo algo que a {name} le guste recibir. En el Reino Unido, enviar una imagen sexual que nadie ha pedido es delito.",
+    "choose": "Elegir una imagen",
+    "change": "Elegir otra",
+    "once": "Que {name} solo pueda abrirla una vez",
+    "onceDetail": "Se cierra para siempre 30 segundos después de abrirla. Aun así, es posible hacer una captura.",
+    "send": "Enviar la imagen",
+    "from": "Una imagen de {name}",
+    "mine": "Tu imagen",
+    "open": "Abrir",
+    "openOnce": "Abrir una vez",
+    "onceBody": "Tendrás 30 segundos",
+    "opened": "Abierta",
+    "unopened": "Sin abrir",
+    "gone": "Ya no está disponible"
+  },
+  "nudge": {
+    "title": "Antes de enviarlo",
+    "money": "Habla de dinero. Escarla no es para pagos, préstamos ni asignaciones de ningún tipo, y la mayoría de las estafas empiezan así.",
+    "investment": "Parece una inversión. Aquí avisamos a todo el mundo, porque es la forma más habitual de que te roben en una web de citas.",
+    "off_platform": "Incluye una forma de localizarte en otro sitio. Una vez que os paséis los datos no podremos ayudar si algo va mal, así que vale la pena esperar a conoceros.",
+    "link": "Incluye un enlace. {name} verá un aviso al lado.",
+    "other": "Puede que algo no se entienda como tú quieres.",
+    "edit": "Cambiarlo",
+    "send": "Enviarlo de todos modos"
+  },
+  "caution": {
+    "money": "Este mensaje habla de dinero. No envíes nunca dinero a alguien que hayas conocido aquí, sea cual sea el motivo.",
+    "investment": "Parece un consejo de inversión. Es una de las formas más habituales de estafar en webs de citas.",
+    "off_platform": "Cambiar de aplicación muy pronto es habitual en las estafas. Solo podemos ayudarte con lo que se diga aquí.",
+    "link": "Ten cuidado con los enlaces de personas que no conoces."
+  },
+  "menu": {
+    "options": "Opciones de esta conversación",
+    "archive": "Archivar",
+    "unarchive": "Sacar del archivo",
+    "archived": "Archivada. Volverá si llega un mensaje nuevo.",
+    "unarchived": "De vuelta en tus mensajes.",
+    "message": "Opciones de este mensaje",
+    "copy": "Copiar el texto",
+    "copied": "Copiado",
+    "translate": "Traducir",
+    "original": "Ver el original",
+    "report": "Denunciar el mensaje",
+    "reportConversation": "Denunciar a {name}"
+  },
+  "translation": {
+    "label": "Traducido por un modelo de IA",
+    "working": "Traduciendo",
+    "locked": "La traducción viene con Premium y Elite."
+  }
+}

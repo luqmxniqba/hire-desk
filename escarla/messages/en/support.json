@@ -1,0 +1,73 @@
+{
+  "title": "Support",
+  "lead": "A person reads everything you send. Safety questions are answered first, whoever asks them.",
+  "ask": {
+    "title": "Write to us",
+    "topic": "What’s it about?",
+    "topicChoose": "Choose a subject",
+    "topics": {
+      "account": "My account",
+      "membership": "Membership and payments",
+      "verification": "Identity check",
+      "safety": "Safety",
+      "privacy": "Privacy and my data",
+      "other": "Something else"
+    },
+    "subject": "In a few words",
+    "message": "Tell us more",
+    "messageHint": "Please leave out passwords, card numbers and identity documents.",
+    "send": "Send",
+    "sent": "Thank you. We have your message.",
+    "danger": "If anyone is in danger now, call {number} first.",
+    "helplines": "Helplines and advice"
+  },
+  "answers": {
+    "title": "This might help",
+    "rules": "Found by matching your words with our help pages.",
+    "model": "Written by an AI model from our help pages. If it doesn’t fit, send your message and a person will answer.",
+    "find": "Look for an answer",
+    "working": "Looking",
+    "none": "Nothing in our help pages matches that, so send it to us.",
+    "all": "All help articles"
+  },
+  "requests": {
+    "title": "Your questions",
+    "none": "You haven’t asked us anything yet.",
+    "reference": "Reference {reference}",
+    "status": {
+      "open": "With us",
+      "waiting_on_member": "We’ve replied",
+      "resolved": "Closed"
+    }
+  },
+  "ticket": {
+    "you": "You",
+    "team": "Escarla",
+    "reply": "Your reply",
+    "send": "Send reply",
+    "sent": "Sent.",
+    "closed": "This one is closed. Write again and we’ll open it.",
+    "back": "Support"
+  },
+  "reports": {
+    "title": "Reports you’ve made",
+    "body": "We can’t tell you what was decided about somebody else, but you’ll see here when we’ve finished.",
+    "open": "Being looked at",
+    "closed": "Closed",
+    "item": "{category}, {date}",
+    "subject": "Your report {reference}",
+    "add": "Add to this report",
+    "addBody": "Anything that might help: what happened, when, or whether they’ve been in touch again.",
+    "again": "Ask us to look again",
+    "againBody": "We’ve finished with this report. If you think we got it wrong, tell us why. Somebody who wasn’t involved will read it and aim to answer within five working days.",
+    "message": "What should we know?",
+    "send": "Send",
+    "sent": "Sent to the safety team."
+  },
+  "past": {
+    "title": "Report someone you’re no longer connected with",
+    "body": "Ending a connection never ends your right to report it. We keep the messages long enough to look into it.",
+    "ended": "Ended {date}",
+    "report": "Report"
+  }
+}

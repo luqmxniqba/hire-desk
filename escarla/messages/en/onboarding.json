@@ -1,0 +1,116 @@
+{
+  "title": "Your profile",
+  "progress": "Step {current} of {total}",
+  "later": "Finish later",
+  "laterNote": "Everything you’ve entered is saved.",
+  "back": "Back",
+  "continue": "Continue",
+  "skip": "Skip for now",
+  "why": "Why we ask",
+  "steps": {
+    "about": {
+      "name": "About you",
+      "title": "First, who are you?",
+      "body": "The name members will see, and your date of birth.",
+      "why": "Escarla is only for adults, so we need your date of birth to check. Members see your age and never the date. Your identity check confirms it later."
+    },
+    "identity": {
+      "name": "Who you’d like to meet",
+      "title": "You, and who you’d like to meet",
+      "body": "We only introduce people who’d each like to meet the other.",
+      "why": "These answers decide who you see and who sees you. Together they can suggest your sexual orientation, which the law protects especially, so we ask for your clear consent first."
+    },
+    "intentions": {
+      "name": "What you’re looking for",
+      "title": "What are you hoping for?",
+      "body": "Being clear is kind to everyone, including you.",
+      "why": "We introduce people who want compatible things. This appears on your profile unless you choose to hide it."
+    },
+    "place": {
+      "name": "Where you are",
+      "title": "Where are you?",
+      "body": "A city or area, and the languages you’re comfortable in.",
+      "why": "Distance matters when you’d like to have dinner. We never read your device’s location, and you can show only your region or country instead."
+    },
+    "interests": {
+      "name": "Interests",
+      "title": "What fills your days?",
+      "body": "These start more conversations than anything else.",
+      "why": "Shared interests are one of the reasons we suggest someone, and we’ll always show you which ones."
+    },
+    "words": {
+      "name": "In your words",
+      "title": "In your own words",
+      "body": "Specific beats impressive. Two short paragraphs are plenty.",
+      "why": "This is what people read before they write to you. Please leave out phone numbers, usernames and links, and there’s no need to mention what you earn. We never ask."
+    },
+    "photographs": {
+      "name": "Photographs",
+      "title": "Your photographs",
+      "body": "One clear picture of your face is enough to begin.",
+      "why": "Members reply to faces they can see. We strip hidden details, such as where a picture was taken, and compare new pictures with existing ones to catch stolen photographs."
+    },
+    "privacy": {
+      "name": "Privacy",
+      "title": "Who sees what",
+      "body": "We’ve started you off with quiet settings. Change any of them now or later.",
+      "why": "Discretion only works if it’s the starting point, so nothing here is switched on to suit us."
+    },
+    "standards": {
+      "name": "Our standards",
+      "title": "How we treat each other",
+      "body": "Six things everyone here has agreed to.",
+      "why": "We keep a record of which version you agreed to and when, so that both of us can rely on it."
+    }
+  },
+  "consent": {
+    "sensitive": "I agree to Escarla using these answers to introduce me to people. I can withdraw this at any time in Settings.",
+    "terms": "I agree to the <link>terms of service</link>",
+    "community": "I’ll follow the <link>community guidelines</link>",
+    "privacy": "I’ve read how Escarla uses my information in the <link>privacy policy</link>",
+    "news": "Email me occasional news about Escarla"
+  },
+  "standards": {
+    "real": {
+      "title": "Be who you are",
+      "body": "Your own name, your own face, your own words."
+    },
+    "adult": {
+      "title": "Adults only",
+      "body": "Everyone here is 18 or over, and so is everyone in their pictures."
+    },
+    "ask": {
+      "title": "Ask first",
+      "body": "No unwanted pictures or messages. A no is an answer."
+    },
+    "money": {
+      "title": "Leave money out of it",
+      "body": "No payments, allowances or services. We remove people who ask or offer."
+    },
+    "kind": {
+      "title": "Be kind",
+      "body": "No threats, no abuse, no contempt for who somebody is."
+    },
+    "private": {
+      "title": "Keep it private",
+      "body": "What someone shares with you stays with you."
+    }
+  },
+  "finish": "Agree and finish",
+  "verify": {
+    "title": "Confirm it’s really you",
+    "body": "Everyone who can write to you has done this, so we ask it of everyone. It takes a few minutes and it’s free.",
+    "askedBody": "Our safety team needs to be sure of your age, and that the photographs are of you, even if you’ve done this before. It takes a few minutes and it’s free.",
+    "steps": {
+      "document": "Show a passport, driving licence or identity card",
+      "face": "Take a live photograph of your face",
+      "result": "We’re told whether it matched. We never see the document."
+    },
+    "start": "Start the check",
+    "later": "I’ll do it later",
+    "laterBody": "You can look around first. You’ll need it before you like or write to anyone.",
+    "demo": "This opens a simulation, clearly marked. No document or photograph is collected.",
+    "unavailable": "Identity checks aren’t open yet. Please come back to this step later."
+  },
+  "photoNeeded": "You can skip this for now, but we’ll only introduce you to people once there’s a photograph."
+}

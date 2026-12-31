@@ -1,0 +1,131 @@
+{
+  "title": "Membership",
+  "lead": "One free membership that does everything you need to meet someone, and two paid ones for people who want more room and more privacy.",
+  "interval": {
+    "legend": "Billing",
+    "month": "Monthly",
+    "year": "Yearly",
+    "saving": "Save {percent}%"
+  },
+  "free": "Free",
+  "perMonth": "a month",
+  "billedYearly": "{total} billed once a year",
+  "billedMonthly": "Billed every month",
+  "current": "Your membership",
+  "choose": "Choose {plan}",
+  "notOnSale": "Not on sale yet",
+  "start": "Start free",
+  "plans": {
+    "standard": {
+      "line": "Everything you need to meet someone.",
+      "features": {
+        "profile": "A full profile with up to {photos} photographs",
+        "check": "Identity and age check",
+        "limits": "{introductions} introductions and {likes} likes a day",
+        "messages": "Messages with everyone you connect with",
+        "privacy": "Every privacy control over your photographs and profile"
+      }
+    },
+    "premium": {
+      "line": "More people, and more ways to find the right ones.",
+      "features": {
+        "introductions": "Introductions without a daily count",
+        "likes": "Unlimited likes, within anti-spam limits",
+        "seeLikes": "See who likes you",
+        "filters": "Filter by intentions, lifestyle and languages",
+        "notes": "Add a note to a like",
+        "translation": "Translation inside conversations",
+        "expiry": "Messages that delete themselves when you choose",
+        "tones": "Profile tones, more prompts and up to {photos} photographs"
+      }
+    },
+    "elite": {
+      "line": "The most private way to be here.",
+      "features": {
+        "everything": "Everything in Premium",
+        "incognito": "Incognito: only people you’ve liked can see you",
+        "privateNotes": "Private notes on the people you meet",
+        "places": "Places: ideas for a first meeting you’d both enjoy",
+        "support": "Priority for general support"
+      }
+    }
+  },
+  "everyone": {
+    "title": "The same for everyone",
+    "body": "Identity checks, reporting, blocking, safety support, data download and account deletion are part of every membership, including the free one. We will never charge for them."
+  },
+  "terms": "Paid memberships renew automatically until you cancel. Cancel online at any time and keep your membership until the end of the period you’ve paid for. If you change your mind within 14 days of starting, you can cancel and have the unused part refunded.",
+  "simulated": "Payments are simulated in this version. No card details are requested and nobody is charged.",
+  "compare": {
+    "title": "Compare memberships",
+    "feature": "Feature",
+    "rows": {
+      "introductions": "Introductions each day",
+      "likes": "Likes each day",
+      "photos": "Photographs",
+      "prompts": "Prompts on your profile",
+      "messages": "Messages with connections",
+      "seeLikes": "See who likes you",
+      "filters": "Detailed filters",
+      "notes": "A note with a like",
+      "translation": "Translation in conversations",
+      "expiry": "Messages that expire",
+      "tones": "Profile tones",
+      "incognito": "Incognito",
+      "privateNotes": "Private notes",
+      "places": "Places",
+      "support": "Support",
+      "safety": "Identity check, reporting and blocking"
+    },
+    "unlimited": "Unlimited",
+    "fairUse": "Unlimited, within anti-spam limits",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "priority": "Priority for general questions",
+    "standardSupport": "Everyone’s safety questions come first"
+  },
+  "billing": {
+    "title": "How billing works",
+    "items": {
+      "renewal": {
+        "title": "Renewal",
+        "body": "Monthly memberships renew each month and yearly ones each year, at the price you agreed to. If a price changes, you’ll hear at least 30 days before it affects you and can leave first."
+      },
+      "reminders": {
+        "title": "Reminders",
+        "body": "We write to you before every yearly renewal, and at least every six months if you pay monthly, saying what you’ll be charged, when, and how to stop it."
+      },
+      "cancel": {
+        "title": "Cancelling",
+        "body": "Settings, Membership, Cancel. Two steps. If you can’t sign in, contact us and we’ll do it for you."
+      },
+      "coolingOff": {
+        "title": "Changing your mind",
+        "body": "You have 14 days from the day you start, and 14 days after each yearly renewal. We refund what you paid, less a fair share for the days you used."
+      },
+      "refunds": {
+        "title": "Refunds",
+        "body": "Approved refunds go back to the way you paid within 14 days."
+      }
+    }
+  },
+  "faq": {
+    "title": "Good to know",
+    "items": {
+      "free": {
+        "q": "Can I use Escarla without paying?",
+        "a": "Yes, for as long as you like. Standard includes messaging with everyone you connect with."
+      },
+      "limits": {
+        "q": "What are the anti-spam limits?",
+        "a": "Paid memberships can send up to {likes} likes a day. It’s far more than anyone needs and it stops accounts that like everybody."
+      },
+      "money": {
+        "q": "Does a paid membership get me closer to someone?",
+        "a": "No. It doesn’t push your profile up or show anyone what you pay. Your membership is private, and so is theirs."
+      }
+    }
+  },
+  "cta": "Create your profile",
+  "currency": "Currency"
+}

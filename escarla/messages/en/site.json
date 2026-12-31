@@ -1,0 +1,145 @@
+{
+  "meta": {
+    "title": "Escarla",
+    "template": "%s | Escarla",
+    "description": "A private, identity-checked place for adults to meet someone compatible. You decide who sees you, and conversations open only when both people choose each other."
+  },
+  "nav": {
+    "label": "Main",
+    "experience": "Experience",
+    "membership": "Membership",
+    "safety": "Safety",
+    "help": "Help",
+    "signIn": "Sign in",
+    "join": "Join",
+    "account": "Open Escarla",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "footer": {
+    "label": "Footer",
+    "line": "For adults who would rather meet than browse.",
+    "groups": {
+      "escarla": "Escarla",
+      "safety": "Safety",
+      "help": "Help",
+      "legal": "Legal"
+    },
+    "links": {
+      "experience": "The experience",
+      "membership": "Membership and prices",
+      "questions": "Questions",
+      "join": "Create your profile",
+      "safety": "Safety centre",
+      "report": "Report something",
+      "guidelines": "Community guidelines",
+      "meeting": "Meeting safely",
+      "helplines": "Helplines",
+      "help": "Help articles",
+      "contact": "Contact us",
+      "cancel": "Cancel a membership",
+      "terms": "Terms of service",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie policy",
+      "subscriptions": "Subscriptions and cancellation",
+      "reporting": "Reporting procedures"
+    },
+    "emergency": "In immediate danger? Call {number}.",
+    "imagery": "Photographs on this site are computer-generated illustrations. None of them shows a member.",
+    "draft": "Our legal documents are drafts and are awaiting review by a qualified lawyer.",
+    "adults": "© {year} Escarla. Only for people aged 18 and over."
+  },
+  "contact": {
+    "title": "Contact us",
+    "lead": "Members get the quickest answer from inside the app, where we can see the account you’re asking about.",
+    "memberTitle": "Already a member",
+    "memberBody": "Open Support to write to us, follow a request or find an answer.",
+    "memberAction": "Go to Support",
+    "formTitle": "Not a member, or can’t sign in",
+    "name": "Your name",
+    "email": "Email address",
+    "topic": "What it’s about",
+    "adding": "This adds to {reference}. Use the same email address as before, so that we can put the two together.",
+    "topicChoose": "Choose a subject",
+    "topics": {
+      "access": "I can’t get into my account",
+      "report": "I want to report something and don’t have an account",
+      "intimate": "An intimate picture of me is on Escarla",
+      "images": "My photograph or name is being used",
+      "privacy": "Privacy or data protection",
+      "press": "Press",
+      "other": "Something else"
+    },
+    "message": "Message",
+    "messageHint": "Please don’t include passwords, identity documents or payment details.",
+    "where": "Where is it, and what does it show?",
+    "whereHint": "The name on the profile or a link to it, and enough for us to recognise the picture. Please don’t send us the picture itself.",
+    "send": "Send message",
+    "sentTitle": "Thank you. We have your message.",
+    "sentBody": "We’ll reply to the address you gave. If anyone is in danger now, please call {number}.",
+    "sentRemoval": "We take intimate pictures down as soon as we can, and within {hours} hours at the most. If we think it should stay, we’ll write and tell you why.",
+    "urgentTitle": "If someone is in danger",
+    "urgentBody": "Call {number} first. Then tell us, and we’ll act on the account.",
+    "category": "What’s happening?",
+    "reference": "Your reference is {reference}."
+  },
+  "help": {
+    "title": "Help",
+    "lead": "Short answers about using Escarla.",
+    "search": "Search help",
+    "none": "Nothing matches that yet. Try fewer words, or contact us.",
+    "topics": {
+      "start": "Getting started",
+      "privacy": "Privacy",
+      "membership": "Membership",
+      "safety": "Safety",
+      "account": "Your account"
+    },
+    "still": "Still stuck?",
+    "contact": "Contact us",
+    "back": "All help articles",
+    "searchAction": "Search"
+  },
+  "legal": {
+    "draftTitle": "Draft for legal review",
+    "draftBody": "This document was written alongside the product to show what it needs to cover. It has not been reviewed by a qualified lawyer and must be before Escarla opens to the public.",
+    "updated": "Draft of {date}",
+    "contents": "On this page",
+    "documents": "Legal documents",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "years": "{count, plural, one {# year} other {# years}}",
+    "retention": {
+      "what": "What",
+      "long": "How long",
+      "items": {
+        "abandoned_registrations": "Registrations never finished",
+        "ended_conversations": "Conversations after a connection ends, so that either person can still report them",
+        "notifications": "Notifications",
+        "account_activity": "Your sign-in and security history",
+        "active_days": "Which days your account was used",
+        "email_outbox": "A record of the emails we sent you",
+        "unsuccessful_verifications": "Results of identity checks that didn’t succeed",
+        "closed_reports": "Closed safety cases, with their evidence",
+        "authority_hold": "Everything about somebody we’ve reported to the police or the National Crime Agency, from the day we did",
+        "authority_reports": "What we reported to them, and their reference",
+        "taken_down": "Intimate pictures we took down, which nobody can see, before the file is deleted",
+        "removed_pictures": "Fingerprints of intimate pictures we took down, so that they can’t be uploaded again",
+        "support_requests": "Support requests, after they’re resolved",
+        "payment_records": "Invoices and payments",
+        "audit_log": "The record of what our staff did"
+      }
+    },
+    "missing": {
+      "company": "company name to be confirmed",
+      "company_number": "number to be confirmed",
+      "address": "registered address to be confirmed",
+      "ico_number": "registration number to be confirmed",
+      "privacy_email": "data protection address to be confirmed",
+      "legal_email": "legal requests address to be confirmed",
+      "data_region": "hosting region to be confirmed",
+      "verification_provider": "verification provider to be appointed",
+      "payment_provider": "payment provider to be appointed"
+    }
+  }
+}

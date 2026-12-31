@@ -1,0 +1,153 @@
+{
+  "hero": {
+    "title": "Connections beyond the ordinary.",
+    "body": "Escarla is a private place for people with full lives to meet someone who belongs in one. Every identity is checked, and you decide who sees you.",
+    "join": "Create your profile",
+    "signIn": "Sign in",
+    "imageAlt": "Two people laughing together on a lamplit street at night",
+    "facts": {
+      "adults": "Adults only",
+      "checked": "Identity checked before anyone can write",
+      "adverts": "No advertising"
+    }
+  },
+  "experience": {
+    "title": "What it’s like here",
+    "lead": "Most dating apps are made to be scrolled. This one is made to be closed, because you have somewhere to be and someone to meet.",
+    "items": {
+      "selection": {
+        "title": "A small selection, with reasons",
+        "body": "We introduce people whose answers sit well beside yours, and say why in plain words: you both want something lasting, you’d both take the night train."
+      },
+      "profiles": {
+        "title": "Profiles with something to read",
+        "body": "A real introduction, a few good questions, photographs in the order you choose. Enough to begin a conversation with."
+      },
+      "mutual": {
+        "title": "Both of you choose first",
+        "body": "Nobody can write to you until you’ve each said yes. Until then there’s nothing to answer and no one to put off."
+      }
+    },
+    "imageOneAlt": "Two people talking over drinks in a dim hotel bar",
+    "imageTwoAlt": "Three people in front of a large dark red painting in a gallery"
+  },
+  "veil": {
+    "title": "You decide who sees what",
+    "body": "Every photograph and every part of your profile has its own setting. Show it to members, keep it for people you’ve connected with, or keep it to yourself. What you hold back stays behind the veil.",
+    "legend": "See the same profile as",
+    "member": "Another member",
+    "connection": "A connection",
+    "sampleName": "Clara, 36",
+    "sampleLine": "I’ll remember the painting, and where you stood to look at it.",
+    "sampleNote": "An illustration, not a member.",
+    "photoAlt": "A woman in a long charcoal coat beside a tall window",
+    "covered": "Shared with connections",
+    "points": {
+      "incognito": {
+        "title": "Incognito",
+        "body": "Be seen only by people you’ve already liked. Part of Elite."
+      },
+      "places": {
+        "title": "Approximate places",
+        "body": "Your city, your region or just your country. Never a pin on a map."
+      },
+      "discreet": {
+        "title": "Discreet by default",
+        "body": "Outside the app, notifications never name anyone or quote a message."
+      }
+    }
+  },
+  "assurance": {
+    "title": "Everyone who can write to you has been checked",
+    "body": "Before liking or messaging anybody, each member confirms their age and identity with a specialist provider. We keep the result. We never hold the document.",
+    "honest": "A checked identity tells you that someone is who they say they are. It can’t tell you what they’re like, so meet as you would any stranger: somewhere public, with a friend who knows where you are.",
+    "items": {
+      "identity": {
+        "title": "Identity and age",
+        "body": "Checked once, renewed every two years, and free on every membership."
+      },
+      "people": {
+        "title": "Reports read by people",
+        "body": "Trained reviewers make the decisions, and the gravest reports go to the front."
+      },
+      "scams": {
+        "title": "Scams, paused",
+        "body": "A message that asks for money or looks like an investment pitch is held back or carries a warning."
+      },
+      "money": {
+        "title": "No paid arrangements",
+        "body": "Money in return for time, dates or intimacy has no place here. There is no way to send it, and asking for it costs an account."
+      },
+      "data": {
+        "title": "Your data, your call",
+        "body": "Download it, choose how long messages last, or close your account and have it erased."
+      }
+    },
+    "action": "Visit the safety centre"
+  },
+  "steps": {
+    "title": "How it begins",
+    "items": {
+      "profile": {
+        "title": "Tell us about you",
+        "body": "About ten minutes. It saves as you go, so there’s no need to finish in one sitting."
+      },
+      "verify": {
+        "title": "Confirm who you are",
+        "body": "A document and a live photograph, handled by a specialist. It takes a few minutes."
+      },
+      "meet": {
+        "title": "Meet a few people",
+        "body": "Look through today’s introductions, or search by what matters to you."
+      },
+      "connect": {
+        "title": "Say yes, and see",
+        "body": "When you’ve both chosen each other, the conversation opens."
+      }
+    }
+  },
+  "pricing": {
+    "title": "Membership",
+    "body": "Start free, and stay free if it suits you. Paid memberships add room and privacy. Safety is the same for everyone.",
+    "action": "Compare in full"
+  },
+  "faq": {
+    "title": "Questions people ask first",
+    "items": {
+      "who": {
+        "q": "Who is Escarla for?",
+        "a": "Adults of any gender who want to meet someone compatible, whether that means a lasting partnership, good company, someone to travel with, or no fixed idea yet. You must be 18 or over."
+      },
+      "sugar": {
+        "q": "Is this a sugar dating site?",
+        "a": "No. Plenty of people here are successful, generous and enjoy living well, and they’re welcome to say so. What nobody may do is offer or ask for money, gifts or favours in return for time, dates or intimacy. Accounts that do are removed."
+      },
+      "check": {
+        "q": "How does the identity check work?",
+        "a": "You show a document and take a live photograph with a specialist provider, who confirms that you’re over 18, that the document is genuine and that it’s you. They tell us the outcome. The images stay with them and are deleted on their schedule."
+      },
+      "seen": {
+        "q": "Who can see my profile?",
+        "a": "Only signed-in members whose preferences match yours. Profiles never appear in search engines. You can hide any photograph or section, pause your profile, or with Elite be seen only by people you’ve liked."
+      },
+      "ai": {
+        "q": "How do you use AI?",
+        "a": "To help, when you ask: a suggestion for your profile, an idea for a first message, a translation. Our reviewers can have it sum up a report. It never writes or sends anything in your name, and it never decides about an account. You can switch it off."
+      },
+      "cancel": {
+        "q": "Can I cancel easily?",
+        "a": "Yes. Two steps, online, without speaking to anyone, and you keep what you’ve paid for until the period ends. You can also change your mind within 14 days of starting."
+      },
+      "where": {
+        "q": "Where can I use it?",
+        "a": "Membership opens in the United Kingdom first. The app is available in English and Spanish."
+      }
+    },
+    "more": "More answers in Help"
+  },
+  "closing": {
+    "title": "Dinner is better with someone who asks a second question.",
+    "action": "Create your profile",
+    "imageAlt": "Two people talking across a candlelit table beside a rainy window"
+  }
+}

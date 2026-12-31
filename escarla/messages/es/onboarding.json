@@ -1,0 +1,116 @@
+{
+  "title": "Tu perfil",
+  "progress": "Paso {current} de {total}",
+  "later": "Terminar más tarde",
+  "laterNote": "Todo lo que has escrito está guardado.",
+  "back": "Atrás",
+  "continue": "Continuar",
+  "skip": "Omitir por ahora",
+  "why": "Por qué lo preguntamos",
+  "steps": {
+    "about": {
+      "name": "Sobre ti",
+      "title": "Primero, ¿quién eres?",
+      "body": "El nombre que verán los miembros y tu fecha de nacimiento.",
+      "why": "Escarla es solo para adultos, así que necesitamos tu fecha de nacimiento para comprobarlo. Los miembros ven tu edad, nunca la fecha. Tu verificación de identidad la confirmará después."
+    },
+    "identity": {
+      "name": "A quién quieres conocer",
+      "title": "Tú, y a quién quieres conocer",
+      "body": "Solo presentamos a personas que querrían conocerse mutuamente.",
+      "why": "Estas respuestas deciden a quién ves y quién te ve. Juntas pueden indicar tu orientación sexual, que la ley protege especialmente, así que antes te pedimos tu consentimiento claro."
+    },
+    "intentions": {
+      "name": "Qué buscas",
+      "title": "¿Qué esperas encontrar?",
+      "body": "Ser claro es un detalle con todos, también contigo.",
+      "why": "Presentamos a personas que buscan cosas compatibles. Aparece en tu perfil salvo que decidas ocultarlo."
+    },
+    "place": {
+      "name": "Dónde estás",
+      "title": "¿Dónde estás?",
+      "body": "Una ciudad o zona, y los idiomas en los que te sientes a gusto.",
+      "why": "La distancia importa cuando quieres quedar a cenar. Nunca leemos la ubicación de tu dispositivo, y puedes mostrar solo tu región o tu país."
+    },
+    "interests": {
+      "name": "Intereses",
+      "title": "¿Qué llena tus días?",
+      "body": "Inician más conversaciones que ninguna otra cosa.",
+      "why": "Los intereses en común son uno de los motivos por los que sugerimos a alguien, y siempre te diremos cuáles son."
+    },
+    "words": {
+      "name": "Con tus palabras",
+      "title": "Con tus propias palabras",
+      "body": "Mejor concreto que impresionante. Con dos párrafos cortos basta.",
+      "why": "Es lo que se lee antes de escribirte. No pongas teléfonos, nombres de usuario ni enlaces, y no hace falta que hables de lo que ganas. Nunca lo preguntamos."
+    },
+    "photographs": {
+      "name": "Fotografías",
+      "title": "Tus fotografías",
+      "body": "Para empezar basta con una imagen clara de tu cara.",
+      "why": "Se responde más a las caras que se ven. Eliminamos datos ocultos, como el lugar donde se tomó la foto, y comparamos las imágenes nuevas con las existentes para detectar fotografías robadas."
+    },
+    "privacy": {
+      "name": "Privacidad",
+      "title": "Quién ve qué",
+      "body": "Empiezas con ajustes discretos. Cambia cualquiera ahora o más adelante.",
+      "why": "La discreción solo funciona si es el punto de partida, así que aquí no hay nada activado para beneficio nuestro."
+    },
+    "standards": {
+      "name": "Nuestras normas",
+      "title": "Cómo nos tratamos",
+      "body": "Seis cosas que todos aquí hemos aceptado.",
+      "why": "Guardamos qué versión aceptaste y cuándo, para que ambas partes podamos confiar en ello."
+    }
+  },
+  "consent": {
+    "sensitive": "Acepto que Escarla use estas respuestas para presentarme a personas. Puedo retirarlo cuando quiera en Ajustes.",
+    "terms": "Acepto los <link>términos del servicio</link>",
+    "community": "Seguiré las <link>normas de la comunidad</link>",
+    "privacy": "He leído cómo usa Escarla mi información en la <link>política de privacidad</link>",
+    "news": "Enviadme de vez en cuando noticias sobre Escarla"
+  },
+  "standards": {
+    "real": {
+      "title": "Sé quien eres",
+      "body": "Tu nombre, tu cara y tus palabras."
+    },
+    "adult": {
+      "title": "Solo adultos",
+      "body": "Aquí todos tenemos 18 años o más, y también quienes salen en las fotos."
+    },
+    "ask": {
+      "title": "Pregunta antes",
+      "body": "Nada de imágenes ni mensajes no deseados. Un no es una respuesta."
+    },
+    "money": {
+      "title": "Deja el dinero fuera",
+      "body": "Ni pagos, ni asignaciones, ni servicios. Expulsamos a quien los pide o los ofrece."
+    },
+    "kind": {
+      "title": "Sé amable",
+      "body": "Sin amenazas, sin insultos y sin desprecio por quién es cada uno."
+    },
+    "private": {
+      "title": "Guarda la discreción",
+      "body": "Lo que alguien comparte contigo se queda contigo."
+    }
+  },
+  "finish": "Aceptar y terminar",
+  "verify": {
+    "title": "Confirma que eres tú",
+    "body": "Todas las personas que pueden escribirte lo han hecho, así que se lo pedimos a todo el mundo. Se tarda unos minutos y es gratis.",
+    "askedBody": "Nuestro equipo de seguridad necesita estar seguro de tu edad y de que las fotografías son tuyas, aunque ya lo hayas hecho antes. Se tarda unos minutos y es gratis.",
+    "steps": {
+      "document": "Muestra un pasaporte, carné de conducir o documento de identidad",
+      "face": "Hazte una fotografía en vivo de la cara",
+      "result": "Nos dicen si coincide. Nunca vemos el documento."
+    },
+    "start": "Empezar la verificación",
+    "later": "Lo haré más tarde",
+    "laterBody": "Puedes mirar primero. La necesitarás antes de dar «me gusta» o escribir a alguien.",
+    "demo": "Se abre una simulación, claramente indicada. No se recoge ningún documento ni fotografía.",
+    "unavailable": "Las verificaciones de identidad aún no están abiertas. Vuelve a este paso más adelante."
+  },
+  "photoNeeded": "Puedes omitirlo por ahora, pero solo te presentaremos a personas cuando haya una fotografía."
+}

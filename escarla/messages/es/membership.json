@@ -1,0 +1,131 @@
+{
+  "title": "Suscripción",
+  "lead": "Una suscripción gratuita con todo lo necesario para conocer a alguien, y dos de pago para quien quiere más espacio y más privacidad.",
+  "interval": {
+    "legend": "Facturación",
+    "month": "Mensual",
+    "year": "Anual",
+    "saving": "Ahorra un {percent} %"
+  },
+  "free": "Gratis",
+  "perMonth": "al mes",
+  "billedYearly": "{total} en un solo pago al año",
+  "billedMonthly": "Se cobra cada mes",
+  "current": "Tu suscripción",
+  "choose": "Elegir {plan}",
+  "notOnSale": "Aún no está a la venta",
+  "start": "Empezar gratis",
+  "plans": {
+    "standard": {
+      "line": "Todo lo necesario para conocer a alguien.",
+      "features": {
+        "profile": "Un perfil completo con hasta {photos} fotografías",
+        "check": "Verificación de identidad y edad",
+        "limits": "{introductions} presentaciones y {likes} «me gusta» al día",
+        "messages": "Mensajes con todas tus conexiones",
+        "privacy": "Todos los controles de privacidad sobre tus fotografías y tu perfil"
+      }
+    },
+    "premium": {
+      "line": "Más personas, y más formas de encontrar a la adecuada.",
+      "features": {
+        "introductions": "Presentaciones sin límite diario",
+        "likes": "«Me gusta» ilimitados, dentro de los límites antispam",
+        "seeLikes": "Descubre a quién le gustas",
+        "filters": "Filtra por intenciones, estilo de vida e idiomas",
+        "notes": "Añade una nota a un «me gusta»",
+        "translation": "Traducción dentro de las conversaciones",
+        "expiry": "Mensajes que se eliminan solos cuando tú decidas",
+        "tones": "Tonos de perfil, más frases y hasta {photos} fotografías"
+      }
+    },
+    "elite": {
+      "line": "La forma más privada de estar aquí.",
+      "features": {
+        "everything": "Todo lo que incluye Premium",
+        "incognito": "Incógnito: te ven solo las personas a las que has dado «me gusta»",
+        "privateNotes": "Notas privadas sobre las personas que conoces",
+        "places": "Lugares: ideas para una primera cita que os guste a los dos",
+        "support": "Prioridad en las consultas generales"
+      }
+    }
+  },
+  "everyone": {
+    "title": "Igual para todo el mundo",
+    "body": "La verificación de identidad, las denuncias, los bloqueos, la ayuda de seguridad, la descarga de datos y la eliminación de la cuenta forman parte de todas las suscripciones, también de la gratuita. Nunca cobraremos por ello."
+  },
+  "terms": "Las suscripciones de pago se renuevan automáticamente hasta que las canceles. Cancela en línea cuando quieras y conserva la suscripción hasta el final del periodo pagado. Si cambias de idea en los 14 días siguientes al inicio, puedes cancelar y recuperar la parte no utilizada.",
+  "simulated": "En esta versión los pagos están simulados. No se piden datos de tarjeta y no se cobra a nadie.",
+  "compare": {
+    "title": "Comparar suscripciones",
+    "feature": "Función",
+    "rows": {
+      "introductions": "Presentaciones al día",
+      "likes": "«Me gusta» al día",
+      "photos": "Fotografías",
+      "prompts": "Frases en tu perfil",
+      "messages": "Mensajes con conexiones",
+      "seeLikes": "Ver a quién le gustas",
+      "filters": "Filtros detallados",
+      "notes": "Una nota con el «me gusta»",
+      "translation": "Traducción en las conversaciones",
+      "expiry": "Mensajes que caducan",
+      "tones": "Tonos de perfil",
+      "incognito": "Incógnito",
+      "privateNotes": "Notas privadas",
+      "places": "Lugares",
+      "support": "Soporte",
+      "safety": "Verificación, denuncias y bloqueos"
+    },
+    "unlimited": "Sin límite",
+    "fairUse": "Sin límite, dentro de los límites antispam",
+    "included": "Incluido",
+    "notIncluded": "No incluido",
+    "priority": "Prioridad en consultas generales",
+    "standardSupport": "Las consultas de seguridad de todos van primero"
+  },
+  "billing": {
+    "title": "Cómo funciona la facturación",
+    "items": {
+      "renewal": {
+        "title": "Renovación",
+        "body": "Las suscripciones mensuales se renuevan cada mes y las anuales cada año, al precio que aceptaste. Si un precio cambia, te avisaremos al menos 30 días antes de que te afecte y podrás irte antes."
+      },
+      "reminders": {
+        "title": "Recordatorios",
+        "body": "Te escribimos antes de cada renovación anual, y al menos cada seis meses si pagas al mes, para decirte cuánto se te cobrará, cuándo y cómo evitarlo."
+      },
+      "cancel": {
+        "title": "Cancelar",
+        "body": "Ajustes, Suscripción, Cancelar. Dos pasos. Si no puedes entrar, escríbenos y lo haremos por ti."
+      },
+      "coolingOff": {
+        "title": "Cambiar de idea",
+        "body": "Tienes 14 días desde el inicio y 14 días después de cada renovación anual. Te devolvemos lo pagado, menos una parte justa por los días de uso."
+      },
+      "refunds": {
+        "title": "Reembolsos",
+        "body": "Los reembolsos aprobados vuelven a tu forma de pago en un plazo de 14 días."
+      }
+    }
+  },
+  "faq": {
+    "title": "Conviene saber",
+    "items": {
+      "free": {
+        "q": "¿Puedo usar Escarla sin pagar?",
+        "a": "Sí, todo el tiempo que quieras. Standard incluye mensajes con todas tus conexiones."
+      },
+      "limits": {
+        "q": "¿Cuáles son los límites antispam?",
+        "a": "Las suscripciones de pago permiten hasta {likes} «me gusta» al día. Es mucho más de lo que nadie necesita y frena a las cuentas que dan «me gusta» a todo el mundo."
+      },
+      "money": {
+        "q": "¿Pagar me acerca más a alguien?",
+        "a": "No. No sube tu perfil ni muestra a nadie lo que pagas. Tu suscripción es privada, y la suya también."
+      }
+    }
+  },
+  "cta": "Crear tu perfil",
+  "currency": "Moneda"
+}
