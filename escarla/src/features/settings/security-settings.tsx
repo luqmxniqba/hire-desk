@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
 import { CodeInput } from "@/features/auth/code-input";
 import { useRouter } from "@/i18n/navigation";
+import { copyText } from "@/lib/plain-http";
 import {
   beginTwoStep, changePassword, confirmTwoStep, endDevice, endOtherDevices, removeTwoStep, renewRecoveryCodes,
 } from "./actions";
@@ -174,7 +175,7 @@ function Codes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
       </ul>
       <div className="flex flex-wrap gap-4">
         <Button onClick={onDone}>{t("codesSaved")}</Button>
-        <Button variant="outline" onClick={() => void navigator.clipboard.writeText(codes.join("\n")).then(() => show(c("copied")), () => undefined)}>
+        <Button variant="outline" onClick={async () => { if (await copyText(codes.join("\n"))) show(c("copied")); }}>
           {c("copy")}
         </Button>
       </div>

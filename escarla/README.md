@@ -26,6 +26,8 @@ Follow **Demonstration tools** at the top of the page to look around as one of t
 
 `npm run build` followed by `npm start` runs the same thing at full speed.
 
+**On your phone**, connect it to the same Wi-Fi as the computer and open the address the terminal shows after **Network**, such as `http://192.168.1.20:3000`. If nothing appears, let Node.js through the computer's firewall. Installing Escarla like an app needs https, so that works only once it's online.
+
 ## Two ways to run
 
 | | Demonstration | Live |

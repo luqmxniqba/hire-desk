@@ -141,16 +141,16 @@ These four on 31 December 2026, on the code this report comes with.
 
 | Tests | What they do | Result |
 | --- | --- | --- |
-| 332 unit tests | Message checks, matching, billing dates, encryption, texts in both languages | All pass |
+| 333 unit tests | Message checks, matching, billing dates, encryption, texts in both languages | All pass |
 | 222 database tests | Who may see and do what, trying to get round it, cases, refunds, deletion, and two people doing something at the same moment | All pass, on three kinds of PostgreSQL: built in, ordinary, and Supabase's |
-| 102 browser tests of the demonstration | People joining, meeting, writing, reporting, paying, leaving. Staff doing their work. Every page in both languages, checked for accessibility | 83 pass, on a phone and a desktop size. 19 are meant for only one of the two. The same with an ordinary PostgreSQL |
+| 104 browser tests of the demonstration | People joining, meeting, writing, reporting, paying, leaving. Staff doing their work. Every page in both languages, checked for accessibility | 84 pass, on a phone and a desktop size. 20 are meant for only one of the two. The same with an ordinary PostgreSQL |
 | 11 browser tests of the live service | Joining, signing in, messages, scheduled jobs, and attacks with stolen passwords, tokens and Supabase's public key | All pass, against Supabase on a developer's machine |
 
 Also, in the days before:
 
 - **By eye**: each main page on a phone, a tablet and a desktop, and the Spanish on a phone.
 - **Accessibility**: every page checked automatically against WCAG 2.2 AA, without findings, and used with only a keyboard. Automatic checks find only part of the problems.
-- **Speed**, on an imitated mid-range phone with a slow connection: the main content appears in 1.0 to 1.5 seconds, and nothing jumps while loading.
+- **Speed**, on an imitated mid-range phone with a slow connection: the main content appears in 1.1 to 1.5 seconds, and nothing jumps while loading. Measured on the machine it was built on, so a real host adds its own distance.
 - **These guides**: the README was followed from the beginning in a fresh copy, moving to a separate repository was tried, and so was adding a third language.
 - **Packages**: no known weaknesses on 31 December 2026.
 
@@ -170,7 +170,7 @@ Also, in the days before:
 
 ## What to do first
 
-1. **Look at the demonstration** on your own phone, as a member and as staff. The [README](../README.md) says how to start it.
+1. **Look at the demonstration** on your own phone, as a member and as staff. It needs a computer to run on: the [README](../README.md#try-it) says how.
 2. **Move the code into a private repository.** Until then, anybody can read how the safety checks work.
 3. **Talk to a solicitor, an identity-check company and a payment company now**, all three at once. Their answers take the longest and can change the product.
 4. **Decide who the safeguarding lead is.** Nothing else on the list matters as much.

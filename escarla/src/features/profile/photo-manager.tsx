@@ -12,6 +12,7 @@ import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
 import { cn } from "@/lib/cn";
+import { newId } from "@/lib/plain-http";
 import { acceptedImages, prepareImage } from "@/lib/prepare-image";
 import { audiences, limits, type Audience } from "@/lib/vocabulary";
 import type { OwnPhoto } from "./data";
@@ -51,7 +52,7 @@ export function PhotoManager({ photos: initial, limit, onChange }: {
   };
 
   async function send(file: File) {
-    const upload = { key: crypto.randomUUID(), preview: URL.createObjectURL(file) };
+    const upload = { key: newId(), preview: URL.createObjectURL(file) };
     setUploads((current) => [...current, upload]);
     let answer: Answer;
     try {

@@ -24,6 +24,17 @@ export default defineConfig([
     },
   },
   {
+    // Whatever runs in the browser. src/lib/plain-http.ts says why.
+    files: ["src/components/**", "src/features/**/*.tsx", "src/features/**/use-*.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        { object: "crypto", property: "randomUUID", message: "Use newId from @/lib/plain-http: browsers leave this out at a plain http address." },
+        { object: "navigator", property: "clipboard", message: "Use copyText from @/lib/plain-http: browsers leave this out at a plain http address." },
+      ],
+    },
+  },
+  {
     // The administration area is English-only and sits outside the locale segment.
     files: ["src/app/admin/**", "src/features/admin/**", "src/app/global-not-found.tsx"],
     rules: { "no-restricted-imports": "off" },

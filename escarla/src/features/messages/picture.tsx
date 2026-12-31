@@ -9,6 +9,7 @@ import { Switch } from "@/components/ui/choice";
 import { Dialog } from "@/components/ui/dialog";
 import { useAction } from "@/components/ui/use-action";
 import { cn } from "@/lib/cn";
+import { newId } from "@/lib/plain-http";
 import { acceptedImages, prepareImage } from "@/lib/prepare-image";
 import { openPicture } from "./actions";
 import type { Message } from "./types";
@@ -139,7 +140,7 @@ export function SharePicture({ conversation, name, open, onOpenChange, onSent }:
     if (!chosen) return;
     if (file) URL.revokeObjectURL(file.preview);
     setProblem(null);
-    setFile({ blob: chosen, preview: URL.createObjectURL(chosen), client: crypto.randomUUID() });
+    setFile({ blob: chosen, preview: URL.createObjectURL(chosen), client: newId() });
   };
   const finish = () => {
     if (file) URL.revokeObjectURL(file.preview);

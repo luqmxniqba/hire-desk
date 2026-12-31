@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLive } from "@/features/live/live";
 import { useRouter } from "@/i18n/navigation";
+import { newId } from "@/lib/plain-http";
 import { send } from "./actions";
 import type { Caution, Message, Page, Thread } from "./types";
 
@@ -171,7 +172,7 @@ export function useThread(thread: Thread, starter?: string) {
 
   // Sending -----------------------------------------------------------------------------------
   const submit = useCallback(
-    async (text: string, { confirmed = false, client = crypto.randomUUID() }: { confirmed?: boolean; client?: string } = {}) => {
+    async (text: string, { confirmed = false, client = newId() }: { confirmed?: boolean; client?: string } = {}) => {
       const entry: Pending = { client, text, at: new Date().toISOString(), problem: null };
       setNudge(null);
       setOutbox((current) => [...current.filter((item) => item.client !== client), entry]);

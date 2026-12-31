@@ -7,6 +7,7 @@ import { Menu, MenuItem } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { useAction } from "@/components/ui/use-action";
 import { cn } from "@/lib/cn";
+import { copyText } from "@/lib/plain-http";
 import { translateText } from "./actions";
 import { PictureBubble } from "./picture";
 import type { Message } from "./types";
@@ -56,7 +57,7 @@ export function Bubble({ message, conversation, name, last, translates, onChange
       }
     >
       {message.kind === "text" ? (
-        <MenuItem onSelect={() => void navigator.clipboard.writeText(message.text).then(() => show(t("menu.copied")), () => undefined)}>
+        <MenuItem onSelect={async () => { if (await copyText(message.text)) show(t("menu.copied")); }}>
           <Copy aria-hidden strokeWidth={1.5} />
           {t("menu.copy")}
         </MenuItem>

@@ -265,6 +265,33 @@ test.describe("when the connection goes just after something has arrived", () =>
   });
 });
 
+test("a phone at the plain address of a computer nearby can do the same", async ({ cast }, info) => {
+  test.skip(info.project.name !== "phone", "A telephone is what people try it on.");
+  const page = await cast.enter("sebastian", "/messages");
+  // Browsers leave these two out unless the address begins with https or is the device itself.
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(Crypto.prototype, "randomUUID");
+    Reflect.deleteProperty(Navigator.prototype, "clipboard");
+  });
+  await page.reload();
+  expect(await page.evaluate(() => "randomUUID" in crypto || "clipboard" in navigator)).toBe(false);
+  await page.getByRole("navigation", { name: "Conversations" }).getByRole("link", { name: /Imogen/ }).click();
+  await say(page, "Imogen", "Is the rose garden open in January?");
+  const line = page.getByRole("log").locator("[class*='group/message']").filter({ hasText: "rose garden" });
+  await expect(line).toBeVisible();
+  await line.getByRole("button", { name: "Options for this message" }).click();
+  await page.getByRole("menuitem", { name: "Copy text" }).click();
+  await expect(page.getByText("Copied", { exact: true })).toBeVisible();
+  await box(page, "Imogen").focus();
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect(box(page, "Imogen")).toHaveValue("Is the rose garden open in January?");
+
+  await page.goto("/profile/edit/photographs");
+  await expect(page.getByText("1 of 10", { exact: true })).toBeVisible();
+  await page.locator("input[type=file]").setInputFiles(await picture(page));
+  await expect(page.getByText("2 of 10", { exact: true })).toBeVisible({ timeout: 20_000 });
+});
+
 test("likes, saves and passes can all be changed", async ({ cast }, info) => {
   const page = await cast.enter(info.project.name === "phone" ? "camille" : "helena", "/discover");
   const card = page.getByRole("article").first();

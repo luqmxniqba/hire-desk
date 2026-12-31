@@ -25,10 +25,14 @@ const securityHeaders = [
   },
 ];
 
+/** Addresses inside a home or office, so that `npm run dev` can be opened on a phone in the same network. */
+const nearby = ["192.168.*.*", "10.*.*.*", ...Array.from({ length: 16 }, (_, n) => `172.${16 + n}.*.*`), "*.local"];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
   reactStrictMode: true,
+  allowedDevOrigins: nearby,
 
   // Cache Components / partial prerendering stay off on purpose. Prerendered shells cannot carry
   // a per-request nonce, and this product prefers a strict CSP to a static shell. See docs/SECURITY.md.
