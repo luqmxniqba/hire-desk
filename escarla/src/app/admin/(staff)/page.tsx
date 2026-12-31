@@ -30,7 +30,7 @@ export default async function TodayPage() {
       {emergency?.emergencies ? (
         <Notice tone="danger" className="mb-10" title={`${plural(emergency.emergencies, "emergency", "emergencies")} waiting for a first response`}>
           <p>
-            Somebody may be at risk. The first is due in an hour from when it was reported.{" "}
+            Somebody may be at risk. An emergency gets its first response within an hour of the report.{" "}
             <Link href="/admin/cases" className={textLink}>
               Open the cases
             </Link>

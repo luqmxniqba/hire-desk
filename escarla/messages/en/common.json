@@ -56,7 +56,7 @@
   "demo": {
     "label": "Demonstration",
     "profile": "Demonstration profile",
-    "banner": "Demonstration. Everyone here is fictional, and identity checks, payments and email are simulated.",
+    "banner": "<lead>Demonstration.</lead> Everyone here is fictional, and identity checks, payments and email are simulated.",
     "tools": "Demonstration tools",
     "simulated": "Simulated",
     "password": "In the demonstration, the password is “{password}”.",

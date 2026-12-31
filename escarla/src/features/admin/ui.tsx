@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Coming } from "@/components/ui/coming";
 import { cn } from "@/lib/cn";
 import type { Priority } from "@/server/db/types.generated";
 import { priorities, shortId } from "./labels";
@@ -171,12 +172,13 @@ export function Views({ label, items, flush }: { label: string; items: { href: s
             href={item.href}
             aria-current={item.current ? "page" : undefined}
             className={cn(
-              "flex h-11 shrink-0 items-center gap-2 border-b-2 border-transparent text-[0.9375rem] text-muted transition-colors hover:text-ink",
+              "relative flex h-11 shrink-0 items-center gap-2 border-b-2 border-transparent text-[0.9375rem] text-muted transition-colors hover:text-ink",
               item.current && "border-accent font-medium text-ink",
             )}
           >
             {item.label}
             {item.count === undefined ? null : <span className="type-small figures-tabular text-muted">{count(item.count)}</span>}
+            <Coming className="inset-x-0 -bottom-0.5 h-0.5" />
           </Link>
         ))}
       </div>

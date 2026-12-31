@@ -61,12 +61,13 @@ export function ProfileView({ profile, report }: { profile: Profile; report: boo
     <PhotoGallery person={person} photos={profile.photos} reportable={!profile.isSelf}>
       <article data-tone={surface} className="flex grow flex-col bg-canvas">
         {/* The opening spread */}
-        <div className="relative lg:grid lg:min-h-[min(calc(100svh-5rem),58rem)] lg:grid-cols-12">
+        <div className="relative lg:grid lg:min-h-[min(100svh-5.0625rem-var(--banner),58rem)] lg:grid-cols-12">
           <div className="absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10 flex justify-between lg:hidden">
             <BackButton fallback="/discover" className="bg-obsidian/55 text-ivory" />
           </div>
+          {/* On a short phone the photograph leaves room for the name beneath it. */}
           {first ? (
-            <ProfilePhoto photo={first} number={1} priority sizes="(min-width: 64rem) 58vw, 100vw" className="aspect-[4/5] md:max-lg:aspect-[8/7] md:max-lg:[&_img]:object-[50%_18%] lg:col-span-7 lg:aspect-auto lg:h-full" />
+            <ProfilePhoto photo={first} number={1} priority sizes="(min-width: 64rem) 58vw, 100vw" className="aspect-[4/5] max-lg:max-h-[max(18rem,100svh-17rem)] max-md:[&_img]:object-[50%_30%] md:max-lg:aspect-[8/7] md:max-lg:[&_img]:object-[50%_18%] lg:col-span-7 lg:aspect-auto lg:h-full" />
           ) : null}
           <div className="page-gutter flex flex-col pt-7 pb-10 lg:col-span-5 lg:justify-end lg:px-14 lg:pt-20 lg:pb-16 xl:px-20">
             <p className="flex flex-wrap items-center gap-2.5 empty:hidden lg:mb-auto">

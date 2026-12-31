@@ -19,11 +19,12 @@ import {
 import { useTranslations } from "next-intl";
 import type { ComponentType } from "react";
 import { Wordmark } from "@/components/brand/wordmark";
+import { Coming } from "@/components/ui/coming";
 import { Avatar, type PhotoView } from "@/components/ui/member-photo";
 import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
 import { useAction } from "@/components/ui/use-action";
 import { signOut } from "@/features/auth/actions";
-import { Link, useLinkStatus, usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
 import { useBottomBar, useChrome } from "./chrome";
 
@@ -61,12 +62,6 @@ function Count({ value, className }: { value: number; className?: string }) {
       <span className="sr-only">{t("unread", { count: value })}</span>
     </span>
   );
-}
-
-/** Answers a tap at once: where the next page is slow to arrive, its marker appears faintly first. */
-function Coming({ className }: { className: string }) {
-  const { pending } = useLinkStatus();
-  return pending ? <span aria-hidden className={cn("pointer-events-none absolute animate-fade-in bg-accent/50 [animation-delay:120ms]", className)} /> : null;
 }
 
 export function TopBar({

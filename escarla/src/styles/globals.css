@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* A phone with its browser’s bars showing, or a small laptop. */
+@custom-variant short (@media (max-height: 45rem));
+
 /*
  * Escarla design tokens.
  *
@@ -98,6 +101,17 @@
     /* Room for the bars that stay put, so that whatever has focus is never underneath one. */
     scroll-padding-block: 6rem calc(6rem + env(safe-area-inset-bottom));
     background: var(--canvas);
+  }
+
+  /* The demonstration's strip is one line tall on a wide screen. Whatever fills the window leaves room for it. */
+  html {
+    --banner: 0rem;
+  }
+
+  @media (min-width: 64rem) {
+    html:has([data-demo-banner]) {
+      --banner: 2.4375rem;
+    }
   }
 
   body {
@@ -284,7 +298,8 @@
 @utility type-hero {
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(2.85rem, 1.55rem + 5.6vw, 6.75rem);
+  /* Never so large that three lines push everything else off a short window. */
+  font-size: clamp(2.85rem, min(1.55rem + 5.6vw, 14.2svh), 6.75rem);
   line-height: 0.98;
   letter-spacing: -0.022em;
 }

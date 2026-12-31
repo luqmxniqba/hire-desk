@@ -56,7 +56,7 @@
   "demo": {
     "label": "Demostración",
     "profile": "Perfil de demostración",
-    "banner": "Demostración. Aquí todas las personas son ficticias, y las verificaciones, los pagos y el correo están simulados.",
+    "banner": "<lead>Demostración.</lead> Las personas son ficticias; las verificaciones, los pagos y el correo son simulados.",
     "tools": "Herramientas de demostración",
     "simulated": "Simulado",
     "password": "En la demostración, la contraseña es «{password}».",

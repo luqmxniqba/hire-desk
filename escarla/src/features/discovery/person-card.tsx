@@ -62,6 +62,8 @@ export function PersonCard({ person, size = "medium", priority = false, sizes, c
           className="aspect-[4/5]"
           imageClassName="transition-transform duration-700 ease-settle group-hover:scale-[1.015]"
         />
+        {/* The words of a spread are positioned, so their link ends with them and the photograph needs its own. */}
+        {lead ? <Link href={`/members/${person.id}`} aria-hidden tabIndex={-1} className="absolute inset-0" /> : null}
         <div className="absolute inset-x-3 top-3 flex flex-wrap gap-1.5">
           {person.likesMe ? <span className={cn(label, "bg-burgundy")}>{t("likesYou")}</span> : null}
           {person.isNew ? <span className={label}>{t("newHere")}</span> : null}
@@ -83,7 +85,9 @@ export function PersonCard({ person, size = "medium", priority = false, sizes, c
         )}
       </div>
 
-      <div className={cn("mt-3.5 flex items-start gap-2", lead && "sm:mt-0 sm:self-end sm:pb-2 lg:col-span-5")}>
+      {/* The photograph of a spread is taller than most windows. The words wait at the foot of the window until
+          it has passed, so nobody meets a face without a name. */}
+      <div className={cn("mt-3.5 flex items-start gap-2", lead && "sm:mt-0 sm:self-end sm:pb-2 lg:sticky lg:bottom-10 lg:col-span-5")}>
         <div className="min-w-0 grow">
           <h3 className={cn(lead ? "type-display" : size === "small" ? "font-display text-[1.25rem] leading-tight sm:text-[1.5rem]" : "type-title")}>
             <Link

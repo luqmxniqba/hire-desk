@@ -94,7 +94,7 @@ export function Shell({ areas, name, role, signOut, children }: { areas: Area[];
         </Dialog.Root>
       </header>
       <aside className="hidden border-e border-line lg:block">
-        <div className="sticky top-0 flex max-h-dvh flex-col px-8 pt-6 pb-4">
+        <div className="sticky top-0 flex max-h-[calc(100dvh-var(--banner))] flex-col px-8 pt-6 pb-4">
           {home}
           {/* Only the list scrolls, so signing out is always in reach. */}
           <div className="-mx-4 my-5 min-h-0 overflow-y-auto px-4">

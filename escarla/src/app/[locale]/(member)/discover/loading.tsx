@@ -1,5 +1,5 @@
-import { LoadingGrid } from "@/components/app/loading";
+import { LoadingDiscover } from "@/components/app/loading";
 
 export default function Loading() {
-  return <LoadingGrid />;
+  return <LoadingDiscover />;
 }

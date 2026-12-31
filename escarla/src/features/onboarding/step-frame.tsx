@@ -17,7 +17,7 @@ export async function StepFrame({ step, reached, children }: { step: Step; reach
   return (
     <div className="lg:grid lg:min-h-svh lg:grid-cols-[minmax(22rem,5fr)_minmax(0,8fr)]">
       <div data-tone="ink" className="bg-canvas">
-        <div className="page-gutter flex flex-col pb-9 lg:sticky lg:top-0 lg:h-svh lg:pb-12">
+        <div className="page-gutter flex flex-col pb-9 lg:sticky lg:top-0 lg:h-[calc(100svh-var(--banner))] lg:pb-12">
           <div className="flex h-20 items-center justify-between lg:h-28">
             <Wordmark small className="h-[1.05rem] w-auto" title="Escarla" />
             <FinishLater />

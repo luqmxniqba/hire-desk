@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/button";
+import { Coming } from "@/components/ui/coming";
 import { Empty } from "@/components/ui/empty";
 import { Avatar } from "@/components/ui/member-photo";
 import { readProfile } from "@/features/discovery/profile-data";
@@ -67,8 +68,9 @@ export default async function PlacesPage({ searchParams }: PageProps<"/[locale]/
                     aria-current={current ? "true" : undefined}
                     className="grid w-18 justify-items-center gap-2"
                   >
-                    <span className={cn("rounded-full p-0.5 ring-1 transition-shadow", current ? "ring-2 ring-accent" : "ring-transparent")}>
+                    <span className={cn("relative rounded-full p-0.5 ring-1 transition-shadow", current ? "ring-2 ring-accent" : "ring-transparent")}>
                       <Avatar photo={person.photo} name={person.name} size="lg" />
+                      <Coming className="inset-0 rounded-full bg-transparent ring-2 ring-accent/50" />
                     </span>
                     <span className={cn("type-small max-w-full truncate", current ? "font-medium" : "text-muted")}>{person.name}</span>
                   </Link>

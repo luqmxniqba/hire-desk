@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/app/page-header";
+import { Coming } from "@/components/ui/coming";
 import { Notice } from "@/components/ui/notice";
 import { OrderForm, PromotionCode } from "@/features/billing/order-form";
 import type { Currency } from "@/i18n/config";
@@ -81,10 +82,11 @@ export default async function OrderPage({ params, searchParams }: Props) {
                 replace
                 scroll={false}
                 aria-current={option === interval ? "true" : undefined}
-                className={cn("px-5 py-3 text-center text-[0.9375rem] transition-colors", option === interval && "bg-accent text-on-accent")}
+                className={cn("relative px-5 py-3 text-center text-[0.9375rem] transition-colors", option === interval && "bg-accent text-on-accent")}
               >
                 {m(`interval.${option}`)}
                 {option === "year" && saving > 0 ? <span className="ms-2 opacity-75">{m("interval.saving", { percent: saving })}</span> : null}
+                <Coming className="inset-0 bg-accent/15" />
               </Link>
             ))}
           </nav>

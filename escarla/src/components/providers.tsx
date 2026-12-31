@@ -3,6 +3,7 @@
 import { setNonce } from "get-nonce";
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
+import { OpenAtTop } from "./open-at-top";
 import { ToastProvider } from "./ui/toast";
 
 let first: string | undefined;
@@ -23,6 +24,7 @@ function pageNonce(nonce: string | undefined): string | undefined {
 export function Providers({ nonce, children }: { nonce: string | undefined; children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user" nonce={pageNonce(nonce)}>
+      <OpenAtTop />
       <ToastProvider>{children}</ToastProvider>
     </MotionConfig>
   );

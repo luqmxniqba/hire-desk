@@ -25,7 +25,8 @@ export default async function HomePage() {
   return (
     <>
       <section data-tone="ink" className="site-hero relative isolate overflow-hidden bg-obsidian">
-        <div className="site-hero-image absolute inset-x-0 top-0 -z-10 h-[68svh] lg:start-[24%] lg:h-full">
+        {/* On a short window the picture and the space above the words give way, so that the button stays in view. */}
+        <div className="site-hero-image absolute inset-x-0 top-0 -z-10 h-[clamp(18rem,140svh-37.75rem,68svh)] lg:start-[30%] lg:h-full xl:start-[24%]">
           <Photograph
             name="street"
             alt={t("hero.imageAlt")}
@@ -35,9 +36,9 @@ export default async function HomePage() {
             className="object-cover object-[46%_42%]"
           />
         </div>
-        <div className="page-width page-gutter flex min-h-[calc(100svh-1rem)] flex-col justify-end pt-[44svh] pb-8 lg:min-h-[min(100svh,64rem)] lg:pt-44 lg:pb-10">
+        <div className="page-width page-gutter flex min-h-[calc(100svh-1rem)] flex-col justify-end pt-[clamp(11rem,95svh-27rem,44svh)] pb-8 lg:min-h-[min(100svh-var(--banner),64rem)] lg:pt-[clamp(6.5rem,29svh-5.25rem,11rem)] lg:pb-10">
           <h1 className="type-hero max-w-[11ch]">{t("hero.title")}</h1>
-          <p className="type-lead mt-6 max-w-[33rem] text-ink-soft lg:mt-8">{t("hero.body")}</p>
+          <p className="type-lead mt-6 max-w-[36rem] text-pretty text-ink-soft lg:mt-8">{t("hero.body")}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 lg:mt-10">
             <ButtonLink href="/join" size="lg">
               {t("hero.join")}

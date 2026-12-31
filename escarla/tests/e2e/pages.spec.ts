@@ -159,3 +159,28 @@ test("whatever the keyboard reaches is never hidden behind a bar", async ({ cast
     expect(stops).toBeGreaterThan(5);
   }
 });
+
+test("a page opens at its top, and going back returns to where somebody was", async ({ cast, isMobile }) => {
+  const page = await cast.enter("clara", "/discover");
+  const top = () => page.evaluate(() => Math.round(window.scrollY));
+  const follow = async (href: string) => {
+    const link = page.locator(`main a[href^="${href}"]:not([aria-hidden])`).last();
+    await link.scrollIntoViewIfNeeded();
+    const left = await top();
+    expect(left).toBeGreaterThan(300);
+    await link.click();
+    await page.waitForURL((url) => url.pathname.startsWith(href));
+    // The page itself, not what stands in for it.
+    await expect(page.locator("main .skeleton")).toHaveCount(0);
+    await expect(page.locator("main h1")).toBeVisible();
+    expect(await top()).toBe(0);
+    await page.goBack();
+    await expect.poll(async () => Math.abs((await top()) - left)).toBeLessThan(120);
+  };
+  await follow("/members/");
+  if (isMobile) {
+    // Here a short placeholder follows a long page, which used to leave people in the middle of the next one.
+    await page.goto("/profile");
+    await follow("/support");
+  }
+});

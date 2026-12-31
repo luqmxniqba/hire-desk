@@ -2,12 +2,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps, ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/cn";
+import { Coming } from "./coming";
 
 export const buttonStyles = cva(
   [
     "relative inline-flex select-none items-center justify-center gap-2.5 whitespace-nowrap rounded-sm text-center",
     "font-medium leading-none transition-[background-color,color,border-color,opacity] duration-200",
-    "disabled:opacity-45 aria-busy:cursor-progress aria-busy:opacity-70",
+    "disabled:opacity-45 aria-busy:cursor-progress aria-busy:opacity-70 has-data-coming:cursor-progress has-data-coming:opacity-70",
     "[&_svg]:size-[1.15em] [&_svg]:shrink-0",
   ],
   {
@@ -57,6 +58,7 @@ export function ButtonLink({
   return (
     <Link className={cn(buttonStyles({ variant, size, width }), className)} {...props}>
       {children}
+      <Coming className="hidden" />
     </Link>
   );
 }

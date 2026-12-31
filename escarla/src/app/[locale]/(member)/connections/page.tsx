@@ -2,6 +2,7 @@ import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui/button";
+import { Coming } from "@/components/ui/coming";
 import { Empty } from "@/components/ui/empty";
 import { TimeAgo } from "@/components/ui/time-ago";
 import { admirers, likedPeople, savedPeople } from "@/features/connections/data";
@@ -44,12 +45,13 @@ export default async function ConnectionsPage({ searchParams }: PageProps<"/[loc
                 scroll={false}
                 aria-current={name === list ? "page" : undefined}
                 className={cn(
-                  "flex h-12 items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors",
+                  "relative flex h-12 items-center gap-1.5 border-b-2 whitespace-nowrap transition-colors",
                   name === list ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink",
                 )}
               >
                 {t(`lists.${name}`)}
                 {name === "likes" && waiting > 0 ? <span className="figures-tabular type-small text-ornament-text">{waiting}</span> : null}
+                <Coming className="inset-x-0 -bottom-0.5 h-0.5" />
               </Link>
             </li>
           ))}

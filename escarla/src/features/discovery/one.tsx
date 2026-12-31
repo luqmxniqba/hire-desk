@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Bookmark, Heart, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { Coming } from "@/components/ui/coming";
 import { DemoTag, VerifiedMark } from "@/components/ui/marks";
 import { MemberPhoto } from "@/components/ui/member-photo";
 import { Link } from "@/i18n/navigation";
@@ -62,7 +63,8 @@ export function OneAtATime({ people, back, tools, end }: {
     go(Math.min(last, Math.max(0, index + (event.key === "ArrowRight" ? 1 : -1))));
   };
 
-  const arrow = "pointer-events-auto grid size-12 place-items-center rounded-full border border-ivory/40 bg-obsidian/45 text-ivory transition-colors hover:border-ivory disabled:opacity-30";
+  // On a phone a swipe turns the page. The buttons are still there for anyone who cannot swipe.
+  const arrow = "pointer-events-auto grid size-11 place-items-center rounded-full border border-ivory/40 text-ivory transition-colors hover:border-ivory disabled:opacity-30 max-lg:not-focus-visible:sr-only";
   return (
     <section
       data-immersive
@@ -73,13 +75,22 @@ export function OneAtATime({ people, back, tools, end }: {
       className="relative flex min-h-0 flex-1 flex-col bg-canvas"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-4 bg-linear-to-b from-obsidian/70 to-transparent px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 sm:px-8 lg:static lg:bg-none lg:py-5">
-        <Link href={back} className="pointer-events-auto inline-flex min-h-11 items-center gap-2.5 rounded-sm pe-3 text-[0.9375rem]">
+        <Link href={back} className="pointer-events-auto relative inline-flex min-h-11 items-center gap-2.5 rounded-sm pe-3 text-[0.9375rem]">
           <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
           {t("view.gallery")}
+          <Coming className="start-7.5 end-3 bottom-1.5 h-px bg-ivory/70" />
         </Link>
-        <p aria-live="polite" className="figures-tabular type-small text-ivory/85">
-          {index < last ? t("one.position", { index: index + 1, total: last }) : null}
-        </p>
+        <div className="flex items-center gap-2 lg:gap-5">
+          <button type="button" className={arrow} aria-label={t("one.previous")} disabled={index === 0} onClick={() => go(index - 1)}>
+            <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
+          </button>
+          <p aria-live="polite" className="figures-tabular type-small text-center text-ivory/85 lg:min-w-16">
+            {index < last ? t("one.position", { index: index + 1, total: last }) : null}
+          </p>
+          <button type="button" className={arrow} aria-label={t("one.next")} disabled={index >= last} onClick={() => go(index + 1)}>
+            <ArrowRight aria-hidden className="size-5" strokeWidth={1.5} />
+          </button>
+        </div>
         <div className="pointer-events-auto">{tools}</div>
       </div>
 
@@ -105,16 +116,6 @@ export function OneAtATime({ people, back, tools, end }: {
           <div className="mx-auto w-full max-w-xl">{end}</div>
         </li>
       </ul>
-
-      {/* On a phone a swipe turns the page. The buttons are still there for anyone who cannot swipe. */}
-      <div className="pointer-events-none absolute end-4 top-20 z-20 flex gap-3 max-lg:[&:not(:has(:focus-visible))]:sr-only lg:end-8 lg:top-auto lg:bottom-8">
-        <button type="button" className={arrow} aria-label={t("one.previous")} disabled={index === 0} onClick={() => go(index - 1)}>
-          <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
-        </button>
-        <button type="button" className={arrow} aria-label={t("one.next")} disabled={index >= last} onClick={() => go(index + 1)}>
-          <ArrowRight aria-hidden className="size-5" strokeWidth={1.5} />
-        </button>
-      </div>
     </section>
   );
 }
@@ -133,14 +134,16 @@ function Page({ person, current, onDecided }: { person: Person; current: boolean
 
   if (mark?.gone) return null;
   return (
-    <article className="relative h-full lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
+    <article className="flex h-full flex-col overflow-y-auto lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:overflow-visible">
+      {/* On a phone the photograph takes the height the words leave and fades into them, so they never cross a face. */}
       <MemberPhoto
         photo={person.photo}
         priority={current}
         sizes="(min-width: 64rem) 60vh, 100vw"
-        className="absolute inset-0 lg:relative lg:inset-auto lg:aspect-[4/5] lg:h-full lg:w-auto lg:max-w-[56vw]"
+        className="min-h-44 flex-1 max-lg:-mb-14 max-lg:mask-b-from-60% lg:aspect-[4/5] lg:h-full lg:max-w-[56vw]"
+        imageClassName="max-lg:object-[50%_30%]"
       />
-      <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-obsidian from-15% via-obsidian/75 to-transparent px-5 pt-40 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-10 lg:static lg:flex lg:flex-col lg:justify-center lg:overflow-y-auto lg:bg-none lg:px-16 lg:py-10 xl:px-24">
+      <div className="relative px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] short:pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-10 lg:flex lg:flex-col lg:justify-center-safe lg:overflow-y-auto lg:px-16 lg:py-8 short:lg:py-6 xl:px-24">
         <div className="mx-auto w-full max-w-xl lg:mx-0">
           <p className="mb-3 flex flex-wrap items-center gap-2 empty:hidden">
             {person.likesMe ? <span className="rounded-xs bg-burgundy px-2 py-1 text-[0.8125rem] leading-tight">{t("likesYou")}</span> : null}
@@ -148,7 +151,7 @@ function Page({ person, current, onDecided }: { person: Person; current: boolean
             {person.isDemo ? <DemoTag className="py-1" /> : null}
           </p>
           <div className="flex items-start justify-between gap-4">
-            <h2 className="type-display lg:type-hero">
+            <h2 className="type-display xl:type-hero">
               {name}, <span className="figures-tabular">{person.age}</span>
               <VerifiedMark compact className="ms-3 align-[-0.04em] text-[0.45em]" />
             </h2>
@@ -160,19 +163,19 @@ function Page({ person, current, onDecided }: { person: Person; current: boolean
             {person.occupation ? ` · ${typeset(person.occupation)}` : null}
           </p>
           {person.headline ? (
-            <p className="mt-4 font-display text-[1.375rem] leading-[1.3] font-light text-balance italic lg:mt-9 lg:text-[2rem]">
+            <p className="mt-4 font-display text-[1.375rem] leading-[1.3] font-light text-balance italic short:mt-3 lg:mt-8 lg:text-[2rem] short:lg:mt-5 short:lg:text-[1.75rem]">
               {typeset(person.headline)}
             </p>
           ) : null}
-          {reason ? <p className="type-small mt-4 text-ivory/85 lg:mt-7 lg:text-base">{say(reason)}</p> : null}
+          {reason ? <p className="type-small mt-4 text-ivory/85 short:mt-3 lg:mt-6 lg:text-base short:lg:mt-4">{say(reason)}</p> : null}
           {person.intentions.length > 0 ? (
-            <dl className="mt-7 hidden border-t border-line pt-5 lg:block">
+            <dl className="mt-7 hidden border-t border-line pt-5 lg:block short:lg:hidden">
               <dt className="type-small text-muted">{view("lookingFor")}</dt>
               <dd className="mt-1">{person.intentions.map((intention) => v(`intention.${intention}`)).join(", ")}</dd>
             </dl>
           ) : null}
 
-          <div className="mt-6 flex items-center gap-3 lg:mt-10">
+          <div className="mt-6 flex items-center gap-3 short:mt-4 lg:mt-9 short:lg:mt-6">
             <button
               type="button"
               className={round}
@@ -209,7 +212,7 @@ function Page({ person, current, onDecided }: { person: Person; current: boolean
           </div>
           <Link
             href={`/members/${person.id}`}
-            className="mt-3 inline-flex min-h-11 items-center underline decoration-ivory/40 underline-offset-[0.35em] hover:decoration-ivory lg:mt-6"
+            className="mt-3 inline-flex min-h-11 items-center underline decoration-ivory/40 underline-offset-[0.35em] hover:decoration-ivory short:mt-1 lg:mt-6 short:lg:mt-3"
           >
             {t("open", { name })}
           </Link>
